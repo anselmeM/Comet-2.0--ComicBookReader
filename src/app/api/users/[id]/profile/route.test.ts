@@ -11,7 +11,7 @@ vi.mock('@/lib/db', () => ({
     friendship: { findFirst: vi.fn() },
     userBadge: { findMany: vi.fn() },
     comic: { count: vi.fn() },
-    readingProgress: { count: vi.fn(), findMany: vi.fn() },
+    readingProgress: { count: vi.fn(), findMany: vi.fn(), aggregate: vi.fn() },
   },
 }));
 
@@ -37,6 +37,7 @@ describe('GET /api/users/[id]/profile', () => {
     db.comic.count.mockResolvedValue(5);
     db.readingProgress.count.mockResolvedValue(2);
     db.readingProgress.findMany.mockResolvedValue([]);
+    db.readingProgress.aggregate.mockResolvedValue({ _sum: { totalTimeSpent: 0 } });
   });
 
   it('rejects unauthenticated requests', async () => {

@@ -79,9 +79,10 @@ export async function POST(req: Request) {
         where: { id: existing.id },
       });
 
-      // Invalidate feed cache
-
-      await invalidateCache('comet:global_feed', true);
+      // Invalidate feed caches. The feed is keyed per user (`comet:feed:<id>`);
+      // the old `comet:global_feed` key was never written, so reactions never
+      // refreshed the cached feed.
+      await invalidateCache('comet:feed:', true);
 
       return NextResponse.json({ reacted: false });
     } else {
@@ -95,7 +96,7 @@ export async function POST(req: Request) {
         },
       });
 
-      await invalidateCache('comet:global_feed', true);
+      await invalidateCache('comet:feed:', true);
 
       return NextResponse.json({ reacted: true });
     }

@@ -73,6 +73,7 @@ model Invitation {
   sender    User     @relation("SentInvitations", fields: [senderId], references: [id], onDelete: Cascade)
 
   @@index([senderId])
+  @@index([email, status])
 }
 
 model Notification {
@@ -135,6 +136,7 @@ model Account {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 model Session {
@@ -143,6 +145,8 @@ model Session {
   userId       String
   expires      DateTime
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model VerificationToken {
@@ -186,6 +190,10 @@ model Comic {
   @@unique([userId, filehash])
   @@index([userId])
   @@index([filehash])
+  // Library sorting / filtering within a user's collection.
+  @@index([userId, lastReadAt])
+  @@index([userId, title])
+  @@index([userId, year])
 }
 
 model ReadingProgress {
@@ -208,6 +216,7 @@ model ReadingProgress {
   @@unique([userId, comicId])
   @@index([userId])
   @@index([comicId])
+  @@index([userId, updatedAt])
 }
 
 model Collection {
@@ -325,4 +334,6 @@ model DirectMessage {
   receiver   User     @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
 
   @@index([senderId, receiverId])
+  @@index([receiverId, senderId, createdAt])
+  @@index([createdAt])
 }
