@@ -18,7 +18,6 @@ export const GET = withAuth(async (req: Request, context, session) => {
             id: true,
             name: true,
             image: true,
-            email: true,
           },
         },
         friend: {
@@ -26,7 +25,6 @@ export const GET = withAuth(async (req: Request, context, session) => {
             id: true,
             name: true,
             image: true,
-            email: true,
           },
         },
       },
@@ -41,7 +39,6 @@ export const GET = withAuth(async (req: Request, context, session) => {
         friendId: friendData.id,
         name: friendData.name,
         image: friendData.image,
-        email: friendData.email,
         createdAt: f.createdAt,
       };
     });
