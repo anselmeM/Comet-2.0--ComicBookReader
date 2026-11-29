@@ -37,6 +37,11 @@ model User {
   stripePriceId          String?
   stripeCurrentPeriodEnd DateTime?
 
+  // Legacy Clerk identity column retained for the production schema. Nullable
+  // and unused after the Clerk rollback, but present so the committed
+  // migrations match the database that already has it.
+  clerkId                String?           @unique
+
   accounts               Account[]
   bookmarks              Bookmark[]
   library                Comic[]
