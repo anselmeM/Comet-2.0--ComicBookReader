@@ -11,6 +11,15 @@ import type { NextRequest } from 'next/server';
  *   proxies a client can append, hence the preference order)
  */
 export function getClientIp(req: Request | NextRequest): string {
+  // Proxy headers are only trustworthy when a known proxy overwrites them
+  // (Vercel does). Operators on a naive/self-hosted proxy can set
+  // TRUST_PROXY_HEADERS=false to ignore them entirely; with no reliable peer
+  // address available this collapses everyone into one bucket, which fails
+  // safe rather than letting a client rotate X-Forwarded-For to evade limits.
+  if (process.env.TRUST_PROXY_HEADERS === 'false') {
+    return '127.0.0.1';
+  }
+
   const realIp = req.headers.get('x-real-ip');
   if (realIp) return realIp;
 

@@ -55,6 +55,11 @@ const FAIL_CLOSED_PREFIXES = [
   'messages_',
 ];
 
+/** True for keys whose loss of rate limiting is a security regression. */
+export function isAuthCriticalKey(key: string): boolean {
+  return FAIL_CLOSED_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
 // In-memory fallback
 interface RateLimitRecord {
   count: number;
@@ -117,6 +122,15 @@ export async function rateLimit(key: string, limit: number, windowMs: number) {
         {},
         err instanceof Error ? err : undefined,
       );
+
+      // A Redis outage is exactly when credential stuffing is cheapest. On
+      // serverless the in-memory fallback below is per-instance and therefore
+      // no limiter at all, so auth-critical keys must fail closed on runtime
+      // errors too — not just when Redis was never configured.
+      if (isAuthCriticalKey(key)) {
+        logger.error(`[RateLimit] Redis error — failing closed for auth key ${key}`);
+        return limited(limit);
+      }
     }
   }
 
@@ -125,7 +139,7 @@ export async function rateLimit(key: string, limit: number, windowMs: number) {
   // rather than allow unlimited credential/reset/reset-mail traffic. Other
   // routes degrade to the per-instance fallback below instead of bricking the
   // whole app when Upstash is not configured.
-  if (!redis && FAIL_CLOSED_PREFIXES.some((prefix) => key.startsWith(prefix))) {
+  if (!redis && isAuthCriticalKey(key)) {
     logger.error(
       `[RateLimit] UPSTASH_REDIS is not configured — failing closed for auth key ${key}`,
     );
