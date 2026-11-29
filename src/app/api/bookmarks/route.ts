@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/api-middleware';
 import { db } from '@/lib/db';
 import { logger } from '@/lib/logger';
+import { parseJsonBody, badRequest } from '@/lib/api-validation';
+import { BookmarkCreateSchema, BookmarkUpdateSchema } from '@/types/schemas';
 
 /**
  * GET /api/bookmarks?comicId=... — Returns all bookmarks for a specific comic.
@@ -49,12 +51,9 @@ export const GET = withAuth(async (req: NextRequest, context, session) => {
  */
 export const POST = withAuth(async (req: NextRequest, context, session) => {
   try {
-    const body = await req.json();
-    const { comicId, pageNumber, label } = body;
-
-    if (!comicId || pageNumber === undefined) {
-      return NextResponse.json({ error: 'Comic ID and page number are required' }, { status: 400 });
-    }
+    const parsed = await parseJsonBody(BookmarkCreateSchema, req);
+    if (!parsed.ok) return badRequest(parsed.error);
+    const { comicId, pageNumber, label } = parsed.data;
 
     // Verify comic ownership
     const comic = await db.comic.findUnique({
@@ -66,21 +65,6 @@ export const POST = withAuth(async (req: NextRequest, context, session) => {
 
     if (!comic) {
       return NextResponse.json({ error: 'Comic not found or access denied' }, { status: 404 });
-    }
-
-    // Ensure ReadingProgress exists (required by Bookmark relation in schema)
-    let progress = await db.readingProgress.findUnique({
-      where: { comicId },
-    });
-
-    if (!progress) {
-      progress = await db.readingProgress.create({
-        data: {
-          userId: session.user.id,
-          comicId,
-          totalPages: comic.pageCount,
-        },
-      });
     }
 
     // Create or update bookmark
@@ -115,22 +99,21 @@ export const POST = withAuth(async (req: NextRequest, context, session) => {
  */
 export const PUT = withAuth(async (req: NextRequest, context, session) => {
   try {
-    const body = await req.json();
-    const { id, label } = body;
+    const parsed = await parseJsonBody(BookmarkUpdateSchema, req);
+    if (!parsed.ok) return badRequest(parsed.error);
+    const { id, label } = parsed.data;
 
-    if (!id) {
-      return NextResponse.json({ error: 'Bookmark ID is required' }, { status: 400 });
+    // updateMany so an unknown/foreign id is a 404 rather than a P2025 → 500.
+    const result = await db.bookmark.updateMany({
+      where: { id, userId: session.user.id },
+      data: { label: label ?? null },
+    });
+
+    if (result.count === 0) {
+      return NextResponse.json({ error: 'Bookmark not found' }, { status: 404 });
     }
 
-    const bookmark = await db.bookmark.update({
-      where: {
-        id,
-        userId: session.user.id,
-      },
-      data: {
-        label: label || null,
-      },
-    });
+    const bookmark = await db.bookmark.findFirst({ where: { id, userId: session.user.id } });
 
     return NextResponse.json({ bookmark });
   } catch (error) {
@@ -151,12 +134,16 @@ export const DELETE = withAuth(async (req: NextRequest, context, session) => {
       return NextResponse.json({ error: 'Bookmark ID is required' }, { status: 400 });
     }
 
-    await db.bookmark.delete({
+    const result = await db.bookmark.deleteMany({
       where: {
         id,
         userId: session.user.id,
       },
     });
+
+    if (result.count === 0) {
+      return NextResponse.json({ error: 'Bookmark not found' }, { status: 404 });
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

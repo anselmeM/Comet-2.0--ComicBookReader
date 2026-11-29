@@ -174,6 +174,17 @@ export const LibraryCreateSchema = z.object({
   sizeBytes: z.number().int().min(0).max(2_147_483_648).optional(),
 });
 
+export const BookmarkCreateSchema = z.object({
+  comicId: z.string().min(1, 'comicId is required'),
+  pageNumber: z.number().int().min(0, 'pageNumber must be >= 0'),
+  label: z.string().max(255).optional().nullable(),
+});
+
+export const BookmarkUpdateSchema = z.object({
+  id: z.string().min(1, 'Bookmark id is required'),
+  label: z.string().max(255).optional().nullable(),
+});
+
 export const BackupImportSchema = z.object({
   version: z.number().int().optional(),
   backupDate: z.string().optional(),
