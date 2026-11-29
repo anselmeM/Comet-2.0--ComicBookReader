@@ -9,6 +9,7 @@ import Discord from 'next-auth/providers/discord';
 import GitHub from 'next-auth/providers/github';
 import { authConfig } from './auth.config';
 import { logger } from '@/lib/logger';
+import { jwtIssuedBeforePasswordChange } from '@/lib/session-revocation';
 
 // Runtime validation for critical environment variables
 const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
@@ -32,13 +33,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const updatedToken =
         (await authConfig.callbacks?.jwt?.({ token, user, trigger, session })) || token;
 
-      // If we have a userId, fetch the latest plan and role from the database to keep session in sync
+      // If we have a userId, fetch the latest plan, role, and password-change
+      // stamp from the database to keep the session in sync.
       if (updatedToken?.userId) {
         try {
           const dbUser = await db.user.findUnique({
             where: { id: updatedToken.userId as string },
-            select: { plan: true, role: true },
+            select: { plan: true, role: true, passwordChangedAt: true },
           });
+
+          // Revoke tokens issued before the last password change so a stolen or
+          // reused JWT cannot survive a password reset.
+          if (
+            dbUser &&
+            jwtIssuedBeforePasswordChange(
+              updatedToken.issuedAt as number | undefined,
+              dbUser.passwordChangedAt,
+            )
+          ) {
+            logger.warn('[Auth] Rejecting token issued before password change', {
+              userId: updatedToken.userId,
+            });
+            return null;
+          }
+
           if (dbUser) {
             updatedToken.plan = dbUser.plan;
             updatedToken.role = dbUser.role;

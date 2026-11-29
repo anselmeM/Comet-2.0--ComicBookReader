@@ -94,6 +94,7 @@ describe('POST /api/auth/reset-password-complete', () => {
         where: { id: 'user-1' },
         data: expect.objectContaining({
           password: '$2a$12$hashedpasswordhash',
+          passwordChangedAt: expect.any(Date),
           resetToken: null,
           resetTokenExpiry: null,
         }),

@@ -52,11 +52,15 @@ export async function POST(req: NextRequest) {
     // Hash the new password
     const hashedPassword = await bcrypt.hash(newPassword, 14);
 
-    // Update the user's password and clear the reset token
+    // Update the user's password and clear the reset token. Stamping
+    // passwordChangedAt revokes every JWT issued before now (the jwt callback
+    // rejects tokens older than this timestamp), so a stolen session cannot
+    // outlive the reset.
     await db.user.update({
       where: { id: user.id },
       data: {
         password: hashedPassword,
+        passwordChangedAt: new Date(),
         resetToken: null,
         resetTokenExpiry: null,
       },
