@@ -129,7 +129,17 @@ function LoginForm() {
         redirect: false,
       });
 
-      if (result?.error) {
+      // AuthError subclasses from `authorize` surface their custom `code`
+      // alongside the generic `error`, so lockout can be shown accurately
+      // instead of being reported as a wrong password.
+      if (result?.code === 'account_locked' || result?.error === 'account_locked') {
+        setErrorMsg(
+          'Too many failed attempts. Your account is temporarily locked. ' +
+            'Please try again in 15 minutes, or reset your password to sign in now.',
+        );
+
+        setLoading(false);
+      } else if (result?.error) {
         // NextAuth returns specific error codes or strings.
 
         if (result.error === 'CredentialsSignin' || result.error.includes('CallbackRouteError')) {
@@ -145,6 +155,12 @@ function LoginForm() {
         // Force a hard refresh to the callback URL so session state is fully initialized
 
         window.location.href = callbackUrl;
+      } else {
+        // Defensive: never leave the submit button spinning forever if
+        // signIn returns neither `ok` nor an error.
+        setErrorMsg('Sign in failed. Please try again.');
+
+        setLoading(false);
       }
     } catch (err) {
       logger.error('[LoginForm] Client sign in error:', {}, err instanceof Error ? err : undefined);

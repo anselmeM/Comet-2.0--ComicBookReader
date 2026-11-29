@@ -97,6 +97,10 @@ describe('POST /api/auth/reset-password-complete', () => {
           passwordChangedAt: expect.any(Date),
           resetToken: null,
           resetTokenExpiry: null,
+          // Resetting must also release any brute-force lockout, otherwise a
+          // user who fat-fingered an old password still cannot sign in.
+          failedAttempts: 0,
+          lockoutUntil: null,
         }),
       }),
     );
