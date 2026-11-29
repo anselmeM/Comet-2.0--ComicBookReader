@@ -5,7 +5,6 @@ import { NetworkStatusIndicator } from '@/components/atoms/NetworkStatusIndicato
 import { PWAUpdater } from '@/components/atoms/PWAUpdater';
 import { ThemeManager } from '@/components/atoms/ThemeManager';
 import { SyncManagerInit } from '@/components/atoms/SyncManagerInit';
-import { headers } from 'next/headers';
 import './globals.css';
 
 const inter = Inter({
@@ -64,8 +63,7 @@ export const viewport: Viewport = {
   themeColor: '#0a0a0f',
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const nonce = (await headers()).get('x-nonce') || undefined;
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
