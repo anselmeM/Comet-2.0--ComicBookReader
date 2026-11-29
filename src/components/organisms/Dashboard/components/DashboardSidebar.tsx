@@ -14,6 +14,8 @@ import { navItems } from '@/lib/dashboard';
 
 import { deleteUserDB, deleteLegacyDB } from '@/lib/idb';
 
+import { clearRuntimeCaches } from '@/lib/clear-client-caches';
+
 import { logger } from '@/lib/logger';
 
 interface DashboardSidebarProps {
@@ -56,6 +58,9 @@ export function DashboardSidebar({
       // Also delete the legacy database to keep client clean
 
       await deleteLegacyDB();
+
+      // Drop any HTTP caches an older service worker may have populated.
+      await clearRuntimeCaches();
     } catch (err) {
       logger.error(
         '[DashboardSidebar] Failed to clean cache DBs:',

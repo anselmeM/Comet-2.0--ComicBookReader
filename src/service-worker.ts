@@ -8,7 +8,7 @@ import { precacheAndRoute, cleanupOutdatedCaches, type PrecacheEntry } from 'wor
 
 import { registerRoute, NavigationRoute } from 'workbox-routing';
 
-import { NetworkFirst, CacheFirst, StaleWhileRevalidate, NetworkOnly } from 'workbox-strategies';
+import { CacheFirst, StaleWhileRevalidate, NetworkOnly } from 'workbox-strategies';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (string | PrecacheEntry)[] };
 
@@ -136,16 +136,14 @@ registerRoute(
   new NetworkOnly(),
 );
 
+// Authenticated API responses (library, notifications, DMs, backup export,
+// presigned download URLs) must never enter the shared HTTP cache: it is not
+// user-scoped, survives sign-out, and would leak one account's data to the next
+// user on a shared device. Offline reads use the user-scoped IndexedDB instead.
 registerRoute(
   /\/api\/.*$/i,
 
-  new NetworkFirst({
-    cacheName: 'api-cache',
-
-    plugins: [new ExpirationPlugin({ maxEntries: 16, maxAgeSeconds: 24 * 60 * 60 })],
-
-    networkTimeoutSeconds: 10,
-  }),
+  new NetworkOnly(),
 );
 
 // Offline navigation fallback: serve offline.html when a page navigation
@@ -153,19 +151,11 @@ registerRoute(
 // fails (no network AND no cached response). Registered before the catch-all.
 
 registerRoute(
-  new NavigationRoute(async ({ request, event }) => {
+  new NavigationRoute(async ({ request }) => {
     try {
-      const response = await new NetworkFirst({
-        cacheName: 'others',
-
-        plugins: [new ExpirationPlugin({ maxEntries: 32, maxAgeSeconds: 24 * 60 * 60 })],
-
-        networkTimeoutSeconds: 10,
-      }).handle({ request, event });
-
-      if (response) return response;
-
-      throw new Error('no cached response');
+      // Never cache HTML: rendered pages contain per-user data. Offline reads
+      // are served from the precached offline page only.
+      return await fetch(request);
     } catch {
       const offline = await caches.match('/offline.html');
 
@@ -176,19 +166,9 @@ registerRoute(
   }),
 );
 
-// Default NetworkFirst for other requests
-
-registerRoute(
-  /.*/i,
-
-  new NetworkFirst({
-    cacheName: 'others',
-
-    plugins: [new ExpirationPlugin({ maxEntries: 32, maxAgeSeconds: 24 * 60 * 60 })],
-
-    networkTimeoutSeconds: 10,
-  }),
-);
+// Anything unmatched by the scoped rules above is fetched from the network
+// only; there is no catch-all cache that could retain private responses.
+registerRoute(/.*/i, new NetworkOnly());
 
 // Handle SKIP_WAITING
 

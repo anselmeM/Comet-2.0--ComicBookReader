@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useNotification } from '@/components/atoms/Toast';
 import { signOut } from 'next-auth/react';
 import { logger } from '@/lib/logger';
+import { clearRuntimeCaches } from '@/lib/clear-client-caches';
 
 /**
  * Hook to provide a centralized authentication error handler.
@@ -40,6 +41,7 @@ export function useAuthCallback() {
               }
             }
           }
+          await clearRuntimeCaches();
           await signOut({ redirect: false });
         } catch (e) {
           logger.error(
