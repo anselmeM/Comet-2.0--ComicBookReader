@@ -178,6 +178,14 @@ export function ReaderViewport({ children }: ReaderViewportProps) {
   const singleTapTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const pointerDownPosRef = useRef<{ x: number; y: number; time: number } | null>(null);
 
+  // Clear the pending single-tap timer on unmount so a tap made just before
+  // leaving cannot turn a page in the next comic.
+  useEffect(() => {
+    return () => {
+      if (singleTapTimeoutRef.current) clearTimeout(singleTapTimeoutRef.current);
+    };
+  }, []);
+
   const handlePointerDown = (e: React.PointerEvent) => {
     if (!e.isPrimary) return;
     pointerDownPosRef.current = { x: e.clientX, y: e.clientY, time: Date.now() };

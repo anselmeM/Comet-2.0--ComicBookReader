@@ -350,7 +350,7 @@ export function ReaderControls({ type }: ReaderControlsProps) {
   return (
     <>
       {type === 'top' ? (
-        <div className="flex items-center justify-between w-full h-14 bg-comet-surface/90 backdrop-blur-md rounded-2xl px-4 text-comet-text pointer-events-auto shadow-lg border border-comet-border">
+        <div className="flex items-center justify-between w-full h-14 bg-comet-surface/90 backdrop-blur-md rounded-2xl px-4 text-comet-text shadow-lg border border-comet-border">
           <div className="flex items-center gap-1">
             <Link
               href="/library"
@@ -415,7 +415,7 @@ export function ReaderControls({ type }: ReaderControlsProps) {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-4 w-full bg-comet-surface/90 backdrop-blur-md p-4 rounded-3xl text-comet-text pointer-events-auto border border-comet-border shadow-xl mb-4 max-w-2xl mx-auto">
+        <div className="flex flex-col gap-4 w-full bg-comet-surface/90 backdrop-blur-md p-4 rounded-3xl text-comet-text border border-comet-border shadow-xl mb-4 max-w-2xl mx-auto">
           {/* ProgressBar (Scrubber) */}
 
           <div className="flex items-center gap-2">
