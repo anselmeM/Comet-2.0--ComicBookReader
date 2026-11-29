@@ -1,25 +1,31 @@
 import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useNotification } from '@/components/atoms/Toast';
-import { signOut } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import { logger } from '@/lib/logger';
 import { clearRuntimeCaches } from '@/lib/clear-client-caches';
+import { deleteUserDB, deleteLegacyDB } from '@/lib/idb';
 
 /**
  * Hook to provide a centralized authentication error handler.
- * Used to catch 401 (Unauthorized) or 403 (Forbidden) responses from the API
- * and redirect the user to the login page with a helpful message.
+ *
+ * 401 means the session is gone: clear this user's local caches and sign out.
+ * 403 means the user lacks permission for *this action* — it must not destroy
+ * their offline library or log them out.
  */
 export function useAuthCallback() {
   const router = useRouter();
   const { triggerNotification } = useNotification();
+  const { data: session } = useSession();
+  const userId = session?.user?.id;
 
   /**
-   * Handles authentication errors by showing a notification and redirecting to login.
+   * Handles authentication/authorization errors.
    *
    * @param response - Optional Fetch Response object to check status
    * @param error - Optional error object that might contain a status property
-   * @returns {Promise<boolean>} True if an auth error was handled, false otherwise.
+   * @param force - Explicit sign-out (e.g. user-initiated)
+   * @returns {Promise<boolean>} True if the error was handled, false otherwise.
    */
   const handleAuthError = useCallback(
     async (response?: Response | null, error?: unknown, force = false) => {
@@ -27,20 +33,18 @@ export function useAuthCallback() {
       const isUnauthorized = status === 401;
       const isForbidden = status === 403;
 
-      if (isUnauthorized || isForbidden || force) {
-        // Clear client-side session state safely
+      // Permission denied is not a session failure. Show a toast and keep the
+      // user (and their offline data) where they are.
+      if (isForbidden && !force) {
+        triggerNotification('You do not have permission to perform this action.', 'error');
+        return true;
+      }
+
+      if (isUnauthorized || force) {
+        // Clear only this user's local data, and only on a real sign-out.
         try {
-          if (typeof window !== 'undefined' && window.indexedDB && window.indexedDB.databases) {
-            const dbs = await window.indexedDB.databases();
-            for (const dbInfo of dbs) {
-              if (
-                dbInfo.name &&
-                (dbInfo.name.startsWith('comet-cache-') || dbInfo.name === 'comet-cache')
-              ) {
-                window.indexedDB.deleteDatabase(dbInfo.name);
-              }
-            }
-          }
+          if (userId) await deleteUserDB(userId);
+          await deleteLegacyDB();
           await clearRuntimeCaches();
           await signOut({ redirect: false });
         } catch (e) {
@@ -51,12 +55,7 @@ export function useAuthCallback() {
           );
         }
 
-        triggerNotification(
-          isForbidden
-            ? 'You do not have permission to perform this action.'
-            : 'Your session has expired. Please log in again.',
-          'error',
-        );
+        triggerNotification('Your session has expired. Please log in again.', 'error');
 
         // Capture current path to return after re-login
         const currentPath =
@@ -69,7 +68,7 @@ export function useAuthCallback() {
             : process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3100',
         );
 
-        loginUrl.searchParams.set('error', isForbidden ? 'AccessDenied' : 'SessionExpired');
+        loginUrl.searchParams.set('error', 'SessionExpired');
         if (currentPath && !currentPath.includes('/login') && !currentPath.includes('/register')) {
           loginUrl.searchParams.set('callbackUrl', currentPath);
         }
@@ -80,7 +79,7 @@ export function useAuthCallback() {
 
       return false;
     },
-    [router, triggerNotification],
+    [router, triggerNotification, userId],
   );
 
   return { handleAuthError };
