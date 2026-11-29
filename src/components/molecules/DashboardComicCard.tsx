@@ -119,6 +119,9 @@ export function DashboardComicCard({
 
   const handleFavoriteClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    // These controls are rendered inside the card's <Link>; without this the
+    // click both toggles the favorite and navigates into the reader.
+    e.preventDefault();
     if (!onToggleFav || isTogglingFav) return;
     try {
       setIsTogglingFav(true);
@@ -165,6 +168,7 @@ export function DashboardComicCard({
 
   const handleRestoreClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     if (onRestoreFromCloud) {
       if (onNotification) onNotification(`Starting restoration of "${comic.title}"...`, 'info');
       onRestoreFromCloud(comic.id, comic.title);

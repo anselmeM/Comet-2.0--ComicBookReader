@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { getErrorMessage } from '@/lib/errors';
 import { DashboardLayout } from '@/components/organisms/Dashboard/DashboardLayout';
 import { DashboardComic } from '@/components/molecules/DashboardComicCard';
@@ -104,32 +104,62 @@ export default function LibraryPage() {
     }));
   }, [libraryData?.data, localComicIds]);
 
-  const handleFileUpload = async (file: File) => {
-    if (!file) return;
-    try {
-      await parseComic(file);
-      await refetch();
-    } catch (e) {
-      logger.error('File upload failed', {}, e as Error);
-    }
-  };
+  const handleFileUpload = useCallback(
+    async (file: File) => {
+      if (!file) return;
+      try {
+        await parseComic(file);
+        await refetch();
+      } catch (e) {
+        logger.error('File upload failed', {}, e as Error);
+      }
+    },
+    [parseComic, refetch],
+  );
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
+  // Drag-and-drop is bound at the window level. The old handlers sat on a
+  // `hidden` element, which never receives dragover/drop, so dropping a file
+  // did nothing and the overlay never appeared.
+  useEffect(() => {
+    let depth = 0;
+    const isFileDrag = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
 
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-  };
+    const onDragEnter = (e: DragEvent) => {
+      if (!isFileDrag(e)) return;
+      e.preventDefault();
+      depth += 1;
+      setIsDragging(true);
+    };
+    const onDragOver = (e: DragEvent) => {
+      if (!isFileDrag(e)) return;
+      e.preventDefault();
+    };
+    const onDragLeave = (e: DragEvent) => {
+      if (!isFileDrag(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setIsDragging(false);
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!isFileDrag(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setIsDragging(false);
+      const file = e.dataTransfer?.files?.[0];
+      if (file) void handleFileUpload(file);
+    };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) handleFileUpload(file);
-  };
+    window.addEventListener('dragenter', onDragEnter);
+    window.addEventListener('dragover', onDragOver);
+    window.addEventListener('dragleave', onDragLeave);
+    window.addEventListener('drop', onDrop);
+
+    return () => {
+      window.removeEventListener('dragenter', onDragEnter);
+      window.removeEventListener('dragover', onDragOver);
+      window.removeEventListener('dragleave', onDragLeave);
+      window.removeEventListener('drop', onDrop);
+    };
+  }, [handleFileUpload]);
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -209,14 +239,13 @@ export default function LibraryPage() {
         </div>
       </div>
 
-      <div
+      <input
+        type="file"
+        accept=".cbz,.cbr"
+        id="comic-upload-input"
         className="hidden"
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
-        <input type="file" accept=".cbz,.cbr" id="comic-upload-input" onChange={handleFileInput} />
-      </div>
+        onChange={handleFileInput}
+      />
 
       {isParsing && (
         <div className="fixed inset-0 bg-black/80 z-[200] flex items-center justify-center">
