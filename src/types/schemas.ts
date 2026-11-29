@@ -146,6 +146,10 @@ export const SendMessageSchema = z.object({
   message: z.string().min(1, 'Message is required').max(1000, 'Message is too long'),
 });
 
+export const FriendRequestCreateSchema = z.object({
+  receiverId: z.string().min(1, 'receiverId is required'),
+});
+
 export const FriendRequestActionSchema = z.object({
   action: z.enum(['ACCEPT', 'DECLINE'], { message: 'Invalid action' }),
 });
