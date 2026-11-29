@@ -61,6 +61,13 @@ export default auth((req) => {
 
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set('x-nonce', nonce);
+  // Next.js reads the nonce from the `content-security-policy` REQUEST header
+  // (see next/dist/server/route-modules/app-page/parse-request-headers.js) and
+  // stamps it onto its own inline hydration/bootstrap scripts. Setting the CSP
+  // only on the response leaves those scripts nonce-less, so the browser blocks
+  // them, React never hydrates, and every framer-motion element stays stuck at
+  // its `initial` state (opacity: 0).
+  requestHeaders.set('Content-Security-Policy', cspHeader);
 
   const response = NextResponse.next({
     request: {
