@@ -42,7 +42,11 @@ export async function POST(req: Request) {
     }
 
     const isMock = typeof uploadId === 'string' && uploadId.startsWith('mock-upload-');
-    if (!isMock && comic.storageKey) {
+    if (!isMock) {
+      if (!comic.storageKey) {
+        // Without a key there is nothing to complete; do NOT mark it SYNCED.
+        return NextResponse.json({ error: 'No upload key recorded' }, { status: 409 });
+      }
       await completeMultipartUpload(comic.storageKey, uploadId, normalizedParts);
     }
 

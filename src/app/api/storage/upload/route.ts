@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { validateSession } from '@/lib/auth-utils';
 import { db } from '@/lib/db';
-import { s3, BUCKET_NAME, verifyStorageConfig } from '@/lib/storage';
+import { s3, BUCKET_NAME, verifyStorageConfig, headObjectSize } from '@/lib/storage';
 import { buildComicStorageKey, isAllowedUploadContentType } from '@/lib/storage-keys';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -67,6 +67,9 @@ export async function POST(req: Request) {
         Bucket: BUCKET_NAME,
         Key: key,
         ContentType: contentType,
+        // Signing the exact length makes the size cap enforceable: the storage
+        // backend rejects a body whose length differs from this value.
+        ContentLength: fileSize,
         ACL: 'private',
       });
       url = await getSignedUrl(s3, command, { expiresIn: 3600 });
@@ -109,7 +112,39 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
     }
 
-    await db.comic.update({
+    const comic = await db.comic.findFirst({
+      where: { id: comicId, userId: session.user.id },
+      select: { storageKey: true },
+    });
+
+    if (!comic) {
+      return NextResponse.json({ error: 'Comic not found' }, { status: 404 });
+    }
+
+    if (status === 'SYNCED') {
+      if (!comic.storageKey) {
+        return NextResponse.json({ error: 'No upload key recorded' }, { status: 409 });
+      }
+
+      // Don't trust the client's word that the upload finished. When storage is
+      // configured, confirm the object exists before advertising it as synced.
+      if (verifyStorageConfig(false)) {
+        try {
+          await headObjectSize(comic.storageKey);
+        } catch (storageError) {
+          logger.warn('[Storage] Upload verification failed', {
+            comicId,
+            storageKey: comic.storageKey,
+          });
+          return NextResponse.json(
+            { error: 'Uploaded object not found in storage' },
+            { status: 409 },
+          );
+        }
+      }
+    }
+
+    await db.comic.updateMany({
       where: { id: comicId, userId: session.user.id },
       data: { syncStatus: status },
     });

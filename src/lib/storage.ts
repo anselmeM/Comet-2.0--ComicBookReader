@@ -7,6 +7,7 @@ import {
   UploadPartCommand,
   CompleteMultipartUploadCommand,
   AbortMultipartUploadCommand,
+  HeadObjectCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { logger } from '@/lib/logger';
@@ -85,6 +86,20 @@ export async function getDownloadUrl(key: string, expiresIn = 3600) {
   });
 
   return getSignedUrl(s3, command, { expiresIn });
+}
+
+/**
+ * Returns the stored object's size, throwing when the object does not exist.
+ * Used to confirm an upload actually landed before marking a comic SYNCED.
+ */
+export async function headObjectSize(key: string): Promise<number | undefined> {
+  verifyStorageConfig(true);
+  const command = new HeadObjectCommand({
+    Bucket: BUCKET_NAME,
+    Key: key,
+  });
+  const result = await s3.send(command);
+  return result.ContentLength;
 }
 
 /**
