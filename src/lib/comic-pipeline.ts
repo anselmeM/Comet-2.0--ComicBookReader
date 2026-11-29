@@ -65,13 +65,18 @@ export async function cacheComicLocally(
   title: string,
   pages: PageEntry[],
   userId?: string,
+  coverUrl?: string | null,
 ): Promise<void> {
+  // Persist a compressed data URL, never a blob: URL. blob: URLs die on reload
+  // and on other devices, and are never revoked (leaking the decoded bitmap).
+  const resolvedCover = coverUrl ?? (await extractCoverUrl(pages)) ?? '';
+
   await setCachedComic(
     {
       comicId,
       title,
       pages,
-      coverUrl: pages.length > 0 ? URL.createObjectURL(pages[0].blob) : '',
+      coverUrl: resolvedCover,
       cachedAt: Date.now(),
       sizeBytes: pages.reduce((acc, p) => acc + p.blob.size, 0),
       lastAccessedAt: Date.now(),
@@ -191,7 +196,7 @@ export async function runComicPipeline(file: File, deps: PipelineDeps): Promise<
   const title = file.name.replace(/\.(cbz|cbr|zip)$/i, '');
   const sizeBytes = pages.reduce((acc, p) => acc + p.blob.size, 0);
 
-  await cacheComicLocally(localComicId, title, pages, deps.userId);
+  await cacheComicLocally(localComicId, title, pages, deps.userId, coverUrl);
   await evictCacheIfNeeded(deps.userId);
 
   let serverComicId = deps.existingComicId;
