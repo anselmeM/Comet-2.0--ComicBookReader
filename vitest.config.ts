@@ -7,6 +7,10 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // Force the test env regardless of the caller's shell. With
+    // NODE_ENV=production, RTL falls back to react-dom/test-utils.production,
+    // where React.act is missing, and ~19 tests fail.
+    env: { NODE_ENV: 'test' },
     setupFiles: ['./src/test/setup.ts'],
     exclude: ['**/node_modules/**', '**/e2e/**', '**/dist/**'],
     coverage: {
