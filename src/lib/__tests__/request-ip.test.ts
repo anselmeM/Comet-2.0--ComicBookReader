@@ -31,4 +31,17 @@ describe('getClientIp', () => {
   it('defaults to loopback when no headers are present', () => {
     expect(getClientIp(req({}))).toBe('127.0.0.1');
   });
+
+  it('ignores spoofable proxy headers when TRUST_PROXY_HEADERS=false', () => {
+    const prev = process.env.TRUST_PROXY_HEADERS;
+    process.env.TRUST_PROXY_HEADERS = 'false';
+    try {
+      expect(getClientIp(req({ 'x-real-ip': '203.0.113.9', 'x-forwarded-for': '1.2.3.4' }))).toBe(
+        '127.0.0.1',
+      );
+    } finally {
+      if (prev === undefined) delete process.env.TRUST_PROXY_HEADERS;
+      else process.env.TRUST_PROXY_HEADERS = prev;
+    }
+  });
 });
