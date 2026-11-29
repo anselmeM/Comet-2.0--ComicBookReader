@@ -6,6 +6,7 @@ import { useAuthCallback } from './useAuthCallback';
 import { useSession } from 'next-auth/react';
 import { executeParserWorker } from '@/lib/comic-worker-client';
 import { logger } from '@/lib/logger';
+import { extractCoverUrl } from '@/lib/thumbnail';
 
 export type ComicLoadErrorType = 'metadata' | 'cache' | 'auth' | 'unknown';
 
@@ -100,7 +101,8 @@ export function useComicPages(comicId: string): UseComicPagesResult {
               comicId,
               title,
               pages,
-              coverUrl: pages.length > 0 ? URL.createObjectURL(pages[0].blob) : '',
+              // Data URL, not blob: — it must survive reloads and other devices.
+              coverUrl: (await extractCoverUrl(pages)) ?? '',
               cachedAt: Date.now(),
               sizeBytes: pages.reduce((acc, p) => acc + p.blob.size, 0),
               lastAccessedAt: Date.now(),

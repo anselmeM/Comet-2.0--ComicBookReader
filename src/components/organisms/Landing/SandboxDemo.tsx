@@ -162,6 +162,25 @@ export default function SandboxDemo() {
 
   const [sandboxCurrentPage, setSandboxCurrentPage] = useState(0);
 
+  const [sandboxPageSrc, setSandboxPageSrc] = useState<string>();
+
+  // Create one object URL per displayed page and revoke it on change. Creating
+  // it inline in render minted (and never freed) a full-page bitmap every time.
+  useEffect(() => {
+    const page = sandboxPages[sandboxCurrentPage];
+
+    if (!page) {
+      setSandboxPageSrc(undefined);
+      return;
+    }
+
+    const url = URL.createObjectURL(page.blob);
+
+    setSandboxPageSrc(url);
+
+    return () => URL.revokeObjectURL(url);
+  }, [sandboxPages, sandboxCurrentPage]);
+
   const [sandboxShowPanels, setSandboxShowPanels] = useState(false);
 
   const [sandboxDetectedPanels, setSandboxDetectedPanels] = useState<
@@ -499,7 +518,7 @@ export default function SandboxDemo() {
                 {/* The Page Image */}
 
                 <img
-                  src={URL.createObjectURL(sandboxPages[sandboxCurrentPage].blob)}
+                  src={sandboxPageSrc ?? ''}
                   alt="Sandbox Preview Page"
                   className="max-h-full max-w-full object-contain pointer-events-none select-none"
                 />

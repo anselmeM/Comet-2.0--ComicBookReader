@@ -117,7 +117,11 @@ export const UpdateComicRequestSchema = z.object({
 
     .nullable(),
 
-  coverUrl: z.string().optional().nullable(),
+  coverUrl: z
+    .string()
+    .refine((v) => !v.startsWith('blob:'), 'blob: URLs are not persistent')
+    .optional()
+    .nullable(),
 
   comicVineId: z.string().optional().nullable(),
 
@@ -174,7 +178,12 @@ export const LibraryCreateSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(255),
   filehash: z.string().length(64, 'Invalid file hash'),
   pageCount: z.number().int().min(1).max(10000),
-  coverUrl: z.string().max(2_000_000).optional().nullable(),
+  coverUrl: z
+    .string()
+    .max(2_000_000)
+    .refine((v) => !v.startsWith('blob:'), 'blob: URLs are not persistent')
+    .optional()
+    .nullable(),
   sizeBytes: z.number().int().min(0).max(2_147_483_648).optional(),
 });
 
