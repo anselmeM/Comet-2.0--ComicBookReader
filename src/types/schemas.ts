@@ -215,7 +215,13 @@ export const BackupImportSchema = z.object({
         isFavorite: z.boolean().optional(),
         rating: z.number().int().min(0).max(10).optional(),
         tags: z.string().max(2000).optional().nullable(),
-        metadata: z.unknown().optional(),
+        metadata: z
+          .unknown()
+          .refine(
+            (v) => v === undefined || v === null || JSON.stringify(v).length <= 65_536,
+            'metadata is too large (max 64KB)',
+          )
+          .optional(),
         progress: z
           .object({
             lastPage: z.number().int().min(0).max(10_000),
