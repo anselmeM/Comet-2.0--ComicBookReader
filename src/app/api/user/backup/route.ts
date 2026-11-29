@@ -136,7 +136,8 @@ export const POST = withAuth(async (req: Request, context, session) => {
 
     const body = parsed.data;
 
-    const result = await db.$transaction(async (tx) => {
+    const result = await db.$transaction(
+      async (tx) => {
       // 1. Restore User Settings and Streaks
 
       if (body.settings || body.streaks) {
@@ -266,47 +267,31 @@ export const POST = withAuth(async (req: Request, context, session) => {
               });
             }
 
-            // Upsert Bookmarks
-
-            if (Array.isArray(item.bookmarks)) {
-              for (const b of item.bookmarks) {
-                await tx.bookmark.upsert({
-                  where: {
-                    userId_comicId_pageNumber: {
-                      userId: session.user.id,
-
-                      comicId: existingComic.id,
-
-                      pageNumber: b.pageNumber,
-                    },
-                  },
-
-                  update: {
-                    label: b.label ?? null,
-
-                    note: b.note ?? null,
-                  },
-
-                  create: {
-                    userId: session.user.id,
-
-                    comicId: existingComic.id,
-
-                    pageNumber: b.pageNumber,
-
-                    label: b.label ?? null,
-
-                    note: b.note ?? null,
-                  },
-                });
-              }
+            // One round-trip per comic instead of one per bookmark. Existing
+            // rows are left untouched (skipDuplicates); import restores missing
+            // bookmarks rather than re-writing up to 500 labels per comic.
+            if (Array.isArray(item.bookmarks) && item.bookmarks.length > 0) {
+              await tx.bookmark.createMany({
+                data: item.bookmarks.map((b) => ({
+                  userId: session.user.id,
+                  comicId: existingComic.id,
+                  pageNumber: b.pageNumber,
+                  label: b.label ?? null,
+                  note: b.note ?? null,
+                })),
+                skipDuplicates: true,
+              });
             }
           }
         }
       }
 
-      return { comicsRestoredCount };
-    });
+        return { comicsRestoredCount };
+      },
+      // A large library restore is thousands of writes; the Prisma default 5s
+      // interactive-transaction timeout fails it mid-way.
+      { timeout: 60_000, maxWait: 10_000 },
+    );
 
     return NextResponse.json({
       success: true,
