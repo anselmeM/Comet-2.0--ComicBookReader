@@ -35,7 +35,7 @@ vi.mock('@/lib/cache', () => cache);
 describe('POST /api/webhooks/stripe', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_secret';
+    process.env.STRIPE_WEBHOOK_SECRET = 'test_webhook_secret';
     vi.mocked(db.user.updateMany).mockResolvedValue({ count: 1 } as any);
     cache.getCache.mockResolvedValue(null);
     cache.setCache.mockResolvedValue(undefined);
@@ -121,7 +121,7 @@ describe('POST /api/webhooks/stripe', () => {
     expect(stripe.webhooks.constructEvent).toHaveBeenCalledWith(
       JSON.stringify(mockEvent),
       'valid_signature',
-      'whsec_test_secret',
+      'test_webhook_secret',
     );
     expect(stripe.subscriptions.retrieve).toHaveBeenCalledWith('sub_test_123');
     expect(db.user.updateMany).toHaveBeenCalledWith({
