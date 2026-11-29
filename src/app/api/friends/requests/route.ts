@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { withAuth } from '@/lib/api-middleware';
 import { db } from '@/lib/db';
 import { logger } from '@/lib/logger';
+import { parseJsonBody, badRequest } from '@/lib/api-validation';
+import { FriendRequestCreateSchema } from '@/types/schemas';
 
 /**
  * GET /api/friends/requests — Returns pending incoming and outgoing friend requests
@@ -55,12 +57,9 @@ export const GET = withAuth(async (req: Request, context, session) => {
 export const POST = withAuth(async (req: Request, context, session) => {
   let receiverId: string | undefined;
   try {
-    const body = await req.json();
-    receiverId = body.receiverId;
-
-    if (!receiverId) {
-      return NextResponse.json({ error: 'Receiver ID is required' }, { status: 400 });
-    }
+    const parsed = await parseJsonBody(FriendRequestCreateSchema, req);
+    if (!parsed.ok) return badRequest(parsed.error);
+    receiverId = parsed.data.receiverId;
 
     if (receiverId === session.user.id) {
       return NextResponse.json({ error: 'You cannot add yourself' }, { status: 400 });
@@ -92,17 +91,18 @@ export const POST = withAuth(async (req: Request, context, session) => {
 
     if (existingRequest) {
       if (existingRequest.status === 'PENDING') {
-        return NextResponse.json({ error: 'Request already pending' }, { status: 400 });
+        return NextResponse.json({ error: 'Request already pending' }, { status: 409 });
       }
-      // If declined, we could allow re-sending or have a timeout.
-      // For now, let's just update the status back to pending if it was declined.
+      // Re-open a declined request. Concurrent sends are arbitrated by the
+      // unique [senderId, receiverId] key (P2002 -> 409 below) rather than this
+      // check-then-write.
       if (existingRequest.status === 'DECLINED') {
         await db.friendRequest.update({
           where: { id: existingRequest.id },
           data: {
             status: 'PENDING',
             senderId: session.user.id,
-            receiverId: receiverId,
+            receiverId,
           },
         });
         return NextResponse.json({ success: true, message: 'Request re-sent' });
@@ -119,6 +119,14 @@ export const POST = withAuth(async (req: Request, context, session) => {
 
     return NextResponse.json({ success: true, message: 'Friend request sent' });
   } catch (error) {
+    const code = (error as { code?: string }).code;
+    if (code === 'P2002') {
+      // Unique [senderId, receiverId] — a concurrent duplicate.
+      return NextResponse.json({ error: 'Request already pending' }, { status: 409 });
+    }
+    if (code === 'P2003') {
+      return NextResponse.json({ error: 'Receiver not found' }, { status: 404 });
+    }
     logger.error('Friend Request POST error', { receiverId }, error as Error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

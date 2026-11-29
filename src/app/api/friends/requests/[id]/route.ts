@@ -14,7 +14,7 @@ import { FriendRequestActionSchema } from '@/types/schemas';
 
 /**
 
- * PUT /api/friends/requests/[id] — Accepts or declines a friend request
+ * PUT /api/friends/requests/[id] â€” Accepts or declines a friend request
 
  */
 
@@ -49,39 +49,39 @@ export const PUT = withAuth(
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       }
 
-      if (request.status !== 'PENDING') {
-        return NextResponse.json({ error: 'Request already processed' }, { status: 400 });
+      const nextStatus = action === 'ACCEPT' ? 'ACCEPTED' : 'DECLINED';
+
+      // Conditional transition inside a transaction: only a still-PENDING
+      // request addressed to this user moves, so two concurrent accepts cannot
+      // both create a friendship. An upsert makes a retry/existing row a no-op.
+      const applied = await db.$transaction(async (tx) => {
+        const transitioned = await tx.friendRequest.updateMany({
+          where: { id, receiverId: session.user.id, status: 'PENDING' },
+          data: { status: nextStatus },
+        });
+
+        if (transitioned.count === 0) return false;
+
+        if (action === 'ACCEPT') {
+          await tx.friendship.upsert({
+            where: {
+              userId_friendId: { userId: request.senderId, friendId: request.receiverId },
+            },
+            update: {},
+            create: { userId: request.senderId, friendId: request.receiverId },
+          });
+        }
+
+        return true;
+      });
+
+      if (!applied) {
+        return NextResponse.json({ error: 'Request already processed' }, { status: 409 });
       }
 
       if (action === 'DECLINE') {
-        await db.friendRequest.update({
-          where: { id },
-
-          data: { status: 'DECLINED' },
-        });
-
         return NextResponse.json({ success: true, message: 'Friend request declined' });
       }
-
-      // ACCEPT action
-
-      // Use transaction to ensure all records are created/updated
-
-      await db.$transaction([
-        db.friendRequest.update({
-          where: { id },
-
-          data: { status: 'ACCEPTED' },
-        }),
-
-        db.friendship.create({
-          data: {
-            userId: request.senderId,
-
-            friendId: request.receiverId,
-          },
-        }),
-      ]);
 
       // Create notification for the sender
 
