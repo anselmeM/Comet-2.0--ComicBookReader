@@ -60,6 +60,15 @@ export function isAuthCriticalKey(key: string): boolean {
   return FAIL_CLOSED_PREFIXES.some((prefix) => key.startsWith(prefix));
 }
 
+/**
+ * Fail-closed was the default after the security audit, but it turns any Redis
+ * incident (quota, outage, DNS) into a total login outage. Availability of
+ * authentication wins: by default we degrade to the per-instance in-memory
+ * limiter. Operators who explicitly prefer blocking over availability can set
+ * RATE_LIMIT_FAIL_CLOSED=true.
+ */
+const FAIL_CLOSED_ENABLED = process.env.RATE_LIMIT_FAIL_CLOSED === 'true';
+
 // In-memory fallback
 interface RateLimitRecord {
   count: number;
@@ -123,23 +132,21 @@ export async function rateLimit(key: string, limit: number, windowMs: number) {
         err instanceof Error ? err : undefined,
       );
 
-      // A Redis outage is exactly when credential stuffing is cheapest. On
-      // serverless the in-memory fallback below is per-instance and therefore
-      // no limiter at all, so auth-critical keys must fail closed on runtime
-      // errors too — not just when Redis was never configured.
-      if (isAuthCriticalKey(key)) {
+      // Default: fall through to the in-memory limiter so login still works
+      // during a Redis incident. Fail closed only when explicitly opted in.
+      if (FAIL_CLOSED_ENABLED && isAuthCriticalKey(key)) {
         logger.error(`[RateLimit] Redis error — failing closed for auth key ${key}`);
         return limited(limit);
       }
+      logger.warn(`[RateLimit] Redis error — using in-memory fallback for ${key}`);
     }
   }
 
-  // Distributed limiting is unavailable. Per-instance in-memory limiting is
-  // bypassable on serverless, so for auth-critical keys we fail closed (refuse)
-  // rather than allow unlimited credential/reset/reset-mail traffic. Other
-  // routes degrade to the per-instance fallback below instead of bricking the
-  // whole app when Upstash is not configured.
-  if (!redis && isAuthCriticalKey(key)) {
+  // Distributed limiting is unavailable. We degrade to the per-instance
+  // in-memory limiter so authentication keeps working; blocking every login
+  // because Redis is down is worse than weaker throttling. RATE_LIMIT_FAIL_CLOSED
+  // opts into refusing auth-critical traffic instead.
+  if (!redis && FAIL_CLOSED_ENABLED && isAuthCriticalKey(key)) {
     logger.error(
       `[RateLimit] UPSTASH_REDIS is not configured — failing closed for auth key ${key}`,
     );
