@@ -29,15 +29,14 @@ function premiumPriceIds(): string[] {
 }
 
 /**
- * Ensures the purchased price is one of our configured PREMIUM prices. Guards
- * against any completed checkout on the account (other products, internal
- * test prices) accidentally unlocking PREMIUM.
+ * Returns true when the purchased price is one of our configured PREMIUM
+ * prices. Guards against any completed checkout on the account (other
+ * products, internal test prices) accidentally unlocking PREMIUM. When no
+ * prices are configured there is nothing to compare against, so allow.
  */
-function assertPremiumPrice(priceId: string): void {
+function isPremiumPrice(priceId: string): boolean {
   const allowed = premiumPriceIds();
-  if (allowed.length > 0 && !allowed.includes(priceId)) {
-    throw new Error(`Price ${priceId} is not a configured PREMIUM price`);
-  }
+  return allowed.length === 0 || allowed.includes(priceId);
 }
 
 function subscriptionIsActive(subscription: Stripe.Subscription): boolean {
@@ -66,13 +65,18 @@ export async function POST(req: Request) {
   const body = await req.text();
   const signature = (await headers()).get('Stripe-Signature');
 
+  // Fail closed. Passing an empty string to constructEvent is NOT a no-op —
+  // Stripe computes the HMAC with whatever key it is given, so a missing secret
+  // would let anyone forge a valid signature and grant themselves PREMIUM.
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    logger.error('[Stripe Webhook] STRIPE_WEBHOOK_SECRET is not configured; refusing to process');
+    return new NextResponse('Webhook not configured', { status: 503 });
+  }
+
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(
-      body,
-      signature ?? '',
-      process.env.STRIPE_WEBHOOK_SECRET ?? '',
-    );
+    event = stripe.webhooks.constructEvent(body, signature ?? '', webhookSecret);
   } catch (error) {
     // Invalid signature or missing secret — acknowledge with 400 (no retry).
     return new NextResponse(`Webhook Error: ${(error as Error).message}`, { status: 400 });
@@ -101,15 +105,28 @@ export async function POST(req: Request) {
           return new NextResponse(null, { status: 200 });
         }
 
+        if (session.payment_status === 'unpaid') {
+          // Checkout finished without payment (e.g. async method pending).
+          // Do not grant PREMIUM; the later invoice.payment_succeeded will.
+          return new NextResponse(null, { status: 200 });
+        }
+
         const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
         const priceId = (subscription as Stripe.Subscription).items.data[0]?.price.id;
         if (!priceId) {
-          throw new Error(`Subscription ${subscription.id} has no price items`);
+          logger.error('[Stripe Webhook] Subscription has no price items', {
+            subscriptionId: subscription.id,
+          });
+          return new NextResponse('Subscription has no price', { status: 400 });
         }
 
-        assertPremiumPrice(priceId);
+        if (!isPremiumPrice(priceId)) {
+          // Permanent — retrying will not change the price.
+          logger.error('[Stripe Webhook] Checkout completed for non-PREMIUM price', { priceId });
+          return new NextResponse('Price is not a configured PREMIUM price', { status: 400 });
+        }
 
-        await db.user.update({
+        const updated = await db.user.updateMany({
           where: { id: userId },
           data: {
             stripeSubscriptionId: subscription.id,
@@ -119,6 +136,10 @@ export async function POST(req: Request) {
             plan: 'PREMIUM',
           },
         });
+        if (updated.count === 0) {
+          logger.error('[Stripe Webhook] Checkout metadata references unknown user', { userId });
+          return new NextResponse('Unknown user', { status: 400 });
+        }
         break;
       }
 
@@ -132,23 +153,33 @@ export async function POST(req: Request) {
         const subscription = await stripe.subscriptions.retrieve(invoice.subscription);
         const priceId = (subscription as Stripe.Subscription).items.data[0]?.price.id;
         if (!priceId) {
-          throw new Error(`Subscription ${subscription.id} has no price items`);
+          // Permanent condition — retrying will not add a price item.
+          logger.error('[Stripe Webhook] Subscription has no price items', {
+            subscriptionId: subscription.id,
+          });
+          return new NextResponse('Subscription has no price', { status: 400 });
         }
 
-        await db.user.update({
+        const updated = await db.user.updateMany({
           where: { stripeSubscriptionId: subscription.id },
           data: {
             stripePriceId: priceId,
             stripeCurrentPeriodEnd: new Date(currentPeriodEndSeconds(subscription) * 1000),
           },
         });
+        if (updated.count === 0) {
+          // No local user owns this subscription — retrying won't help.
+          logger.warn('[Stripe Webhook] No user for subscription; acknowledging', {
+            subscriptionId: subscription.id,
+          });
+        }
         break;
       }
 
       case 'customer.subscription.deleted': {
         const subscription = event.data.object as Stripe.Subscription;
 
-        await db.user.update({
+        await db.user.updateMany({
           where: { stripeSubscriptionId: subscription.id },
           data: {
             stripeSubscriptionId: null,
@@ -168,7 +199,7 @@ export async function POST(req: Request) {
         // (canceled/unpaid/expired/incomplete) drop to FREE; `past_due` is
         // transient (Stripe is retrying) and is handled by payment_failed.
         if (!subscriptionIsActive(subscription)) {
-          await db.user.update({
+          await db.user.updateMany({
             where: { stripeSubscriptionId: subscription.id },
             data: {
               stripeSubscriptionId: subscription.status === 'canceled' ? null : subscription.id,
@@ -180,7 +211,19 @@ export async function POST(req: Request) {
           break;
         }
 
-        await db.user.update({
+        // An active subscription must still be on one of our PREMIUM prices.
+        // Without this, a subscription created for any other price on the
+        // account would unlock PREMIUM here even though checkout validates it.
+        if (priceId && !isPremiumPrice(priceId)) {
+          logger.error('[Stripe Webhook] Active subscription has non-PREMIUM price', { priceId });
+          await db.user.updateMany({
+            where: { stripeSubscriptionId: subscription.id },
+            data: { plan: 'FREE' },
+          });
+          break;
+        }
+
+        await db.user.updateMany({
           where: { stripeSubscriptionId: subscription.id },
           data: {
             ...(priceId ? { stripePriceId: priceId } : {}),
@@ -203,7 +246,7 @@ export async function POST(req: Request) {
 
         const subscription = await stripe.subscriptions.retrieve(invoice.subscription);
         if (subscriptionIsTerminal(subscription)) {
-          await db.user.update({
+          await db.user.updateMany({
             where: { stripeSubscriptionId: subscription.id },
             data: { plan: 'FREE' },
           });
