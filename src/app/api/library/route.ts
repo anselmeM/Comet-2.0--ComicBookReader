@@ -20,9 +20,11 @@ import { getCache, setCache, invalidateCache, genCacheKey } from '@/lib/cache';
 
 import { Prisma } from '@prisma/client';
 
-import { ComicDTO, PaginatedLibraryResponseDTO } from '@/types/schemas';
+import { ComicDTO, PaginatedLibraryResponseDTO, LibraryCreateSchema } from '@/types/schemas';
 
 import { rateLimit } from '@/lib/rate-limit';
+
+import { parseJsonBody } from '@/lib/api-validation';
 
 import { logger } from '@/lib/logger';
 
@@ -339,13 +341,13 @@ export const POST = withAuth(async (_req: Request, context, session) => {
 
     await invalidateCache(`comet:u:${session.user.id}:library`, true);
 
-    const body = await _req.json();
+    const parsedBody = await parseJsonBody(LibraryCreateSchema, _req);
 
-    const { title, filehash, pageCount, coverUrl } = body;
-
-    if (!title || !filehash || !pageCount) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    if (!parsedBody.ok) {
+      return NextResponse.json({ error: parsedBody.error }, { status: 400 });
     }
+
+    const { title, filehash, pageCount, coverUrl } = parsedBody.data;
 
     // Check if comic already exists for this user (filehash deduplication)
 

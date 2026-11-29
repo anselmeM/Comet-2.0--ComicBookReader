@@ -10,6 +10,10 @@ import { logger } from '@/lib/logger';
 
 import { parseStoredMetadata, serializeStoredMetadata } from '@/lib/metadata-parser';
 
+import { parseJsonBody } from '@/lib/api-validation';
+
+import { BackupImportSchema } from '@/types/schemas';
+
 /**
 
  * GET /api/user/backup
@@ -124,11 +128,13 @@ export const GET = withAuth(async (req: Request, context, session) => {
 
 export const POST = withAuth(async (req: Request, context, session) => {
   try {
-    const body = await req.json();
+    const parsed = await parseJsonBody(BackupImportSchema, req);
 
-    if (!body || typeof body !== 'object') {
-      return NextResponse.json({ error: 'Invalid backup format' }, { status: 400 });
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
+
+    const body = parsed.data;
 
     const result = await db.$transaction(async (tx) => {
       // 1. Restore User Settings and Streaks
