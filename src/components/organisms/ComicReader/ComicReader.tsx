@@ -582,6 +582,22 @@ export function ComicReader({ comicId }: ComicReaderProps) {
     getBookmarkForPage,
   ]);
 
+  // Reactive small-screen flag. Reading window.innerWidth during render made the
+  // server and first client render disagree (hydration mismatch) and never
+  // reacted to rotation. The effect runs client-only, so the first client render
+  // still matches the server's `false`.
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsSmallScreen(query.matches);
+
+    update();
+    query.addEventListener('change', update);
+
+    return () => query.removeEventListener('change', update);
+  }, []);
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-black text-white">
@@ -780,8 +796,6 @@ export function ComicReader({ comicId }: ComicReaderProps) {
       const page = comic.pages[currentPage] || comic.pages[0];
       return [{ page, index: currentPage }];
     }
-
-    const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 768;
 
     if (isSmallScreen) {
       const page = comic.pages[currentPage] || comic.pages[0];
