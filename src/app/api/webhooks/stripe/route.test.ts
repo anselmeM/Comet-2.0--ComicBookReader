@@ -7,7 +7,7 @@ import { headers } from 'next/headers';
 vi.mock('@/lib/db', () => ({
   db: {
     user: {
-      update: vi.fn(),
+      updateMany: vi.fn(),
     },
   },
 }));
@@ -36,6 +36,7 @@ describe('POST /api/webhooks/stripe', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_secret';
+    vi.mocked(db.user.updateMany).mockResolvedValue({ count: 1 } as any);
     cache.getCache.mockResolvedValue(null);
     cache.setCache.mockResolvedValue(undefined);
   });
@@ -55,6 +56,17 @@ describe('POST /api/webhooks/stripe', () => {
       body,
     });
   }
+
+  it('returns 503 and does not parse when STRIPE_WEBHOOK_SECRET is missing', async () => {
+    const prev = process.env.STRIPE_WEBHOOK_SECRET;
+    delete process.env.STRIPE_WEBHOOK_SECRET;
+
+    const res = await POST(buildRequest('{}', 'any_signature'));
+
+    expect(res.status).toBe(503);
+    expect(stripe.webhooks.constructEvent).not.toHaveBeenCalled();
+    process.env.STRIPE_WEBHOOK_SECRET = prev;
+  });
 
   it('should return 400 when stripe-signature header is missing', async () => {
     vi.mocked(stripe.webhooks.constructEvent).mockImplementation(() => {
@@ -112,7 +124,7 @@ describe('POST /api/webhooks/stripe', () => {
       'whsec_test_secret',
     );
     expect(stripe.subscriptions.retrieve).toHaveBeenCalledWith('sub_test_123');
-    expect(db.user.update).toHaveBeenCalledWith({
+    expect(db.user.updateMany).toHaveBeenCalledWith({
       where: { id: 'user-123' },
       data: expect.objectContaining({
         stripeSubscriptionId: 'sub_test_123',
@@ -166,7 +178,7 @@ describe('POST /api/webhooks/stripe', () => {
     const res = await POST(req);
 
     expect(res.status).toBe(200);
-    expect(db.user.update).toHaveBeenCalledWith({
+    expect(db.user.updateMany).toHaveBeenCalledWith({
       where: { stripeSubscriptionId: 'sub_test_456' },
       data: expect.objectContaining({
         stripePriceId: 'price_updated',
@@ -192,7 +204,7 @@ describe('POST /api/webhooks/stripe', () => {
     const res = await POST(req);
 
     expect(res.status).toBe(200);
-    expect(db.user.update).toHaveBeenCalledWith({
+    expect(db.user.updateMany).toHaveBeenCalledWith({
       where: { stripeSubscriptionId: 'sub_cancelled' },
       data: expect.objectContaining({
         stripeSubscriptionId: null,
@@ -239,7 +251,7 @@ describe('POST /api/webhooks/stripe', () => {
 
     expect(res.status).toBe(200);
     expect(stripe.subscriptions.retrieve).not.toHaveBeenCalled();
-    expect(db.user.update).not.toHaveBeenCalled();
+    expect(db.user.updateMany).not.toHaveBeenCalled();
   });
 
   it('returns 500 (retryable) when subscription retrieval fails', async () => {
@@ -261,10 +273,10 @@ describe('POST /api/webhooks/stripe', () => {
     const res = await POST(req);
 
     expect(res.status).toBe(500);
-    expect(db.user.update).not.toHaveBeenCalled();
+    expect(db.user.updateMany).not.toHaveBeenCalled();
   });
 
-  it('returns 500 (retryable) when the subscription has no price items', async () => {
+  it('returns 400 (permanent) when the subscription has no price items', async () => {
     const mockEvent = {
       type: 'checkout.session.completed',
       data: {
@@ -286,8 +298,8 @@ describe('POST /api/webhooks/stripe', () => {
     const req = buildRequest(JSON.stringify(mockEvent), 'valid_signature');
     const res = await POST(req);
 
-    expect(res.status).toBe(500);
-    expect(db.user.update).not.toHaveBeenCalled();
+    expect(res.status).toBe(400);
+    expect(db.user.updateMany).not.toHaveBeenCalled();
   });
 
   it('acknowledges invoice.payment_succeeded without a subscription', async () => {
@@ -308,7 +320,7 @@ describe('POST /api/webhooks/stripe', () => {
 
     expect(res.status).toBe(200);
     expect(stripe.subscriptions.retrieve).not.toHaveBeenCalled();
-    expect(db.user.update).not.toHaveBeenCalled();
+    expect(db.user.updateMany).not.toHaveBeenCalled();
   });
 
   it('skips events already processed (idempotency) without re-running work', async () => {
@@ -331,7 +343,7 @@ describe('POST /api/webhooks/stripe', () => {
 
     expect(res.status).toBe(200);
     expect(stripe.subscriptions.retrieve).not.toHaveBeenCalled();
-    expect(db.user.update).not.toHaveBeenCalled();
+    expect(db.user.updateMany).not.toHaveBeenCalled();
   });
 
   it('does not grant PREMIUM when the purchased price is not a configured PREMIUM price', async () => {
@@ -360,8 +372,8 @@ describe('POST /api/webhooks/stripe', () => {
 
     const res = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
 
-    expect(res.status).toBe(500);
-    expect(db.user.update).not.toHaveBeenCalled();
+    expect(res.status).toBe(400);
+    expect(db.user.updateMany).not.toHaveBeenCalled();
 
     delete process.env.STRIPE_PREMIUM_PRICE_ID;
     delete process.env.STRIPE_PREMIUM_PRICE_ID_ANNUAL;
@@ -385,7 +397,7 @@ describe('POST /api/webhooks/stripe', () => {
     const res = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
 
     expect(res.status).toBe(200);
-    expect(db.user.update).toHaveBeenCalledWith({
+    expect(db.user.updateMany).toHaveBeenCalledWith({
       where: { stripeSubscriptionId: 'sub_updated' },
       data: expect.objectContaining({ plan: 'FREE' }),
     });
@@ -411,7 +423,7 @@ describe('POST /api/webhooks/stripe', () => {
     const res = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
 
     expect(res.status).toBe(200);
-    expect(db.user.update).toHaveBeenCalledWith({
+    expect(db.user.updateMany).toHaveBeenCalledWith({
       where: { stripeSubscriptionId: 'sub_active' },
       data: expect.objectContaining({
         plan: 'PREMIUM',
@@ -438,7 +450,7 @@ describe('POST /api/webhooks/stripe', () => {
     const res = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
 
     expect(res.status).toBe(200);
-    expect(db.user.update).toHaveBeenCalledWith({
+    expect(db.user.updateMany).toHaveBeenCalledWith({
       where: { stripeSubscriptionId: 'sub_past_due' },
       data: { plan: 'FREE' },
     });
@@ -461,7 +473,7 @@ describe('POST /api/webhooks/stripe', () => {
     const res = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
 
     expect(res.status).toBe(200);
-    expect(db.user.update).not.toHaveBeenCalled();
+    expect(db.user.updateMany).not.toHaveBeenCalled();
   });
 
   it('marks a successfully processed event so redeliveries are deduped', async () => {
