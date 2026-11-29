@@ -114,13 +114,25 @@ export const DELETE = withAuth(
         return NextResponse.json({ error: 'Comic not found' }, { status: 404 });
       }
 
-      if (comic.storageKey) {
-        await deleteFile(comic.storageKey);
-      }
-
+      // Delete the row first: the object store is not transactional, so if the
+      // DB delete fails after deleting the object the user loses the file with
+      // no row to retry from. If the object delete fails afterwards we only
+      // leak an orphaned blob, which is recoverable.
       await db.comic.delete({
         where: { id },
       });
+
+      if (comic.storageKey) {
+        try {
+          await deleteFile(comic.storageKey);
+        } catch (storageError) {
+          logger.error(
+            'Comic row deleted but stored object deletion failed (orphaned blob)',
+            { id, storageKey: comic.storageKey },
+            storageError as Error,
+          );
+        }
+      }
 
       // Invalidate library cache for this user since a comic was removed
       await invalidateCache(`comet:u:${session.user.id}:library`, true);

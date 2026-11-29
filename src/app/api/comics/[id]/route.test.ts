@@ -14,6 +14,10 @@ vi.mock('@/lib/api-middleware', () => ({ withAuth: (fn: unknown) => fn }));
 
 vi.mock('@/lib/cache', () => ({ invalidateCache: vi.fn() }));
 
+vi.mock('@/lib/storage', () => ({ deleteFile: vi.fn() }));
+
+import { deleteFile } from '@/lib/storage';
+
 vi.mock('@/lib/db', () => ({
   db: {
     comic: { findFirst: vi.fn(), update: vi.fn(), delete: vi.fn() },
@@ -145,5 +149,50 @@ describe('DELETE /api/comics/[id]', () => {
     );
 
     expect(res.status).toBe(404);
+  });
+
+  it('deletes the DB row before the stored object', async () => {
+    db.comic.findFirst.mockResolvedValue({
+      id: 'comic-1',
+      userId: 'user-1',
+      storageKey: 'user-1/comic-1/file.cbz',
+    } as any);
+
+    const order: string[] = [];
+    db.comic.delete.mockImplementation(async () => {
+      order.push('db');
+      return { id: 'comic-1' };
+    });
+    vi.mocked(deleteFile).mockImplementation(async () => {
+      order.push('s3');
+    });
+
+    const res = await DELETE(
+      new Request('http://localhost/api/comics/comic-1', { method: 'DELETE' }),
+      { params },
+      fakeSession,
+    );
+
+    expect(res.status).toBe(200);
+    expect(order).toEqual(['db', 's3']);
+    expect(deleteFile).toHaveBeenCalledWith('user-1/comic-1/file.cbz');
+  });
+
+  it('still succeeds when the stored-object deletion fails', async () => {
+    db.comic.findFirst.mockResolvedValue({
+      id: 'comic-1',
+      userId: 'user-1',
+      storageKey: 'user-1/comic-1/file.cbz',
+    } as any);
+    vi.mocked(deleteFile).mockRejectedValue(new Error('storage down'));
+
+    const res = await DELETE(
+      new Request('http://localhost/api/comics/comic-1', { method: 'DELETE' }),
+      { params },
+      fakeSession,
+    );
+
+    expect(res.status).toBe(200);
+    expect(db.comic.delete).toHaveBeenCalled();
   });
 });
