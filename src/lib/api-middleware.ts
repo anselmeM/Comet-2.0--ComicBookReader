@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { validateSession } from '@/lib/auth-utils';
 
-import { ratelimit } from '@/lib/redis';
+import { rateLimit } from '@/lib/rate-limit';
 
 type SessionType = NonNullable<Awaited<ReturnType<typeof validateSession>>['session']>;
 
@@ -32,28 +32,20 @@ export function withAuth<T = unknown, R extends NextRequest | Request = NextRequ
       return errorResponse || NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Apply global rate limiting if Redis is configured
+    // Apply global per-user rate limiting through the shared limiter.
 
-    if (ratelimit) {
-      const { success, limit, reset, remaining } = await ratelimit.limit(session.user.id);
+    const limiter = await rateLimit(`user_${session.user.id}`, 300, 60 * 1000);
 
-      if (!success) {
-        return NextResponse.json(
-          { error: 'Too Many Requests' },
+    if (limiter.isLimited) {
+      return NextResponse.json(
+        { error: 'Too Many Requests' },
 
-          {
-            status: 429,
+        {
+          status: 429,
 
-            headers: {
-              'X-RateLimit-Limit': limit.toString(),
-
-              'X-RateLimit-Remaining': remaining.toString(),
-
-              'X-RateLimit-Reset': reset.toString(),
-            },
-          },
-        );
-      }
+          headers: limiter.headers,
+        },
+      );
     }
 
     return handler(req, context, session);

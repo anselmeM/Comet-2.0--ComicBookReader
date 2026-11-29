@@ -2,6 +2,9 @@
   "name": "comet-setup",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "node scripts/prisma-provider-switch.js && npx prisma generate && next dev -p 3100",
     "build": "node scripts/prisma-provider-switch.js && npx prisma generate && node scripts/prisma-migrate.js && next build",
@@ -14,6 +17,7 @@
     "perf": "lhci autorun",
     "typecheck": "tsc --noEmit",
     "test:ci": "vitest run",
+    "test:coverage": "vitest run --coverage --pool=threads",
     "prepare": "husky"
   },
   "dependencies": {
@@ -73,6 +77,7 @@
     "@testing-library/react": "^16.3.2",
     "@types/swagger-ui-react": "^5.18.0",
     "@vitejs/plugin-react": "^5.1.4",
+    "@vitest/coverage-v8": "^4.0.18",
     "eslint": "^9.39.4",
     "eslint-config-next": "16.2.1",
     "husky": "^9.1.7",

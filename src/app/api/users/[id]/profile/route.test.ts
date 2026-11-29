@@ -68,4 +68,23 @@ describe('GET /api/users/[id]/profile', () => {
     expect(body.profile.stats.libraryCount).toBe(5);
     expect(body.profile.isFriend).toBe(true);
   });
+
+  it('hides stats and reading history from non-friends', async () => {
+    db.friendship.findFirst.mockResolvedValue(null);
+
+    const res = await GET(getRequest('http://localhost/api/users/u2/profile'), {
+      params: Promise.resolve({ id: 'u2' }),
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.profile.name).toBe('Friend');
+    expect(body.profile.isFriend).toBe(false);
+    expect(body.profile.stats).toBeUndefined();
+    expect(body.profile.recentActivity).toBeUndefined();
+    expect(body.profile.badges).toEqual([]);
+    // Private queries must not run for non-friends.
+    expect(db.comic.count).not.toHaveBeenCalled();
+    expect(db.readingProgress.findMany).not.toHaveBeenCalled();
+  });
 });

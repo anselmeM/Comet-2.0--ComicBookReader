@@ -334,6 +334,136 @@ describe('POST /api/webhooks/stripe', () => {
     expect(db.user.update).not.toHaveBeenCalled();
   });
 
+  it('does not grant PREMIUM when the purchased price is not a configured PREMIUM price', async () => {
+    process.env.STRIPE_PREMIUM_PRICE_ID = 'price_premium_monthly';
+    process.env.STRIPE_PREMIUM_PRICE_ID_ANNUAL = 'price_premium_annual';
+
+    const mockEvent = {
+      id: 'evt_wrong_price',
+      type: 'checkout.session.completed',
+      data: {
+        object: {
+          id: 'cs_wrong',
+          subscription: 'sub_wrong',
+          metadata: { userId: 'user-123' },
+        },
+      },
+    };
+
+    vi.mocked(stripe.webhooks.constructEvent).mockReturnValue(mockEvent as any);
+    vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue({
+      id: 'sub_wrong',
+      customer: 'cus_1',
+      items: { data: [{ price: { id: 'price_some_other_product' } }] },
+      current_period_end: Math.floor(Date.now() / 1000) + 3600,
+    } as any);
+
+    const res = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
+
+    expect(res.status).toBe(500);
+    expect(db.user.update).not.toHaveBeenCalled();
+
+    delete process.env.STRIPE_PREMIUM_PRICE_ID;
+    delete process.env.STRIPE_PREMIUM_PRICE_ID_ANNUAL;
+  });
+
+  it('downgrades to FREE on customer.subscription.updated when no longer active', async () => {
+    const mockEvent = {
+      id: 'evt_sub_updated_cancelled',
+      type: 'customer.subscription.updated',
+      data: {
+        object: {
+          id: 'sub_updated',
+          status: 'unpaid',
+          items: { data: [{ price: { id: 'price_premium_monthly' } }] },
+        },
+      },
+    };
+
+    vi.mocked(stripe.webhooks.constructEvent).mockReturnValue(mockEvent as any);
+
+    const res = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
+
+    expect(res.status).toBe(200);
+    expect(db.user.update).toHaveBeenCalledWith({
+      where: { stripeSubscriptionId: 'sub_updated' },
+      data: expect.objectContaining({ plan: 'FREE' }),
+    });
+  });
+
+  it('refreshes period end and keeps PREMIUM on customer.subscription.updated when active', async () => {
+    const periodEnd = Math.floor(Date.now() / 1000) + 3600;
+    const mockEvent = {
+      id: 'evt_sub_updated_active',
+      type: 'customer.subscription.updated',
+      data: {
+        object: {
+          id: 'sub_active',
+          status: 'active',
+          items: { data: [{ price: { id: 'price_premium_monthly' } }] },
+          current_period_end: periodEnd,
+        },
+      },
+    };
+
+    vi.mocked(stripe.webhooks.constructEvent).mockReturnValue(mockEvent as any);
+
+    const res = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
+
+    expect(res.status).toBe(200);
+    expect(db.user.update).toHaveBeenCalledWith({
+      where: { stripeSubscriptionId: 'sub_active' },
+      data: expect.objectContaining({
+        plan: 'PREMIUM',
+        stripePriceId: 'price_premium_monthly',
+        stripeCurrentPeriodEnd: new Date(periodEnd * 1000),
+      }),
+    });
+  });
+
+  it('downgrades to FREE on invoice.payment_failed for an inactive subscription', async () => {
+    const mockEvent = {
+      id: 'evt_payment_failed',
+      type: 'invoice.payment_failed',
+      data: { object: { id: 'in_failed', subscription: 'sub_past_due' } },
+    };
+
+    vi.mocked(stripe.webhooks.constructEvent).mockReturnValue(mockEvent as any);
+    vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue({
+      id: 'sub_past_due',
+      status: 'unpaid',
+      items: { data: [] },
+    } as any);
+
+    const res = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
+
+    expect(res.status).toBe(200);
+    expect(db.user.update).toHaveBeenCalledWith({
+      where: { stripeSubscriptionId: 'sub_past_due' },
+      data: { plan: 'FREE' },
+    });
+  });
+
+  it('keeps PREMIUM on invoice.payment_failed while Stripe is still retrying (past_due)', async () => {
+    const mockEvent = {
+      id: 'evt_payment_failed_retry',
+      type: 'invoice.payment_failed',
+      data: { object: { id: 'in_failed2', subscription: 'sub_past_due2' } },
+    };
+
+    vi.mocked(stripe.webhooks.constructEvent).mockReturnValue(mockEvent as any);
+    vi.mocked(stripe.subscriptions.retrieve).mockResolvedValue({
+      id: 'sub_past_due2',
+      status: 'past_due',
+      items: { data: [] },
+    } as any);
+
+    const res = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
+
+    expect(res.status).toBe(200);
+    expect(db.user.update).not.toHaveBeenCalled();
+  });
+
   it('marks a successfully processed event so redeliveries are deduped', async () => {
     const mockEvent = {
       id: 'evt_fresh',

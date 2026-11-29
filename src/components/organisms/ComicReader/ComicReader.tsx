@@ -141,6 +141,8 @@ export function ComicReader({ comicId }: ComicReaderProps) {
 
   const verticalContainerRef = useRef<HTMLDivElement>(null);
   const canvasCacheRef = useRef<Record<number, HTMLCanvasElement>>({});
+  // Tracks a vertical-mode tap (down/up with < 8px travel toggles the menu).
+  const verticalPointerDownPos = useRef<{ x: number; y: number } | null>(null);
 
   // TanStack Virtualizer for vertical (webtoon) mode
   const rowVirtualizer = useVirtualizer({
@@ -408,6 +410,14 @@ export function ComicReader({ comicId }: ComicReaderProps) {
     return () => clearTimeout(timer);
   }, [resumeInfo]);
 
+  // Only the virtualized window is in the DOM in vertical mode, so the
+  // observer must re-attach whenever that window changes (not on every
+  // render, which re-queried the DOM and rebuilt observers constantly).
+  const renderedPageKey = rowVirtualizer
+    .getVirtualItems()
+    .map((row) => row.index)
+    .join(',');
+
   // Set up IntersectionObserver for vertical scroll mode
   useEffect(() => {
     if (mode !== 'single-vertical' || !comic || loading || !verticalContainerRef.current) return;
@@ -433,7 +443,7 @@ export function ComicReader({ comicId }: ComicReaderProps) {
     pages.forEach((page) => observer.observe(page));
 
     return () => observer.disconnect();
-  });
+  }, [mode, comic, loading, renderedPageKey, setPage]);
 
   // Scroll to current page when it changes in vertical mode
   useEffect(() => {
@@ -746,8 +756,6 @@ export function ComicReader({ comicId }: ComicReaderProps) {
       <ReaderErrorScreen title={title} message={message} onBack={() => router.push('/library')} />
     );
   }
-
-  const verticalPointerDownPos = useRef<{ x: number; y: number } | null>(null);
 
   const handleVerticalPointerDown = (e: React.PointerEvent) => {
     verticalPointerDownPos.current = { x: e.clientX, y: e.clientY };

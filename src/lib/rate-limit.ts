@@ -1,32 +1,59 @@
 /**
  * @file Rate Limiter using Upstash Ratelimit
- * Falls back to in-memory store if Redis is not configured.
+ * Falls back to an in-memory store if Redis is not configured.
+ *
+ * This is the single source of truth for rate limiting. `withAuth` and every
+ * route that needs throttling go through `rateLimit()` so there is exactly one
+ * failure policy rather than two limiter instances with different behaviour.
  */
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 import { logger } from '@/lib/logger';
 
-// Initialize Redis client
 let redis: Redis | null = null;
-let ratelimit: Ratelimit | null = null;
 
 try {
   if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
     redis = Redis.fromEnv();
-    ratelimit = new Ratelimit({
-      redis,
-      limiter: Ratelimit.slidingWindow(10, '60 s'), // Default, can be overridden per call
-      analytics: true,
-      prefix: 'comet:ratelimit',
-    });
   }
 } catch (err) {
   logger.warn(
-    '[RateLimit] Failed to initialize Upstash Ratelimit:',
+    '[RateLimit] Failed to initialize Upstash client:',
     {},
     err instanceof Error ? err : undefined,
   );
 }
+
+// Cache one Ratelimit instance per (limit, window) pair so the caller's
+// contract is actually honored (the previous single instance ignored them).
+const limiters = new Map<string, Ratelimit>();
+
+function getLimiter(limit: number, windowMs: number): Ratelimit | null {
+  if (!redis) return null;
+  const key = `${limit}:${windowMs}`;
+  const existing = limiters.get(key);
+  if (existing) return existing;
+
+  const created = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(limit, `${windowMs} ms`),
+    analytics: true,
+    prefix: 'comet:ratelimit',
+  });
+  limiters.set(key, created);
+  return created;
+}
+
+/** Keys that protect authentication: if Redis is missing we must fail closed. */
+const FAIL_CLOSED_PREFIXES = [
+  'auth_',
+  'reg_',
+  'reset_',
+  'reset_complete_',
+  'invite_',
+  'friendreq_',
+  'messages_',
+];
 
 // In-memory fallback
 interface RateLimitRecord {
@@ -35,20 +62,44 @@ interface RateLimitRecord {
 }
 const memoryStore = new Map<string, RateLimitRecord>();
 
+const unlimited = (limit: number) => ({
+  isLimited: false,
+  remaining: limit,
+  reset: 0,
+  headers: {
+    'X-RateLimit-Limit': limit.toString(),
+    'X-RateLimit-Remaining': limit.toString(),
+    'X-RateLimit-Reset': '0',
+  },
+});
+
+const limited = (limit: number) => ({
+  isLimited: true,
+  remaining: 0,
+  reset: 0,
+  headers: {
+    'X-RateLimit-Limit': limit.toString(),
+    'X-RateLimit-Remaining': '0',
+    'X-RateLimit-Reset': '0',
+  },
+});
+
 /**
  * Checks if a request should be rate-limited.
  *
  * @param key Unique key to limit (e.g. IP address or email)
  * @param limit Maximum number of requests allowed
- * @param windowMs Time window in milliseconds (used for fallback only)
+ * @param windowMs Time window in milliseconds
  * @returns Object with limit status and headers
  */
 export async function rateLimit(key: string, limit: number, windowMs: number) {
-  const identifier = `${key}:${limit}:${windowMs}`;
+  const limiter = getLimiter(limit, windowMs);
 
-  if (ratelimit) {
+  if (limiter) {
     try {
-      const { success, remaining, reset, limit: actualLimit } = await ratelimit.limit(identifier);
+      // The instance is scoped to this limit/window; the key alone identifies
+      // the subject so different routes (and different limits) don't collide.
+      const { success, remaining, reset, limit: actualLimit } = await limiter.limit(key);
 
       return {
         isLimited: !success,
@@ -69,27 +120,20 @@ export async function rateLimit(key: string, limit: number, windowMs: number) {
     }
   }
 
-  // Fail closed in production when Redis (and thus the distributed rate
-  // limiter) is not configured: per-instance in-memory limiting is bypassable
-  // on serverless, so refuse rather than serve unlimited traffic. In dev,
-  // keep the per-instance fallback so local workflows aren't blocked.
-  if (!ratelimit && process.env.NODE_ENV === 'production') {
+  // Distributed limiting is unavailable. Per-instance in-memory limiting is
+  // bypassable on serverless, so for auth-critical keys we fail closed (refuse)
+  // rather than allow unlimited credential/reset/reset-mail traffic. Other
+  // routes degrade to the per-instance fallback below instead of bricking the
+  // whole app when Upstash is not configured.
+  if (!redis && FAIL_CLOSED_PREFIXES.some((prefix) => key.startsWith(prefix))) {
     logger.error(
-      `[RateLimit] UPSTASH_REDIS is not configured in production — failing closed for key ${key}`,
+      `[RateLimit] UPSTASH_REDIS is not configured — failing closed for auth key ${key}`,
     );
-    return {
-      isLimited: true,
-      remaining: 0,
-      reset: 0,
-      headers: {
-        'X-RateLimit-Limit': String(limit),
-        'X-RateLimit-Remaining': '0',
-        'X-RateLimit-Reset': '0',
-      },
-    };
+    return limited(limit);
   }
 
   // Fallback to memory
+  const identifier = `${key}:${limit}:${windowMs}`;
   const now = Date.now();
   let record = memoryStore.get(identifier);
 

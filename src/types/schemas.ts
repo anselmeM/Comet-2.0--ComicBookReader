@@ -166,6 +166,68 @@ export const UploadSchema = z.object({
   extension: z.enum(['cbz', 'cbr']),
 });
 
+export const LibraryCreateSchema = z.object({
+  title: z.string().trim().min(1, 'Title is required').max(255),
+  filehash: z.string().length(64, 'Invalid file hash'),
+  pageCount: z.number().int().min(1).max(10000),
+  coverUrl: z.string().max(2_000_000).optional().nullable(),
+  sizeBytes: z.number().int().min(0).max(2_147_483_648).optional(),
+});
+
+export const BackupImportSchema = z.object({
+  version: z.number().int().optional(),
+  backupDate: z.string().optional(),
+  settings: z
+    .object({
+      defaultReadingMode: z.enum(['single-page', 'single-vertical', 'dual-spread', 'manga-rtl']).optional(),
+      theme: z.enum(['dark', 'light', 'sepia']).optional(),
+    })
+    .optional(),
+  streaks: z
+    .object({
+      readingStreak: z.number().int().min(0).max(100_000).optional(),
+      lastReadDate: z.string().nullable().optional(),
+    })
+    .optional(),
+  comicsData: z
+    .array(
+      z.object({
+        filehash: z.string().length(64),
+        title: z.string().max(255).optional().nullable(),
+        series: z.string().max(255).optional().nullable(),
+        issue: z.number().int().optional().nullable(),
+        year: z.number().int().min(1800).max(2200).optional().nullable(),
+        isFavorite: z.boolean().optional(),
+        rating: z.number().int().min(0).max(10).optional(),
+        tags: z.string().max(2000).optional().nullable(),
+        metadata: z.unknown().optional(),
+        progress: z
+          .object({
+            lastPage: z.number().int().min(0).max(10_000),
+            totalPages: z.number().int().min(1).max(10_000),
+            zoomLevel: z.number().min(0.1).max(10).optional(),
+            readStatus: z.enum(['UNREAD', 'READING', 'COMPLETED']).optional(),
+            totalTimeSpent: z.number().int().min(0).max(10_000_000).optional(),
+            lastReadAt: z.string().nullable().optional(),
+          })
+          .optional()
+          .nullable(),
+        bookmarks: z
+          .array(
+            z.object({
+              pageNumber: z.number().int().min(0).max(10_000),
+              label: z.string().max(255).optional().nullable(),
+              note: z.string().max(2000).optional().nullable(),
+            }),
+          )
+          .max(500)
+          .optional(),
+      }),
+    )
+    .max(1000)
+    .optional(),
+});
+
 export const ProfileUpdateSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(50).optional(),
 

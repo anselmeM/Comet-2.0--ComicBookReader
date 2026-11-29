@@ -133,6 +133,7 @@ export function useReadingProgress({ comicId }: UseReadingProgressOptions) {
   // NOTE: secondsSpent is intentionally NOT a dependency here — it increments
   // every second while reading, and re-running this effect (and its cleanup)
   // on each tick would perpetually cancel the timeout and never sync.
+  // totalPages IS included because the guard reads it; it's stable per comic.
   useEffect(() => {
     if (!comicId || totalPages === 0) return;
     const pageChanged = currentPage !== lastSavedPage.current;
@@ -157,7 +158,7 @@ export function useReadingProgress({ comicId }: UseReadingProgressOptions) {
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-  }, [currentPage, comicId, mutate]);
+  }, [currentPage, comicId, mutate, totalPages]);
 
   // 4b. Periodic sync every 30 seconds of active reading so time spent
   // reading is recorded even if the user never changes pages.

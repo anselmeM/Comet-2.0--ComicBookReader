@@ -2,9 +2,11 @@ import { NextResponse } from 'next/server';
 import { validateSession } from '@/lib/auth-utils';
 import { db } from '@/lib/db';
 import { s3, BUCKET_NAME, verifyStorageConfig } from '@/lib/storage';
+import { buildComicStorageKey, isAllowedUploadContentType } from '@/lib/storage-keys';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { logger } from '@/lib/logger';
+import { COMIC_CONFIG } from '@/lib/constants';
 
 /**
  * POST /api/storage/upload — Generates a pre-signed URL for comic upload.
@@ -18,10 +20,22 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     comicId = body.comicId;
-    const { contentType, fileName } = body;
+    const { contentType, fileName, fileSize } = body;
 
-    if (!comicId || !contentType) {
+    if (!comicId || !contentType || !fileSize) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    if (typeof fileSize !== 'number' || fileSize <= 0) {
+      return NextResponse.json({ error: 'Invalid file size' }, { status: 400 });
+    }
+
+    if (fileSize > COMIC_CONFIG.MAX_UPLOAD_SIZE_BYTES) {
+      return NextResponse.json({ error: 'File too large' }, { status: 413 });
+    }
+
+    if (!isAllowedUploadContentType(contentType)) {
+      return NextResponse.json({ error: 'Unsupported content type' }, { status: 415 });
     }
 
     // 2. Verify comic ownership
@@ -33,8 +47,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Comic not found' }, { status: 404 });
     }
 
-    // 3. Generate storage key: user-id/comic-id/filename
-    const key = `${session.user.id}/${comicId}/${fileName || 'comic.cbz'}`;
+    // 3. Generate storage key: user-id/comic-id/filename (sanitized)
+    const key = buildComicStorageKey(session.user.id, comicId, fileName);
 
     // 4. Generate PUT URL (with local mock fallback if S3 is not configured in dev)
     let url = '';
@@ -53,6 +67,7 @@ export async function POST(req: Request) {
         Bucket: BUCKET_NAME,
         Key: key,
         ContentType: contentType,
+        ACL: 'private',
       });
       url = await getSignedUrl(s3, command, { expiresIn: 3600 });
     }
@@ -84,10 +99,14 @@ export async function PATCH(req: Request) {
 
     const body = await req.json();
     comicId = body.comicId;
-    const { status } = body; // status: 'SYNCED' or 'ERROR'
+    const { status } = body;
 
     if (!comicId || !status) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
+
+    if (status !== 'SYNCED' && status !== 'ERROR') {
+      return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
     }
 
     await db.comic.update({

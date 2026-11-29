@@ -42,12 +42,26 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     const isFriend = !!friendship;
     const isSelf = session.user.id === targetUserId;
+    // Library stats and reading history are private: only the owner or a
+    // confirmed friend may see them. Everyone else gets public basics only.
+    const canViewActivity = isSelf || isFriend;
 
-    // 3. Fetch Badges
+    // 3. Fetch Badges (public — badges are shareable achievements)
     const badges = await db.userBadge.findMany({
       where: { userId: targetUserId },
       orderBy: { earnedAt: 'desc' },
     });
+
+    if (!canViewActivity) {
+      return NextResponse.json({
+        profile: {
+          ...targetUser,
+          isFriend,
+          isSelf,
+          badges,
+        },
+      });
+    }
 
     // 4. Fetch Reading Statistics
     // Total comics in library

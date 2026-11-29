@@ -1,5 +1,4 @@
 import { Redis } from '@upstash/redis';
-import { Ratelimit } from '@upstash/ratelimit';
 import { logger } from './logger';
 
 // We allow graceful degradation if Redis env vars are missing (e.g. local dev)
@@ -9,15 +8,7 @@ const hasRedisConfig = !!(
 
 export const redis = hasRedisConfig ? Redis.fromEnv() : null;
 
-// Create a new ratelimiter, that allows 50 requests per 10 seconds per identifier
-export const ratelimit = hasRedisConfig
-  ? new Ratelimit({
-      redis: redis!,
-      limiter: Ratelimit.slidingWindow(50, '10 s'),
-      analytics: true,
-      prefix: '@upstash/ratelimit',
-    })
-  : null;
+// Rate limiting lives in @/lib/rate-limit to keep a single failure policy.
 
 /**
  * Helper to safely get from cache without throwing if Redis is down/unconfigured

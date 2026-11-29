@@ -54,6 +54,48 @@ jobs:
       - run: npm ci
       - run: npm run test:ci
 
+  e2e:
+    name: E2E
+    # Pinned: Playwright 1.60 does not support ubuntu26.04, which
+    # `ubuntu-latest` now resolves to.
+    runs-on: ubuntu-24.04
+    needs: [lint, typecheck, test]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+
+      # Playwright webServer runs `npm run dev`, which needs a generated client.
+      - name: Prepare Prisma client
+        run: |
+          node scripts/prisma-provider-switch.js
+          npx prisma generate
+        env:
+          DATABASE_URL: file:./dev.db
+          DIRECT_URL: file:./dev.db
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: npx playwright test --project=chromium
+        env:
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          NEXTAUTH_URL: ${{ secrets.NEXTAUTH_URL }}
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
   build:
     name: Build
     runs-on: ubuntu-latest

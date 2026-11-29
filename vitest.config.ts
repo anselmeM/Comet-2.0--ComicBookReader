@@ -9,6 +9,29 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     exclude: ['**/node_modules/**', '**/e2e/**', '**/dist/**'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov'],
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/**/*.{test,spec}.{ts,tsx}',
+        'src/**/__tests__/**',
+        'src/test/**',
+        'src/**/*.d.ts',
+        'src/app/**/layout.tsx',
+        'src/app/**/page.tsx',
+        'src/workers/**',
+      ],
+      // Ratchet floors set just below current coverage (≈23% stmts / 24% lines)
+      // so this fails on regression without blocking unrelated work. Raise
+      // these as coverage improves — never lower them.
+      thresholds: {
+        statements: 22,
+        branches: 16,
+        functions: 15,
+        lines: 23,
+      },
+    },
   },
   resolve: {
     alias: {

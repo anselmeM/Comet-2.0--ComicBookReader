@@ -19,6 +19,41 @@ function currentPeriodEndSeconds(subscription: Stripe.Subscription): number {
 }
 
 /**
+ * Price IDs that grant PREMIUM. Empty when billing isn't configured — in that
+ * case we accept whatever price Stripe reports (nothing to compare against).
+ */
+function premiumPriceIds(): string[] {
+  return [process.env.STRIPE_PREMIUM_PRICE_ID, process.env.STRIPE_PREMIUM_PRICE_ID_ANNUAL].filter(
+    (id): id is string => Boolean(id),
+  );
+}
+
+/**
+ * Ensures the purchased price is one of our configured PREMIUM prices. Guards
+ * against any completed checkout on the account (other products, internal
+ * test prices) accidentally unlocking PREMIUM.
+ */
+function assertPremiumPrice(priceId: string): void {
+  const allowed = premiumPriceIds();
+  if (allowed.length > 0 && !allowed.includes(priceId)) {
+    throw new Error(`Price ${priceId} is not a configured PREMIUM price`);
+  }
+}
+
+function subscriptionIsActive(subscription: Stripe.Subscription): boolean {
+  return subscription.status === 'active' || subscription.status === 'trialing';
+}
+
+/**
+ * Statuses that mean access is over. `past_due` is deliberately excluded:
+ * Stripe is still retrying payment, and a later invoice.payment_succeeded
+ * restores access — we should not revoke on a transient failure.
+ */
+function subscriptionIsTerminal(subscription: Stripe.Subscription): boolean {
+  return ['unpaid', 'canceled', 'incomplete_expired'].includes(subscription.status);
+}
+
+/**
  * POST /api/webhooks/stripe — Securely handles Stripe events.
  *
  * Error semantics matter for Stripe's retry policy:
@@ -72,6 +107,8 @@ export async function POST(req: Request) {
           throw new Error(`Subscription ${subscription.id} has no price items`);
         }
 
+        assertPremiumPrice(priceId);
+
         await db.user.update({
           where: { id: userId },
           data: {
@@ -120,6 +157,57 @@ export async function POST(req: Request) {
             plan: 'FREE',
           },
         });
+        break;
+      }
+
+      case 'customer.subscription.updated': {
+        const subscription = event.data.object as Stripe.Subscription;
+        const priceId = subscription.items?.data?.[0]?.price.id;
+
+        // Only active/trialing subscriptions grant PREMIUM. Terminal states
+        // (canceled/unpaid/expired/incomplete) drop to FREE; `past_due` is
+        // transient (Stripe is retrying) and is handled by payment_failed.
+        if (!subscriptionIsActive(subscription)) {
+          await db.user.update({
+            where: { stripeSubscriptionId: subscription.id },
+            data: {
+              stripeSubscriptionId: subscription.status === 'canceled' ? null : subscription.id,
+              stripePriceId: null,
+              stripeCurrentPeriodEnd: null,
+              plan: 'FREE',
+            },
+          });
+          break;
+        }
+
+        await db.user.update({
+          where: { stripeSubscriptionId: subscription.id },
+          data: {
+            ...(priceId ? { stripePriceId: priceId } : {}),
+            stripeCurrentPeriodEnd: new Date(currentPeriodEndSeconds(subscription) * 1000),
+            plan: 'PREMIUM',
+          },
+        });
+        break;
+      }
+
+      case 'invoice.payment_failed': {
+        // Dunning: stop the retry's side effects from leaving the user on
+        // PREMIUM. Only downgrade when the subscription is no longer active —
+        // Stripe still retries payment for past_due subscriptions, and an
+        // eventual invoice.payment_succeeded restores PREMIUM.
+        const invoice = event.data.object as Stripe.Invoice & { subscription?: string | null };
+        if (!invoice.subscription) {
+          break;
+        }
+
+        const subscription = await stripe.subscriptions.retrieve(invoice.subscription);
+        if (subscriptionIsTerminal(subscription)) {
+          await db.user.update({
+            where: { stripeSubscriptionId: subscription.id },
+            data: { plan: 'FREE' },
+          });
+        }
         break;
       }
 

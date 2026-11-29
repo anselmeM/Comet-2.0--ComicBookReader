@@ -79,7 +79,7 @@ export function useBookmarks({ comicId }: UseBookmarksOptions): UseBookmarksRetu
     } finally {
       setIsLoading(false);
     }
-  }, [comicId]);
+  }, [comicId, handleAuthError]);
 
   // Load bookmarks when comicId changes
   useEffect(() => {

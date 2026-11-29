@@ -10,7 +10,12 @@ export async function register() {
     // that need them already fail with clear errors when used (auth throws,
     // prisma reports the datasource).
     if (process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build') {
-      const required = ['AUTH_SECRET', 'DATABASE_URL'];
+      const required = [
+        'AUTH_SECRET',
+        'DATABASE_URL',
+        'UPSTASH_REDIS_REST_URL',
+        'UPSTASH_REDIS_REST_TOKEN',
+      ];
       const missing = required.filter((key) => !process.env[key]);
       if (missing.length > 0) {
         console.error(
