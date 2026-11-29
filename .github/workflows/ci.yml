@@ -133,8 +133,10 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
           POSTGRES_DB: shadow
+          # Trust auth for the throwaway service so no credential literal is
+          # embedded in the workflow (scanners flag user:password URLs).
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
         options: >-
@@ -160,8 +162,8 @@ jobs:
           npx prisma migrate diff \
             --from-migrations prisma/migrations \
             --to-schema-datamodel prisma/schema.prisma \
-            --shadow-database-url "postgresql://postgres:postgres@localhost:5432/shadow" \
+            --shadow-database-url "postgresql://postgres@localhost:5432/shadow" \
             --exit-code
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shadow
-          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/shadow
+          DATABASE_URL: postgresql://postgres@localhost:5432/shadow
+          DIRECT_URL: postgresql://postgres@localhost:5432/shadow
