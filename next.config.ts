@@ -16,10 +16,13 @@ if (process.env.NODE_ENV === 'development' && !g.__mockS3ServerStarted) {
 }
 
 const withPWA = withPWAInit({
-  dest: 'public',
-  cacheOnFrontEndNav: true,
-  aggressiveFrontEndNavCaching: true,
-  reloadOnOnline: true,
+  dest: 'public',
+  // Do not cache rendered pages. They contain per-user data and were being
+  // served after sign-out / on stale networks; the app shell + IndexedDB cover
+  // offline needs.
+  cacheOnFrontEndNav: false,
+  aggressiveFrontEndNavCaching: false,
+  reloadOnOnline: false,
   disable: process.env.NODE_ENV === 'development',
   workboxOptions: {
     swSrc: 'src/service-worker.ts',

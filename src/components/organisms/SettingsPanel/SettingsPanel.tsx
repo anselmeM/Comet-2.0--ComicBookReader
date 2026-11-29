@@ -10,6 +10,8 @@ import type { ReaderMode } from '@/stores/readerStore';
 
 import { useSubscription } from '@/hooks/useSubscription';
 
+import { clearRuntimeCaches } from '@/lib/clear-client-caches';
+
 import NextImage from 'next/image';
 
 import {
@@ -315,7 +317,10 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
 
       <section className="md:hidden pt-4 pb-12 border-t border-comet-border">
         <button
-          onClick={() => signOut()}
+          onClick={async () => {
+            await clearRuntimeCaches();
+            signOut();
+          }}
           className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-red-500/10 text-red-500 rounded-2xl border border-red-500/20 active:scale-[0.98] transition-transform font-semibold min-h-[56px]"
         >
           <LogOut size={20} />
