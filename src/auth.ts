@@ -25,6 +25,15 @@ class AccountLockedError extends CredentialsSignin {
   }
 }
 
+/**
+ * Precomputed bcrypt(cost 14) hash of a value nobody uses, compared against
+ * when the supplied email has no usable password. Without this, unknown-email
+ * requests return before any hashing while real accounts pay ~0.5-2s of bcrypt
+ * work — a reliable account-enumeration timing oracle. The value is a throwaway
+ * string, not a credential.
+ */
+const DUMMY_PASSWORD_HASH = '$2b$14$MGjxHh9X8WzVS54CH92yKuwqUSJmCX4CSxiYZ1wvtB3eQZd5bWEe6';
+
 // Runtime validation for critical environment variables
 const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
 const authSecret =
@@ -142,6 +151,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           });
 
           if (!users || users.length === 0) {
+            // Spend the same bcrypt work as the existing-account path so the
+            // response time cannot reveal whether the email exists.
+            await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
             logger.warn(`[Auth] Login failed: User not found for ${email}`);
             return null;
           }
@@ -149,6 +161,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           let matchedUser = null;
           let lockedUser = null;
           let attemptedUser = null;
+          let comparedCredential = false;
 
           // Iterate through all accounts with this email to find the one with the matching password
           for (const user of users) {
@@ -160,6 +173,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               continue; // Skip trying this locked account, check others
             }
 
+            comparedCredential = true;
             const passwordsMatch = await bcrypt.compare(password, user.password);
 
             if (passwordsMatch) {
@@ -169,6 +183,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
             // Track the last account whose password was actually tested
             attemptedUser = user;
+          }
+
+          if (!comparedCredential) {
+            // Accounts exist but none has a password (e.g. OAuth-only). Keep
+            // the timing uniform with the password path.
+            await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
           }
 
           if (matchedUser) {
