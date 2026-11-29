@@ -105,7 +105,44 @@ button:disabled {
   --color-comet-muted:    var(--color-text-muted);
   --color-comet-accent:   var(--color-accent);
   --color-comet-accent-hover: var(--color-accent-hover);
-  
+
+  /* Brand accents. These were previously declared ONLY in :root, so Tailwind
+     never registered them as theme colors and emitted no CSS for
+     bg-comet-orange / text-comet-lime / border-comet-gold / bg-comet-ink,
+     etc. — leaving CTAs and accents unstyled across the landing page.
+     Literal values (not var()) because a self-referential definition would be
+     circular and resolve to nothing. */
+  --color-comet-orange:       #ff5a00;
+  --color-comet-orange-hover: #e65100;
+  --color-comet-orange-light: #ff7830;
+  --color-comet-lime:         #a3e635;
+  --color-comet-lime-light:   #b4f04c;
+  --color-comet-gold:         #eab308;
+  --color-comet-red:          #ef4444;
+  --color-comet-ink:          #09090b;
+  --color-comet-ink-2:        #18181b;
+  /* Used by a handful of components but never defined anywhere. */
+  --color-comet-surface-3:    #26263a;
+  --color-comet-blue:         #3b82f6;
+
+  /* Extended neutral steps. Tailwind ships 50..950 in 100s, but this codebase
+     uses in-between shades (850/855/955/250/450) that previously emitted NO
+     CSS at all — every card border built with border-neutral-850 was invisible
+     (143 occurrences across 32 files). Interpolate them into the ramp. */
+  --color-neutral-250: #e5e5e5;
+  --color-neutral-450: #a3a3a3;
+  --color-neutral-850: #1f1f1f;
+  --color-neutral-855: #1e1e1e;
+  --color-neutral-955: #0a0a0a;
+  /* Same non-standard-step problem in other palettes. */
+  --color-neutral-150: #ededed;
+  --color-zinc-350:    #a1a1aa;
+  --color-zinc-850:    #1f1f22;
+  --color-green-450:   #22c55e;
+  --color-orange-450:  #fb923c;
+  --color-yellow-450:  #facc15;
+  --color-red-955:     #2a0a0a;
+
   --font-heading:         var(--font-space-grotesk), sans-serif;
   --font-display:         var(--font-syne), sans-serif;
 }
