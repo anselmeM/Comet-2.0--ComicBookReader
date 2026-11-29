@@ -61,6 +61,7 @@ export async function uploadFile(key: string, body: Buffer | Uint8Array, content
     Key: key,
     Body: body,
     ContentType: contentType,
+    ACL: 'private',
   });
 
   await s3.send(command);
@@ -140,6 +141,7 @@ export async function createMultipartUpload(
     Bucket: BUCKET_NAME,
     Key: key,
     ContentType: contentType,
+    ACL: 'private',
   });
   const { UploadId } = await s3.send(createCommand);
   if (!UploadId) throw new Error('Failed to initiate multipart upload');

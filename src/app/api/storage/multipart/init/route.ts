@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { validateSession } from '@/lib/auth-utils';
 import { db } from '@/lib/db';
 import { createMultipartUpload, verifyStorageConfig } from '@/lib/storage';
+import { buildComicStorageKey, isAllowedUploadContentType } from '@/lib/storage-keys';
 import { logger } from '@/lib/logger';
 import { COMIC_CONFIG } from '@/lib/constants';
 
@@ -20,13 +21,17 @@ export async function POST(req: Request) {
     comicId = body.comicId;
     const { fileName, contentType, fileSize } = body;
 
-    if (!comicId || !fileSize || fileSize <= 0) {
+    if (!comicId || !fileSize || typeof fileSize !== 'number' || fileSize <= 0) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
     // Hard size cap (was only enforced on the old buffered upload route)
     if (fileSize > COMIC_CONFIG.MAX_UPLOAD_SIZE_BYTES) {
       return NextResponse.json({ error: 'File too large' }, { status: 413 });
+    }
+
+    if (contentType !== undefined && !isAllowedUploadContentType(contentType)) {
+      return NextResponse.json({ error: 'Unsupported content type' }, { status: 415 });
     }
 
     const comic = await db.comic.findFirst({
@@ -37,7 +42,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Comic not found' }, { status: 404 });
     }
 
-    const key = `${session.user.id}/${comicId}/${fileName || 'comic.cbz'}`;
+    const key = buildComicStorageKey(session.user.id, comicId, fileName);
 
     const isDev = process.env.NODE_ENV === 'development';
     const isS3Configured = verifyStorageConfig(false);
