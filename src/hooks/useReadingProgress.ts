@@ -153,6 +153,7 @@ export function useReadingProgress({ comicId }: UseReadingProgressOptions) {
         timeDelta: latest.secondsSpent,
       });
       lastSavedPage.current = latest.currentPage;
+      timeoutRef.current = null;
     }, 2000);
 
     return () => {
@@ -164,6 +165,11 @@ export function useReadingProgress({ comicId }: UseReadingProgressOptions) {
   // reading is recorded even if the user never changes pages.
   useEffect(() => {
     if (!comicId || secondsSpent === 0 || secondsSpent % 30 !== 0) return;
+
+    // A page-change sync is already scheduled; firing both would double-count
+    // the same timeDelta on the server.
+    if (timeoutRef.current) return;
+
     const latest = latestValues.current;
     if (!latest.comicId || latest.totalPages === 0) return;
 
