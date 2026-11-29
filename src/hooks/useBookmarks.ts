@@ -43,14 +43,14 @@ export function useBookmarks({ comicId }: UseBookmarksOptions): UseBookmarksRetu
   const { handleAuthError } = useAuthCallback();
 
   // Fetch bookmarks from API
-  const fetchBookmarks = useCallback(async () => {
+  const fetchBookmarks = useCallback(async (signal?: AbortSignal) => {
     if (!comicId) return;
 
     setIsLoading(true);
     setError(null);
 
     try {
-      const response = await fetch(`/api/bookmarks?comicId=${comicId}`);
+      const response = await fetch(`/api/bookmarks?comicId=${comicId}`, { signal });
 
       if (!response.ok) {
         const wasAuthError = await handleAuthError(response);
@@ -69,25 +69,33 @@ export function useBookmarks({ comicId }: UseBookmarksOptions): UseBookmarksRetu
 
       setBookmarks(parsedBookmarks);
     } catch (err) {
-      // If API fails (e.g., bookmark table doesn't exist), use local storage fallback
+      // Ignore deliberate cancellation (comic changed / unmounted).
+      if ((err as { name?: string })?.name === 'AbortError') return;
+
       logger.warn(
-        'Using local storage fallback for bookmarks:',
+        'Failed to load bookmarks:',
         {},
         err instanceof Error ? err : undefined,
       );
-      setError('Using local storage');
+      // There is no local fallback despite the previous (false) message.
+      setError('Bookmarks could not be loaded');
     } finally {
       setIsLoading(false);
     }
   }, [comicId, handleAuthError]);
 
-  // Load bookmarks when comicId changes
+  // Load bookmarks when comicId changes; abort the previous request so a slow
+  // response for comic A cannot overwrite comic B's bookmarks.
   useEffect(() => {
-    if (comicId) {
-      fetchBookmarks();
-    } else {
+    if (!comicId) {
       setBookmarks([]);
+      return;
     }
+
+    const controller = new AbortController();
+    void fetchBookmarks(controller.signal);
+
+    return () => controller.abort();
   }, [comicId, fetchBookmarks]);
 
   // Add a new bookmark

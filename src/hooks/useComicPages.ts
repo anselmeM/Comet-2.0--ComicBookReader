@@ -53,25 +53,25 @@ export function useComicPages(comicId: string): UseComicPagesResult {
   // Note: We use useQuery even for local IDB to get consistent loading/error patterns
   const pagesQuery = useQuery<CachedComic | null>({
     queryKey: ['comic-pages', comicId, session?.user?.id],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const cached = await getCachedComic(comicId, session?.user?.id);
       if (!cached) {
         // Auto background download from cloud if online (all authenticated users)
         if (navigator.onLine) {
           try {
             // 1. Fetch metadata first to get the title
-            const metaRes = await fetch(`/api/comics/${comicId}`);
+            const metaRes = await fetch(`/api/comics/${comicId}`, { signal });
             if (!metaRes.ok) throw new Error('Metadata fetch failed');
             const metadata: ComicDTO = await metaRes.json();
             const title = metadata.title;
 
             // 2. Fetch download pre-signed URL
-            const res = await fetch(`/api/storage/download?comicId=${comicId}`);
+            const res = await fetch(`/api/storage/download?comicId=${comicId}`, { signal });
             if (!res.ok) throw new Error('Not synced in cloud');
             const { url } = await res.json();
 
             // 3. Download the binary file blob
-            const downloadRes = await fetch(url);
+            const downloadRes = await fetch(url, { signal });
             if (!downloadRes.ok) throw new Error('Cloud download failed');
             const blob = await downloadRes.blob();
 
