@@ -37,6 +37,7 @@ vi.mock('@/lib/db', () => ({
     user: {
       findUnique: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     readingProgress: {
       findUnique: vi.fn(),
@@ -189,6 +190,75 @@ describe('Reading Progress API Route ([id])', () => {
       // Contract test assertion
       const validationResult = ReadingProgressSchema.safeParse(data);
       expect(validationResult.success).toBe(true);
+    });
+
+    it('ignores a forged client totalPages and uses comic.pageCount', async () => {
+      (auth as any).mockResolvedValue(mockSession);
+      vi.mocked(db.comic.findUnique).mockResolvedValue({
+        id: 'comic-1',
+        userId: 'user-123',
+        pageCount: 10,
+      } as any);
+      vi.mocked(db.user.findUnique).mockResolvedValue({
+        id: 'user-123',
+        readingStreak: 1,
+        lastReadDate: new Date(),
+      } as any);
+      vi.mocked(db.readingProgress.findUnique).mockResolvedValue(null);
+      vi.mocked(db.readingProgress.upsert).mockResolvedValue({
+        lastPage: 5,
+        totalPages: 10,
+        readStatus: 'READING',
+      } as any);
+      vi.mocked(db.comic.update).mockResolvedValue({} as any);
+      vi.mocked(db.readingSession.findFirst).mockResolvedValue(null);
+      vi.mocked(db.readingSession.create).mockResolvedValue({} as any);
+
+      const params = Promise.resolve({ id: 'comic-1' });
+      const response = await PUT(
+        new Request('http://localhost:3100', {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          // Client lies: totalPages 1 would make lastPage 5 look "complete".
+          body: JSON.stringify({ lastPage: 5, totalPages: 1 }),
+        }),
+        { params },
+      );
+
+      expect(response.status).toBe(200);
+      expect(db.readingProgress.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          update: expect.objectContaining({ totalPages: 10, readStatus: 'READING' }),
+        }),
+      );
+    });
+
+    it('rejects lastPage at or beyond the authoritative page count', async () => {
+      (auth as any).mockResolvedValue(mockSession);
+      vi.mocked(db.comic.findUnique).mockResolvedValue({
+        id: 'comic-1',
+        userId: 'user-123',
+        pageCount: 10,
+      } as any);
+      vi.mocked(db.user.findUnique).mockResolvedValue({
+        id: 'user-123',
+        readingStreak: 1,
+        lastReadDate: new Date(),
+      } as any);
+
+      const params = Promise.resolve({ id: 'comic-1' });
+      const response = await PUT(
+        new Request('http://localhost:3100', {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          // totalPages 1000 would let lastPage 10 pass a client-side check.
+          body: JSON.stringify({ lastPage: 10, totalPages: 1000 }),
+        }),
+        { params },
+      );
+
+      expect(response.status).toBe(400);
+      expect(db.readingProgress.upsert).not.toHaveBeenCalled();
     });
   });
 
