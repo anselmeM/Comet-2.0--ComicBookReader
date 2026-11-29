@@ -65,14 +65,6 @@ export const PUT = withAuth(
 
       const body = result.data;
 
-      // Additional validation: lastPage cannot exceed totalPages - 1
-      if (body.lastPage >= body.totalPages && body.totalPages > 0) {
-        return NextResponse.json(
-          { error: 'lastPage cannot be greater than or equal to totalPages' },
-          { status: 400 },
-        );
-      }
-
       // 1. Verify ownership and fetch user for streak logic
       const [comic, user] = await Promise.all([
         db.comic.findUnique({ where: { id: comicId } }),
@@ -87,13 +79,24 @@ export const PUT = withAuth(
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       }
 
+      // The library owns the authoritative page count. Never trust the client's
+      // totalPages for completion status or for what we persist — a forged
+      // { lastPage: 0, totalPages: 1 } would otherwise mark every comic complete.
+      const authoritativeTotalPages = comic.pageCount > 0 ? comic.pageCount : body.totalPages;
+      if (authoritativeTotalPages > 0 && body.lastPage >= authoritativeTotalPages) {
+        return NextResponse.json(
+          { error: 'lastPage cannot be greater than or equal to totalPages' },
+          { status: 400 },
+        );
+      }
+
       // 2. Sanity check for timeDelta: Ensure it's not logically impossible
       // Fetch current progress to check last update time
       const currentProgress = await db.readingProgress.findUnique({
         where: { comicId },
       });
 
-      let validatedTimeDelta = body.timeDelta || 0;
+      let validatedTimeDelta = Math.max(0, body.timeDelta || 0);
       if (currentProgress?.lastReadAt && validatedTimeDelta > 0) {
         const msSinceLastUpdate = Date.now() - new Date(currentProgress.lastReadAt).getTime();
         const secondsSinceLastUpdate = Math.ceil(msSinceLastUpdate / 1000) + 30; // 30s buffer for clock drift/network
@@ -105,7 +108,7 @@ export const PUT = withAuth(
             validatedTimeDelta,
             secondsSinceLastUpdate,
           });
-          validatedTimeDelta = secondsSinceLastUpdate;
+          validatedTimeDelta = Math.max(0, secondsSinceLastUpdate);
         }
       }
 
@@ -114,13 +117,14 @@ export const PUT = withAuth(
         body.readStatus ??
         (body.lastPage === 0
           ? 'UNREAD'
-          : body.lastPage >= body.totalPages - 1
+          : body.lastPage >= authoritativeTotalPages - 1
             ? 'COMPLETED'
             : 'READING');
 
       // 4. Streak Logic
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000);
       const lastRead = user.lastReadDate ? new Date(user.lastReadDate) : null;
       if (lastRead) lastRead.setHours(0, 0, 0, 0);
 
@@ -139,12 +143,16 @@ export const PUT = withAuth(
 
       // 5. Run database updates in an interactive transaction
       const progress = await db.$transaction(async (tx) => {
+        // Read the previous state inside the transaction so pagesReadDelta is
+        // not derived from a snapshot taken before the row lock.
+        const txCurrentProgress = await tx.readingProgress.findUnique({ where: { comicId } });
+
         // Upsert progress
         const p = await tx.readingProgress.upsert({
           where: { comicId },
           update: {
             lastPage: body.lastPage,
-            totalPages: body.totalPages,
+            totalPages: authoritativeTotalPages,
             zoomLevel: body.zoomLevel,
             readStatus,
             totalTimeSpent: { increment: validatedTimeDelta },
@@ -154,7 +162,7 @@ export const PUT = withAuth(
             userId: session.user.id,
             comicId,
             lastPage: body.lastPage,
-            totalPages: body.totalPages,
+            totalPages: authoritativeTotalPages,
             zoomLevel: body.zoomLevel,
             readStatus,
             totalTimeSpent: validatedTimeDelta,
@@ -168,18 +176,32 @@ export const PUT = withAuth(
           data: { lastReadAt: now },
         });
 
-        // Update user streak
-        await tx.user.update({
-          where: { id: session.user.id },
-          data: {
-            readingStreak: newStreak,
-            lastReadDate: now,
-          },
+        // Streak writes are conditional so two concurrent saves cannot both
+        // increment it: UPDATE re-evaluates its predicate after locking the row,
+        // so the losing writer matches zero rows.
+        if (!lastRead) {
+          await tx.user.updateMany({
+            where: { id: session.user.id, lastReadDate: null },
+            data: { readingStreak: 1, lastReadDate: now },
+          });
+        } else {
+          await tx.user.updateMany({
+            where: { id: session.user.id, lastReadDate: { lt: yesterday } },
+            data: { readingStreak: 1, lastReadDate: now },
+          });
+          await tx.user.updateMany({
+            where: { id: session.user.id, lastReadDate: { gte: yesterday, lt: today } },
+            data: { readingStreak: { increment: 1 }, lastReadDate: now },
+          });
+        }
+        await tx.user.updateMany({
+          where: { id: session.user.id, lastReadDate: { gte: today } },
+          data: { lastReadDate: now },
         });
 
         // Calculate pages read delta
-        const pagesReadDelta = currentProgress
-          ? Math.max(0, body.lastPage - currentProgress.lastPage)
+        const pagesReadDelta = txCurrentProgress
+          ? Math.max(0, body.lastPage - txCurrentProgress.lastPage)
           : body.lastPage + 1;
 
         if (pagesReadDelta > 0 || validatedTimeDelta > 0) {
