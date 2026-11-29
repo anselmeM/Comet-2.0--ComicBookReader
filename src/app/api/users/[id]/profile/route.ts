@@ -75,11 +75,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     });
 
     // Total time spent (sum of all reading progress time)
-    const readingProgresses = await db.readingProgress.findMany({
+    const totalTimeAgg = await db.readingProgress.aggregate({
       where: { userId: targetUserId },
-      select: { totalTimeSpent: true },
+      _sum: { totalTimeSpent: true },
     });
-    const totalTimeSpent = readingProgresses.reduce((acc, curr) => acc + curr.totalTimeSpent, 0);
+    const totalTimeSpent = totalTimeAgg._sum.totalTimeSpent ?? 0;
 
     // 5. Fetch Recent Activity (last 5 comics read or added)
     const recentActivity = await db.readingProgress.findMany({
