@@ -1,4 +1,4 @@
-import NextAuth from 'next-auth';
+import NextAuth, { CredentialsSignin } from 'next-auth';
 import { getErrorMessage } from '@/lib/errors';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import { db } from '@/lib/db';
@@ -10,6 +10,20 @@ import GitHub from 'next-auth/providers/github';
 import { authConfig } from './auth.config';
 import { logger } from '@/lib/logger';
 import { jwtIssuedBeforePasswordChange } from '@/lib/session-revocation';
+
+/**
+ * Thrown from `authorize` for states the UI must distinguish from a wrong
+ * password (currently: account lockout). NextAuth surfaces
+ * `error=CredentialsSignin&code=<code>` to the client so the login form can
+ * render a specific message instead of the generic "invalid email or password".
+ */
+class AccountLockedError extends CredentialsSignin {
+  code = 'account_locked';
+
+  constructor(message: string) {
+    super(message);
+  }
+}
 
 // Runtime validation for critical environment variables
 const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
@@ -116,7 +130,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const password = credentials.password as string;
 
         try {
-          const users = await db.user.findMany({ where: { email } });
+          // Match legacy rows case-insensitively on PostgreSQL. Registration
+          // lowercases emails, but accounts created before that normalization
+          // (or restored from an older database) may be stored with mixed case
+          // and would otherwise never be found.
+          const isPostgres = (process.env.DATABASE_URL ?? '').startsWith('postgres');
+          const users = await db.user.findMany({
+            where: isPostgres
+              ? { email: { equals: email, mode: 'insensitive' as const } }
+              : { email },
+          });
 
           if (!users || users.length === 0) {
             logger.warn(`[Auth] Login failed: User not found for ${email}`);
@@ -167,7 +190,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             logger.warn(
               `[Auth] Login blocked: Account locked for ${email}. ${minutesLeft}m remaining.`,
             );
-            throw new Error(`Account locked. Please try again in ${minutesLeft} minutes.`);
+            // AuthError subclass so the client receives
+            // `error=CredentialsSignin&code=account_locked` instead of an opaque
+            // CallbackRouteError, letting the login form say "locked" rather
+            // than misleadingly claiming the password is wrong.
+            throw new AccountLockedError(
+              `Account locked. Please try again in ${minutesLeft} minutes.`,
+            );
           }
 
           // Handle failed attempt for the account that was actually tested
@@ -196,8 +225,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           );
           return null;
         } catch (dbError) {
-          // Re-throw lockout error so it can be handled by the UI
-          if (getErrorMessage(dbError)?.includes('Account locked')) {
+          // Re-throw lockout error so it reaches the client as a typed
+          // CredentialsSignin code rather than being swallowed as a generic
+          // "invalid credentials" failure.
+          if (
+            dbError instanceof AccountLockedError ||
+            getErrorMessage(dbError)?.includes('Account locked')
+          ) {
             throw dbError;
           }
           logger.error(

@@ -63,6 +63,11 @@ export async function POST(req: NextRequest) {
         passwordChangedAt: new Date(),
         resetToken: null,
         resetTokenExpiry: null,
+        // Clearing the brute-force state lets a user who was locked out after
+        // retrying an old password actually sign in with the new one instead
+        // of remaining locked for the rest of the window.
+        failedAttempts: 0,
+        lockoutUntil: null,
       },
     });
 
