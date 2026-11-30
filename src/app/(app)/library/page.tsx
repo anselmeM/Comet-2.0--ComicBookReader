@@ -54,6 +54,13 @@ export default function LibraryPage() {
     includeIds: isOfflineOnly ? Array.from(localComicIds) : undefined,
   });
 
+  // React Query does not always start the initial fetch for this page (the
+  // query stays pending, so the page never leaves its loading state). Force one
+  // read on mount; refetch is stable so this runs once per mount.
+  useEffect(() => {
+    void refetch();
+  }, [refetch]);
+
   const deleteMutation = useDeleteComic();
 
   const handleBulkDelete = async (ids: string[]) => {
