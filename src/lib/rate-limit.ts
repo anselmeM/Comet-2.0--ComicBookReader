@@ -105,7 +105,7 @@ const limited = (limit: number) => ({
  * or slow, the SDK's fetch can hang for ~12s; withAuth + a route limiter means
  * two of those and a 25s API response. Degrade to the in-memory limiter fast.
  */
-const REDIS_TIMEOUT_MS = 800;
+const REDIS_TIMEOUT_MS = 250;
 
 /**
  * Checks if a request should be rate-limited.

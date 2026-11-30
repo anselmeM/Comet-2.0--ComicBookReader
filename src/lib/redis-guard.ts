@@ -1,12 +1,12 @@
 /**
  * Per-instance circuit breaker for Upstash.
  *
- * When Redis is unreachable every call pays the full timeout (800ms). An API
- * route that touches rate limiting + cache would then spend ~2.4s doing
- * nothing. After one failure, skip Redis for a cooldown so requests go
- * straight to the in-memory fallback.
+ * When Redis is unreachable every call pays the full timeout. An API route
+ * that touches rate limiting + cache would then spend seconds doing nothing.
+ * After one failure, skip Redis for a cooldown so requests go straight to the
+ * in-memory fallback. Long cooldown: a dead endpoint does not self-heal.
  */
-const COOLDOWN_MS = 30_000;
+const COOLDOWN_MS = 5 * 60_000;
 
 let disabledUntil = 0;
 

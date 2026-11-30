@@ -13,8 +13,9 @@ import { logger } from '@/lib/logger';
 import { withTimeout } from '@/lib/with-timeout';
 import { isRedisAvailable, markRedisUnavailable } from '@/lib/redis-guard';
 
-// A hung Redis request must not stall the route; fall back to memory quickly.
-const REDIS_TIMEOUT_MS = 800;
+// A hung Redis request must not stall the route; Upstash normally answers in
+// single-digit ms, so 250ms is generous. Fall back to memory on timeout.
+const REDIS_TIMEOUT_MS = 250;
 
 // Initialize Redis client if environment variables are present
 
