@@ -43,24 +43,6 @@ export function PWAUpdater() {
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-      // Rolled back: the hand-written worker (even navigation-only) left the
-      // App Router unable to hydrate /library (stuck loading, no API calls).
-      // Keep PWA off until a verified worker exists. Enable explicitly with
-      // NEXT_PUBLIC_ENABLE_SW=true after validating it end-to-end.
-      if (process.env.NEXT_PUBLIC_ENABLE_SW !== 'true') {
-        void navigator.serviceWorker
-          .getRegistrations()
-          .then((regs) => Promise.all(regs.map((r) => r.unregister())))
-          .catch(() => {});
-        if ('caches' in window) {
-          void caches
-            .keys()
-            .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
-            .catch(() => {});
-        }
-        return;
-      }
-
       // Explicit registration — independent of next-pwa's automatic injection
 
       navigator.serviceWorker.register('/sw.js').catch(() => {

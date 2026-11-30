@@ -38,9 +38,9 @@ export const metadata: Metadata = {
   creator: 'Comet',
   manifest: '/manifest.json',
   icons: {
-    icon: '/icons/icon-192.png',
-    apple: '/icons/icon-192.png',
-    shortcut: '/icons/icon-192.png',
+    icon: '/icons/icon-192.svg',
+    apple: '/icons/icon-192.svg',
+    shortcut: '/icons/icon-192.svg',
   },
   appleWebApp: {
     capable: true,

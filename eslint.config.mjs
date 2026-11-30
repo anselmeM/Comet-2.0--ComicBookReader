@@ -28,8 +28,6 @@ const eslintConfig = defineConfig([
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([
-    // Plain JS service worker (served as-is, not part of the app build).
-    "public/sw.js",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

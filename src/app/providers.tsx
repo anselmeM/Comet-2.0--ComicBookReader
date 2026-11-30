@@ -27,10 +27,6 @@ export function Providers({ children }: ProvidersProps) {
             gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
             refetchOnWindowFocus: true,
             retry: 1,
-            // Never pause a read because the browser reports offline. When the
-            // online flag is stale (common in some browsers/WebViews) the query
-            // never fires and pages stay on their loading state forever.
-            networkMode: 'always',
           },
         },
       }),

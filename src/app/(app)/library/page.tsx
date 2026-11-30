@@ -54,13 +54,6 @@ export default function LibraryPage() {
     includeIds: isOfflineOnly ? Array.from(localComicIds) : undefined,
   });
 
-  // React Query does not always start the initial fetch for this page (the
-  // query stays pending, so the page never leaves its loading state). Force one
-  // read on mount; refetch is stable so this runs once per mount.
-  useEffect(() => {
-    void refetch();
-  }, [refetch]);
-
   const deleteMutation = useDeleteComic();
 
   const handleBulkDelete = async (ids: string[]) => {
@@ -206,10 +199,10 @@ export default function LibraryPage() {
 
   if (sessionStatus === 'loading' || (isLoading && !libraryData)) {
     return (
-      <div className="min-h-screen bg-comet-bg flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 size={40} className="text-comet-orange animate-spin" />
-          <p className="text-comet-muted text-sm font-medium">Loading your library...</p>
+      <div className="min-h-screen bg-gradient-to-br from-blue-300 via-purple-200 to-pink-200 flex items-center justify-center">
+        <div className="bg-white p-8 rounded-3xl shadow-xl flex flex-col items-center gap-4">
+          <Loader2 size={48} className="text-blue-500 animate-spin" />
+          <p className="text-gray-600 font-medium">Loading your library...</p>
         </div>
       </div>
     );
@@ -219,7 +212,7 @@ export default function LibraryPage() {
     const errorMessage =
       error instanceof Error ? getErrorMessage(error) : 'Could not connect to the server';
     return (
-      <div className="min-h-screen bg-comet-bg flex items-center justify-center text-comet-text">
+      <div className="min-h-screen bg-gradient-to-br from-blue-300 via-purple-200 to-pink-200 flex items-center justify-center text-comet-text">
         <div className="bg-comet-surface p-8 rounded-3xl shadow-xl flex flex-col items-center gap-4 max-w-md text-center border border-comet-border">
           <Library size={32} className="text-red-500 mx-auto" />
           <h2 className="text-xl font-bold">Failed to load library</h2>
