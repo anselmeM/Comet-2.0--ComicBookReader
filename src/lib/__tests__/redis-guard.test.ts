@@ -11,8 +11,8 @@ describe('redis guard', () => {
   it('skips Redis for the cooldown after a failure', () => {
     markRedisUnavailable(1000);
     expect(isRedisAvailable(1000)).toBe(false);
-    expect(isRedisAvailable(1000 + 29_000)).toBe(false);
-    expect(isRedisAvailable(1000 + 30_000)).toBe(true);
+    expect(isRedisAvailable(1000 + 4 * 60_000)).toBe(false);
+    expect(isRedisAvailable(1000 + 5 * 60_000)).toBe(true);
   });
 
   it('can be reset', () => {
