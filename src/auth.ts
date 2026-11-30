@@ -10,6 +10,7 @@ import GitHub from 'next-auth/providers/github';
 import { authConfig } from './auth.config';
 import { logger } from '@/lib/logger';
 import { jwtIssuedBeforePasswordChange } from '@/lib/session-revocation';
+import { getAuthMeta } from '@/lib/auth-meta-cache';
 
 /**
  * Thrown from `authorize` for states the UI must distinguish from a wrong
@@ -60,10 +61,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // stamp from the database to keep the session in sync.
       if (updatedToken?.userId) {
         try {
-          const dbUser = await db.user.findUnique({
-            where: { id: updatedToken.userId as string },
-            select: { plan: true, role: true, passwordChangedAt: true },
-          });
+          // Cached for 30s in-process: this ran a fresh SELECT on every
+          // authenticated request, which is costly on cold Neon connections.
+          const dbUser = await getAuthMeta(updatedToken.userId as string, (id) =>
+            db.user.findUnique({
+              where: { id },
+              select: { plan: true, role: true, passwordChangedAt: true },
+            }),
+          );
 
           // Revoke tokens issued before the last password change so a stolen or
           // reused JWT cannot survive a password reset.
