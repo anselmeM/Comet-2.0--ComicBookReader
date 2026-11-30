@@ -1,6 +1,5 @@
-import type { NextConfig } from 'next';
-import withPWAInit from '@ducanh2912/next-pwa';
-import { spawn } from 'child_process';
+import type { NextConfig } from 'next';
+import { spawn } from 'child_process';
 import path from 'path';
 import { withSentryConfig } from '@sentry/nextjs';
 
@@ -15,20 +14,10 @@ if (process.env.NODE_ENV === 'development' && !g.__mockS3ServerStarted) {
   child.unref();
 }
 
-const withPWA = withPWAInit({
-  dest: 'public',
-  // Do not cache rendered pages. They contain per-user data and were being
-  // served after sign-out / on stale networks; the app shell + IndexedDB cover
-  // offline needs.
-  cacheOnFrontEndNav: false,
-  aggressiveFrontEndNavCaching: false,
-  reloadOnOnline: false,
-  disable: process.env.NODE_ENV === 'development',
-  workboxOptions: {
-    swSrc: 'src/service-worker.ts',
-  },
-});
-
+// The service worker is hand-written at public/sw.js and registered by
+// PWAUpdater. @ducanh2912/next-pwa is webpack-only and this app builds with
+// Turbopack on Next 16, so it never emitted a worker.
+
 const nextConfig: NextConfig = {
   // Production optimizations
   reactStrictMode: true,
@@ -103,7 +92,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withSentryConfig(withPWA(nextConfig), {
+export default withSentryConfig(nextConfig, {
   org: 'firstmiledevs',
   project: 'comet',
   silent: true,
