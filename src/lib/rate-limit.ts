@@ -9,6 +9,7 @@
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 import { logger } from '@/lib/logger';
+import { withTimeout } from '@/lib/with-timeout';
 
 let redis: Redis | null = null;
 
@@ -104,18 +105,6 @@ const limited = (limit: number) => ({
  * two of those and a 25s API response. Degrade to the in-memory limiter fast.
  */
 const REDIS_TIMEOUT_MS = 800;
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`Redis rate-limit timed out after ${ms}ms`)), ms);
-  });
-
-  return Promise.race([promise, timeout]).finally(() => {
-    if (timer) clearTimeout(timer);
-  }) as Promise<T>;
-}
 
 /**
  * Checks if a request should be rate-limited.
