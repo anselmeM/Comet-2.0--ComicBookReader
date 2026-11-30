@@ -99,9 +99,28 @@ const limited = (limit: number) => ({
 });
 
 /**
+ * Cap how long a single Redis round-trip may take. When Upstash is unreachable
+ * or slow, the SDK's fetch can hang for ~12s; withAuth + a route limiter means
+ * two of those and a 25s API response. Degrade to the in-memory limiter fast.
+ */
+const REDIS_TIMEOUT_MS = 800;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Redis rate-limit timed out after ${ms}ms`)), ms);
+  });
+
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer) clearTimeout(timer);
+  }) as Promise<T>;
+}
+
+/**
  * Checks if a request should be rate-limited.
  *
- * @param key Unique key to limit (e.g. IP address or email)
+ * @param key Unique key to limit (e.g., IP address or email)
  * @param limit Maximum number of requests allowed
  * @param windowMs Time window in milliseconds
  * @returns Object with limit status and headers
@@ -113,7 +132,12 @@ export async function rateLimit(key: string, limit: number, windowMs: number) {
     try {
       // The instance is scoped to this limit/window; the key alone identifies
       // the subject so different routes (and different limits) don't collide.
-      const { success, remaining, reset, limit: actualLimit } = await limiter.limit(key);
+      const {
+        success,
+        remaining,
+        reset,
+        limit: actualLimit,
+      } = await withTimeout(limiter.limit(key), REDIS_TIMEOUT_MS);
 
       return {
         isLimited: !success,
