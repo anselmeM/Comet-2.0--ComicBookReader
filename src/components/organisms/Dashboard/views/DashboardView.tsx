@@ -49,9 +49,6 @@ interface DashboardViewProps {
 
   setActiveView: (view: string) => void;
 
-  /** Opens the upload picker (owned by DashboardLayout). */
-  onUploadRequest?: () => void;
-
   isEditMode: boolean;
 
   setIsEditMode: (mode: boolean) => void;
@@ -91,8 +88,6 @@ export const DashboardView = ({
   onSyncToCloud,
 
   setActiveView,
-
-  onUploadRequest,
 
   isEditMode,
 
@@ -168,43 +163,6 @@ export const DashboardView = ({
     }
   };
 
-  if (comics.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center text-center py-16 md:py-24 animate-in fade-in duration-500">
-        <div className="w-20 h-20 rounded-3xl bg-comet-accent/10 flex items-center justify-center mb-6">
-          <BookOpen className="w-10 h-10 text-comet-accent" />
-        </div>
-        <h2 className="text-2xl md:text-3xl font-black tracking-tight text-neutral-900">
-          Your library is empty
-        </h2>
-        <p className="text-neutral-500 mt-2 max-w-md text-sm md:text-base">
-          Import a <span className="font-semibold">.cbz</span> or{' '}
-          <span className="font-semibold">.cbr</span> to start reading. Files are parsed on your
-          device and stay available offline.
-        </p>
-        <div className="flex flex-wrap gap-3 mt-7 justify-center">
-          {onUploadRequest && (
-            <button
-              onClick={onUploadRequest}
-              className="bg-comet-accent hover:bg-comet-accent-hover text-white px-6 py-3 rounded-full font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95"
-            >
-              Import a comic
-            </button>
-          )}
-          <button
-            onClick={() => setActiveView('collections')}
-            className="px-6 py-3 rounded-full font-black text-xs uppercase tracking-widest border border-neutral-300 text-neutral-700 hover:bg-neutral-100 transition-all active:scale-95"
-          >
-            Create a collection
-          </button>
-        </div>
-        <p className="text-[11px] text-neutral-400 mt-5">
-          Tip: you can also drag a file anywhere on this page.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-8 md:space-y-12 animate-in fade-in duration-500 pb-20">
       {/* Hero Grid Section */}
@@ -258,11 +216,13 @@ export const DashboardView = ({
           <div className="absolute inset-0 p-6 md:p-12 flex flex-col justify-end">
             <div className="space-y-2 md:space-y-4 max-w-xl">
               <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.3em] text-comet-accent/70">
-                {featuredComic?.author ? `Featured Series: ${featuredComic.author}` : 'Featured'}
+                {featuredComic?.author
+                  ? `Featured Series: ${featuredComic.author}`
+                  : `Featured Author: Nick Spencer`}
               </span>
 
               <h2 className="text-3xl md:text-5xl font-black text-white leading-tight tracking-tighter">
-                {featuredComic?.title || 'Untitled comic'}
+                {featuredComic?.title || 'the Amazing Spider-Man Vol. 1: Back To Basics'}
               </h2>
 
               {featuredComic && (

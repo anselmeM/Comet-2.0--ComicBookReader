@@ -81,10 +81,6 @@ export default auth((req) => {
 export const config = {
   // Match all routes EXCEPT static files, _next internals, and favicon
   matcher: [
-    // PWA assets (sw.js, workbox-*.js, swe-worker-*.js, worker-*.js) must be
-    // reachable without a session: the browser fetches them before/without auth.
-    // Intercepting them 302s to /login, so the SW never registers or updates and
-    // stale bundles keep being served.
-    '/((?!_next/static|_next/image|favicon.ico|icons/|manifest.json|sw\\.js|workbox-|swe-worker-|worker-|unrar\\.wasm|offline\\.html|robots\\.txt|openapi\\.json|\\.well-known).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icons/|manifest.json|unrar\\.wasm|offline\\.html|robots\\.txt|openapi\\.json|\\.well-known).*)',
   ],
 };
