@@ -28,17 +28,35 @@ import { buildFavouriteHeroes } from '@/lib/dashboard';
 
 import { globalSearch } from '@/lib/search';
 
+import dynamic from 'next/dynamic';
+
 import { DashboardView } from './views/DashboardView';
 
-import { CollectionsView } from './views/CollectionsView';
+// Only the dashboard view is needed for the first paint. Split the rest so the
+// initial /library client chunk does not carry every view (History, Collections,
+// Friends, …), which delayed first interaction on a cold load.
+const CollectionsView = dynamic(
+  () => import('./views/CollectionsView').then((m) => m.CollectionsView),
+  { ssr: false },
+);
 
-import { HistoryView } from './views/HistoryView';
+const HistoryView = dynamic(() => import('./views/HistoryView').then((m) => m.HistoryView), {
+  ssr: false,
+});
 
-import { FavouritesView } from './views/FavouritesView';
+const FavouritesView = dynamic(
+  () => import('./views/FavouritesView').then((m) => m.FavouritesView),
+  { ssr: false },
+);
 
-import { FavouriteHeroesView } from './views/FavouriteHeroesView';
+const FavouriteHeroesView = dynamic(
+  () => import('./views/FavouriteHeroesView').then((m) => m.FavouriteHeroesView),
+  { ssr: false },
+);
 
-import { FriendsView } from './views/FriendsView';
+const FriendsView = dynamic(() => import('./views/FriendsView').then((m) => m.FriendsView), {
+  ssr: false,
+});
 
 import { useCollections } from '@/hooks/useCollections';
 
@@ -52,7 +70,10 @@ import { DashboardSidebar } from './components/DashboardSidebar';
 
 import { DashboardHeader } from './components/DashboardHeader';
 
-import { SearchResultsView } from './components/SearchResultsView';
+const SearchResultsView = dynamic(
+  () => import('./components/SearchResultsView').then((m) => m.SearchResultsView),
+  { ssr: false },
+);
 
 import { MobileBottomNav } from './components/MobileBottomNav';
 
