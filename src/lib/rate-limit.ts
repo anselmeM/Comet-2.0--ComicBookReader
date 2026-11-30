@@ -10,6 +10,7 @@ import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 import { logger } from '@/lib/logger';
 import { withTimeout } from '@/lib/with-timeout';
+import { isRedisAvailable, markRedisUnavailable } from '@/lib/redis-guard';
 
 let redis: Redis | null = null;
 
@@ -117,7 +118,7 @@ const REDIS_TIMEOUT_MS = 800;
 export async function rateLimit(key: string, limit: number, windowMs: number) {
   const limiter = getLimiter(limit, windowMs);
 
-  if (limiter) {
+  if (limiter && isRedisAvailable()) {
     try {
       // The instance is scoped to this limit/window; the key alone identifies
       // the subject so different routes (and different limits) don't collide.
@@ -139,6 +140,8 @@ export async function rateLimit(key: string, limit: number, windowMs: number) {
         },
       };
     } catch (err) {
+      markRedisUnavailable();
+
       logger.error(
         `[RateLimit] Redis error for key ${key}:`,
         {},

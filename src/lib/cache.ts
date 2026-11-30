@@ -11,6 +11,7 @@ import { Redis } from '@upstash/redis';
 import { logger } from '@/lib/logger';
 
 import { withTimeout } from '@/lib/with-timeout';
+import { isRedisAvailable, markRedisUnavailable } from '@/lib/redis-guard';
 
 // A hung Redis request must not stall the route; fall back to memory quickly.
 const REDIS_TIMEOUT_MS = 800;
@@ -50,10 +51,12 @@ const memoryStore = new Map<string, CacheEntry<unknown>>();
  */
 
 export async function getCache<T>(key: string): Promise<T | null> {
-  if (redis) {
+  if (redis && isRedisAvailable()) {
     try {
       return await withTimeout(redis.get<T>(key), REDIS_TIMEOUT_MS);
     } catch (err) {
+      markRedisUnavailable();
+
       logger.error(
         `[Cache] Redis GET error for key ${key}:`,
 
@@ -86,12 +89,14 @@ export async function getCache<T>(key: string): Promise<T | null> {
  */
 
 export async function setCache<T>(key: string, data: T, ttlSeconds = 60): Promise<void> {
-  if (redis) {
+  if (redis && isRedisAvailable()) {
     try {
       await withTimeout(redis.set(key, data, { ex: ttlSeconds }), REDIS_TIMEOUT_MS);
 
       return;
     } catch (err) {
+      markRedisUnavailable();
+
       logger.error(
         `[Cache] Redis SET error for key ${key}:`,
 
@@ -124,7 +129,7 @@ export async function setCache<T>(key: string, data: T, ttlSeconds = 60): Promis
  */
 
 export async function invalidateCache(keyOrPrefix: string, usePrefix = false): Promise<void> {
-  if (redis) {
+  if (redis && isRedisAvailable()) {
     try {
       if (!usePrefix) {
         await withTimeout(redis.del(keyOrPrefix), REDIS_TIMEOUT_MS);
@@ -152,6 +157,8 @@ export async function invalidateCache(keyOrPrefix: string, usePrefix = false): P
 
       return;
     } catch (err) {
+      markRedisUnavailable();
+
       logger.error(
         `[Cache] Redis DEL error for ${keyOrPrefix}:`,
 
