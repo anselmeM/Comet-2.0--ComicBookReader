@@ -78,17 +78,6 @@ interface RateLimitRecord {
 }
 const memoryStore = new Map<string, RateLimitRecord>();
 
-const unlimited = (limit: number) => ({
-  isLimited: false,
-  remaining: limit,
-  reset: 0,
-  headers: {
-    'X-RateLimit-Limit': limit.toString(),
-    'X-RateLimit-Remaining': limit.toString(),
-    'X-RateLimit-Reset': '0',
-  },
-});
-
 const limited = (limit: number) => ({
   isLimited: true,
   remaining: 0,
@@ -158,13 +147,13 @@ export async function rateLimit(key: string, limit: number, windowMs: number) {
     }
   }
 
-  // Distributed limiting is unavailable. We degrade to the per-instance
-  // in-memory limiter so authentication keeps working; blocking every login
-  // because Redis is down is worse than weaker throttling. RATE_LIMIT_FAIL_CLOSED
-  // opts into refusing auth-critical traffic instead.
-  if (!redis && FAIL_CLOSED_ENABLED && isAuthCriticalKey(key)) {
+  // Distributed limiting is unavailable either because Redis is not configured
+  // or because the circuit breaker is open. When the operator opted into failing
+  // closed, refuse auth-critical traffic instead of allowing it through the
+  // per-instance limiter.
+  if (FAIL_CLOSED_ENABLED && isAuthCriticalKey(key) && (!redis || !isRedisAvailable())) {
     logger.error(
-      `[RateLimit] UPSTASH_REDIS is not configured — failing closed for auth key ${key}`,
+      `[RateLimit] Distributed limiter unavailable — failing closed for auth key ${key}`,
     );
     return limited(limit);
   }
