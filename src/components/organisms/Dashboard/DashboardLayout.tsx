@@ -231,6 +231,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
 
   const viewProps = {
     comics,
+    onUploadRequest: () => fileInputRef.current?.click(),
     toggleFavorite,
     onRestoreFromCloud,
     onSyncToCloud,
