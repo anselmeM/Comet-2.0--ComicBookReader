@@ -6,14 +6,15 @@
  *
  * Policy:
  *  - Never cache API responses or rendered HTML (they contain per-user data).
- *  - Navigations: network-first, fall back to the precached offline page.
- *  - Immutable build assets / icons / fonts/images: cache-first.
- *  - Everything else: pass through to the network.
+ *  - Handle top-level navigations only: network-first, offline page fallback.
+ *  - Everything else goes straight to the network (the browser HTTP cache
+ *    handles hashed assets). Intercepting Next's chunks previously stopped the
+ *    App Router from hydrating on /library.
  */
 const CACHE = 'comet-static-v1';
 const OFFLINE_CACHE = 'offline-page';
 const OFFLINE_URL = '/offline.html';
-const PRECACHE = [OFFLINE_URL, '/manifest.json', '/icons/icon-192.svg', '/icons/icon-512.png'];
+const PRECACHE = [OFFLINE_URL, '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -41,14 +42,6 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-function isStaticAsset(url) {
-  return (
-    url.pathname.startsWith('/_next/static/') ||
-    url.pathname.startsWith('/icons/') ||
-    /\.(?:css|js|png|jpe?g|gif|svg|webp|avif|woff2?|ttf|otf)$/i.test(url.pathname)
-  );
-}
-
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -56,32 +49,18 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // API responses are never cached (authenticated, per-user).
-  if (url.pathname.startsWith('/api/')) return;
+  // Only top-level navigations are handled. API calls and app assets pass
+  // straight through: caching Next's hashed chunks/runtime here broke App
+  // Router hydration (the library stayed on its loading screen, no requests).
+  if (request.mode !== 'navigate') return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(async () => {
-        const offline = await caches.match(OFFLINE_URL);
-        return offline || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
-      }),
-    );
-    return;
-  }
-
-  if (isStaticAsset(url)) {
-    event.respondWith(
-      caches.match(request).then(
-        (cached) =>
-          cached ||
-          fetch(request).then((response) => {
-            if (response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
-            }
-            return response;
-          }),
-      ),
-    );
-  }
+  event.respondWith(
+    fetch(request).catch(async () => {
+      const offline = await caches.match(OFFLINE_URL);
+      return (
+        offline ||
+        new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } })
+      );
+    }),
+  );
 });
