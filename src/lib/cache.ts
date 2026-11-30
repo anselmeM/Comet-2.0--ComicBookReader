@@ -10,6 +10,11 @@ import { Redis } from '@upstash/redis';
 
 import { logger } from '@/lib/logger';
 
+import { withTimeout } from '@/lib/with-timeout';
+
+// A hung Redis request must not stall the route; fall back to memory quickly.
+const REDIS_TIMEOUT_MS = 800;
+
 // Initialize Redis client if environment variables are present
 
 let redis: Redis | null = null;
@@ -47,7 +52,7 @@ const memoryStore = new Map<string, CacheEntry<unknown>>();
 export async function getCache<T>(key: string): Promise<T | null> {
   if (redis) {
     try {
-      return await redis.get<T>(key);
+      return await withTimeout(redis.get<T>(key), REDIS_TIMEOUT_MS);
     } catch (err) {
       logger.error(
         `[Cache] Redis GET error for key ${key}:`,
@@ -83,7 +88,7 @@ export async function getCache<T>(key: string): Promise<T | null> {
 export async function setCache<T>(key: string, data: T, ttlSeconds = 60): Promise<void> {
   if (redis) {
     try {
-      await redis.set(key, data, { ex: ttlSeconds });
+      await withTimeout(redis.set(key, data, { ex: ttlSeconds }), REDIS_TIMEOUT_MS);
 
       return;
     } catch (err) {
@@ -122,7 +127,7 @@ export async function invalidateCache(keyOrPrefix: string, usePrefix = false): P
   if (redis) {
     try {
       if (!usePrefix) {
-        await redis.del(keyOrPrefix);
+        await withTimeout(redis.del(keyOrPrefix), REDIS_TIMEOUT_MS);
       } else {
         // Caution: KEYS/SCAN might be slow on large databases,
 
@@ -131,14 +136,14 @@ export async function invalidateCache(keyOrPrefix: string, usePrefix = false): P
         let cursor = '0';
 
         do {
-          const [nextCursor, keys] = await redis.scan(cursor, {
+          const [nextCursor, keys] = await withTimeout(redis.scan(cursor, {
             match: `${keyOrPrefix}*`,
 
             count: 100,
-          });
+          }), REDIS_TIMEOUT_MS);
 
           if (keys.length > 0) {
-            await redis.del(...keys);
+            await withTimeout(redis.del(...keys), REDIS_TIMEOUT_MS);
           }
 
           cursor = nextCursor;
