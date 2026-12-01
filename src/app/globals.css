@@ -314,6 +314,29 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* ── Touch target expansion (WCAG 2.5.5) ─────────────────────────────────────
+   Compact icon buttons are 24-28px so desktop overlay chrome stays tight. On
+   coarse pointers (touches) that is below the comfortable 44px thumb target,
+   so grow the *hit area* with a pseudo-element instead of the visual box —
+   layout and desktop density are unaffected. */
+@media (pointer: coarse) {
+  .touch-target {
+    position: relative;
+  }
+
+  .touch-target::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 44px;
+    min-height: 44px;
+    width: 100%;
+    height: 100%;
+    transform: translate(-50%, -50%);
+  }
+}
+
 /* ── Reduced Motion ───────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,

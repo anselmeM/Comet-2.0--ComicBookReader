@@ -594,7 +594,7 @@ export function ReaderControls({ type }: ReaderControlsProps) {
               <button
                 type="button"
                 onClick={() => resetZoom()}
-                className="p-1 text-xs font-mono w-10 text-center text-comet-muted hover:text-comet-text hover:bg-comet-surface rounded"
+                className="p-1 touch-target text-xs font-mono w-10 text-center text-comet-muted hover:text-comet-text hover:bg-comet-surface rounded"
                 aria-label="Reset zoom"
               >
                 {Math.round(zoomLevel * 100)}%
@@ -680,7 +680,7 @@ export function ReaderControls({ type }: ReaderControlsProps) {
                 <button
                   type="button"
                   onClick={() => setIsJumpModalOpen(false)}
-                  className="p-1 text-comet-muted hover:text-comet-text rounded-lg transition-colors cursor-pointer"
+                  className="p-1 touch-target text-comet-muted hover:text-comet-text rounded-lg transition-colors cursor-pointer"
                   aria-label="Close"
                 >
                   <X size={16} />

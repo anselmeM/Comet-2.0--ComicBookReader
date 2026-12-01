@@ -405,7 +405,7 @@ export function DashboardComicCard({
             <button
               onClick={handleFavoriteClick}
               disabled={isTogglingFav}
-              className="p-1.5 bg-white/90 rounded-xl shadow-lg hover:bg-white text-neutral-600 transition-all disabled:opacity-50"
+              className="p-1.5 touch-target bg-white/90 rounded-xl shadow-lg hover:bg-white text-neutral-600 transition-all disabled:opacity-50"
               title={isFav ? 'Remove from favorites' : 'Add to favorites'}
               aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
             >
@@ -420,7 +420,7 @@ export function DashboardComicCard({
           <button
             onClick={handleEnrich}
             disabled={enrichment.isPending}
-            className="hidden md:flex p-1.5 bg-white/90 rounded-xl shadow-lg hover:bg-white text-blue-500 transition-all disabled:opacity-50"
+            className="hidden md:flex p-1.5 touch-target bg-white/90 rounded-xl shadow-lg hover:bg-white text-blue-500 transition-all disabled:opacity-50"
             title="Enrich metadata"
             aria-label="Enrich metadata"
           >
@@ -434,7 +434,7 @@ export function DashboardComicCard({
           {comic.isLocallyAvailable && comic.syncStatus !== 'SYNCED' && onSyncToCloud && (
             <button
               onClick={handleSyncClick}
-              className="hidden md:flex p-1.5 bg-white/90 rounded-xl shadow-lg hover:bg-white text-green-600 transition-all"
+              className="hidden md:flex p-1.5 touch-target bg-white/90 rounded-xl shadow-lg hover:bg-white text-green-600 transition-all"
               title={comic.syncStatus === 'ERROR' ? 'Retry cloud sync' : 'Sync to Cloud'}
               aria-label={comic.syncStatus === 'ERROR' ? 'Retry cloud sync' : 'Sync to Cloud'}
             >
@@ -444,7 +444,7 @@ export function DashboardComicCard({
 
           <button
             onClick={handleMetadataClick}
-            className="hidden md:flex p-1.5 bg-white/90 rounded-xl shadow-lg hover:bg-white text-neutral-600 transition-all"
+            className="hidden md:flex p-1.5 touch-target bg-white/90 rounded-xl shadow-lg hover:bg-white text-neutral-600 transition-all"
             title="Edit details"
             aria-label="Edit details"
           >
@@ -454,7 +454,7 @@ export function DashboardComicCard({
           {comic.syncStatus === 'SYNCED' && !comic.isLocallyAvailable && (
             <button
               onClick={handleRestoreClick}
-              className="p-1.5 bg-blue-500 rounded-xl shadow-lg hover:bg-blue-600 text-white transition-all animate-pulse"
+              className="p-1.5 touch-target bg-blue-500 rounded-xl shadow-lg hover:bg-blue-600 text-white transition-all animate-pulse"
               title="Restore from Cloud"
               aria-label="Restore from Cloud"
             >

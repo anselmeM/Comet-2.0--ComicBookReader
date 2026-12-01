@@ -50,30 +50,36 @@ function LoginForm() {
   const emailRef = useRef<HTMLInputElement>(null);
 
   // Framer Motion variants
-
+  // Under prefers-reduced-motion the entry animation collapses to a plain fade:
+  // no stagger, no slide, no spring. `isReduced` used to be computed and never
+  // read, so the form animated regardless of the user's setting.
   const containerVariants = {
     hidden: { opacity: 0 },
 
     visible: {
       opacity: 1,
 
-      transition: {
-        staggerChildren: 0.1,
+      transition: isReduced
+        ? { duration: 0 }
+        : {
+            staggerChildren: 0.1,
 
-        delayChildren: 0.1,
-      },
+            delayChildren: 0.1,
+          },
     },
   };
 
   const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
+    hidden: isReduced ? { opacity: 0 } : { y: 20, opacity: 0 },
 
     visible: {
       y: 0,
 
       opacity: 1,
 
-      transition: { type: 'spring' as const, stiffness: 300, damping: 24 },
+      transition: isReduced
+        ? { duration: 0 }
+        : { type: 'spring' as const, stiffness: 300, damping: 24 },
     },
   };
 
