@@ -226,6 +226,7 @@ function LoginForm() {
         {errorMsg && (
           <motion.div
             variants={itemVariants}
+            role="alert"
             className="mb-6 p-4 bg-red-500/10 border-2 border-red-500/30 rounded-xl flex items-start gap-3"
           >
             <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
@@ -252,6 +253,7 @@ function LoginForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
+                aria-label="Email address"
                 className="block w-full pl-11 pr-4 py-3 bg-neutral-900/50 border-2 border-neutral-850 hover:border-comet-orange/40 focus:border-comet-orange rounded-xl text-white placeholder-neutral-500 transition-all outline-none font-medium focus:ring-2 focus:ring-comet-orange/10"
                 required
                 disabled={loading}
@@ -268,6 +270,7 @@ function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
+                aria-label="Password"
                 className="block w-full pl-11 pr-12 py-3 bg-neutral-900/50 border-2 border-neutral-850 hover:border-comet-orange/40 focus:border-comet-orange rounded-xl text-white placeholder-neutral-500 transition-all outline-none font-medium focus:ring-2 focus:ring-comet-orange/10"
                 required
                 disabled={loading}

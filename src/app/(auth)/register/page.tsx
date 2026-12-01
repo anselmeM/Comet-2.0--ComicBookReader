@@ -305,6 +305,7 @@ function RegisterForm() {
         {errorMsg && (
           <motion.div
             variants={itemVariants}
+            role="alert"
             className="mb-6 p-4 bg-red-500/10 border-2 border-red-500/30 rounded-xl flex items-start gap-3"
           >
             <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
@@ -333,6 +334,7 @@ function RegisterForm() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="What should we call you?"
+                aria-label="Display name"
                 className="block w-full pl-11 pr-4 py-3 bg-neutral-900/50 border-2 border-neutral-850 hover:border-comet-lime/40 focus:border-comet-lime rounded-xl text-white placeholder-neutral-500 transition-all outline-none font-medium focus:ring-2 focus:ring-comet-lime/10"
                 required
                 disabled={loading}
@@ -351,6 +353,7 @@ function RegisterForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
+                aria-label="Email address"
                 className="block w-full pl-11 pr-4 py-3 bg-neutral-900/50 border-2 border-neutral-850 hover:border-comet-lime/40 focus:border-comet-lime rounded-xl text-white placeholder-neutral-500 transition-all outline-none font-medium focus:ring-2 focus:ring-comet-lime/10"
                 required
                 disabled={loading}
@@ -369,6 +372,7 @@ function RegisterForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Create a password"
+                aria-label="Password"
                 className="block w-full pl-11 pr-12 py-3 bg-neutral-900/50 border-2 border-neutral-855 hover:border-comet-lime/40 focus:border-comet-lime rounded-xl text-white placeholder-neutral-500 transition-all outline-none font-medium focus:ring-2 focus:ring-comet-lime/10"
                 required
                 minLength={12}
@@ -424,6 +428,8 @@ function RegisterForm() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm your password"
+                aria-label="Confirm password"
+                aria-invalid={Boolean(confirmPassword) && password !== confirmPassword}
                 className={`block w-full pl-11 pr-20 py-3 bg-neutral-900/50 border-2 rounded-xl text-white placeholder-neutral-500 focus:ring-2 focus:border-transparent transition-all outline-none font-medium ${
                   confirmPassword && password !== confirmPassword
                     ? 'border-red-500/70 focus:ring-red-500/20'
@@ -455,11 +461,17 @@ function RegisterForm() {
                 </button>
 
                 {confirmPassword && (
-                  <div>
+                  <div aria-live="polite">
                     {password === confirmPassword ? (
-                      <Check size={18} className="text-comet-lime" />
+                      <>
+                        <Check size={18} className="text-comet-lime" aria-hidden="true" />
+                        <span className="sr-only">Passwords match</span>
+                      </>
                     ) : (
-                      <X size={18} className="text-red-500" />
+                      <>
+                        <X size={18} className="text-red-500" aria-hidden="true" />
+                        <span className="sr-only">Passwords do not match</span>
+                      </>
                     )}
                   </div>
                 )}

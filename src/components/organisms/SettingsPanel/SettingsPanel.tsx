@@ -158,11 +158,18 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
 
         <div className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-comet-text mb-3">
+            <span
+              id="reading-mode-label"
+              className="block text-sm font-medium text-comet-text mb-3"
+            >
               Default Reading Mode
-            </label>
+            </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div
+              role="group"
+              aria-labelledby="reading-mode-label"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+            >
               {[
                 { id: 'single-page', label: 'Single Page', icon: <File size={18} /> },
 
@@ -176,6 +183,7 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
                   key={item.id}
                   type="button"
                   onClick={() => saveReadingPreference(item.id as ReaderMode)}
+                  aria-pressed={mode === item.id}
                   className={`flex items-center gap-3 p-4 min-h-[44px] rounded-xl border transition-all ${
                     mode === item.id
                       ? 'border-comet-accent bg-comet-accent/10 text-comet-accent shadow-[0_0_10px_rgba(124,106,247,0.1)]'
@@ -220,9 +228,18 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-comet-text mb-3">App Theme</label>
+            <span
+              id="app-theme-label"
+              className="block text-sm font-medium text-comet-text mb-3"
+            >
+              App Theme
+            </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div
+              role="group"
+              aria-labelledby="app-theme-label"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+            >
               {[
                 { id: 'dark', label: 'Dark', bg: 'bg-zinc-950', border: 'border-zinc-800' },
 
@@ -234,6 +251,7 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
                   key={item.id}
                   type="button"
                   onClick={() => saveThemePreference(item.id)}
+                  aria-pressed={session?.user?.theme === item.id || (!session?.user && item.id === 'dark')}
                   className={`flex items-center flex-col gap-3 p-4 rounded-xl border transition-all ${
                     session?.user?.theme === item.id || (!session?.user && item.id === 'dark')
                       ? 'border-comet-accent ring-2 ring-comet-accent/20'
