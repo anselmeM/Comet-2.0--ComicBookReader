@@ -339,7 +339,7 @@ export const DashboardView = ({
                 )}
               </div>
 
-              <span className="text-[9px] md:text-[10px] font-black text-neutral-400 group-hover:text-comet-accent transition-colors uppercase tracking-widest text-center">
+              <span className="text-[9px] md:text-[10px] font-black text-neutral-600 group-hover:text-comet-accent transition-colors uppercase tracking-widest text-center">
                 {hero.name}
               </span>
             </div>
@@ -423,7 +423,7 @@ export const DashboardView = ({
 
                 setSelectedIds([]);
               }}
-              className={`flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-neutral-100 text-neutral-400 hover:bg-neutral-200'}`}
+              className={`flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}`}
             >
               <Edit3 className="w-3 h-3 md:w-3.5 md:h-3.5" /> {isEditMode ? 'Finish' : 'Edit'}
             </button>

@@ -188,11 +188,11 @@ export const CollectionsGrid = ({
       <div className="col-span-full py-40 text-center bg-white/50 rounded-[3rem] border-2 border-dashed border-neutral-100">
         <BookOpen size={64} className="mx-auto mb-4 text-neutral-200" />
 
-        <h4 className="text-xl font-black text-neutral-400 uppercase tracking-tighter italic">
+        <h4 className="text-xl font-black text-neutral-600 uppercase tracking-tighter italic">
           This collection is empty
         </h4>
 
-        <p className="text-neutral-400 mt-2">
+        <p className="text-neutral-600 mt-2">
           Add comics to this collection using the bulk action menu.
         </p>
       </div>
@@ -358,7 +358,7 @@ export const CollectionsGrid = ({
                         unoptimized
                       />
                     ) : (
-                      <BookOpen size={16} className="text-neutral-400 absolute inset-0 m-auto" />
+                      <BookOpen size={16} className="text-neutral-600 absolute inset-0 m-auto" />
                     )}
                   </div>
 

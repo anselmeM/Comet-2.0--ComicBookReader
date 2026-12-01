@@ -407,7 +407,7 @@ export function DashboardComicCard({
               aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
             >
               {isTogglingFav ? (
-                <Loader2 size={16} className="animate-spin text-neutral-400" />
+                <Loader2 size={16} className="animate-spin text-neutral-600" />
               ) : (
                 <Heart size={16} className={`${isFav ? 'text-red-500 fill-red-500' : ''}`} />
               )}
@@ -519,7 +519,7 @@ export function DashboardComicCard({
 
         {/* Dynamic Detail Toggles */}
         {(showPageCount || showYear || showProgress) && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[10px] font-bold text-neutral-600 uppercase tracking-wider">
             {showPageCount && <span>{comic.pageCount} Pages</span>}
             {showPageCount && showYear && comic.year && <span className="text-neutral-300">•</span>}
             {showYear && comic.year && <span>{comic.year}</span>}

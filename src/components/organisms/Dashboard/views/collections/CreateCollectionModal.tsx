@@ -38,28 +38,39 @@ export const CreateCollectionModal = ({ open, onClose }: CreateCollectionModalPr
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-collection-title"
             className="w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl overflow-hidden"
           >
             <div className="p-8 border-b border-neutral-50 flex items-center justify-between">
-              <h3 className="text-2xl font-black text-neutral-900 tracking-tighter italic">
+              <h3
+                id="create-collection-title"
+                className="text-2xl font-black text-neutral-900 tracking-tighter italic"
+              >
                 New Collection
               </h3>
 
               <button
                 onClick={onClose}
-                className="p-2 hover:bg-neutral-50 rounded-xl transition-all text-neutral-400"
+                aria-label="Close"
+                className="p-2 hover:bg-neutral-50 rounded-xl transition-all text-neutral-600"
               >
-                <X size={24} />
+                <X size={24} aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleCreateCollection} className="p-8 space-y-6">
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 ml-1">
+                <label
+                  htmlFor="collection-name"
+                  className="text-[10px] font-black uppercase tracking-widest text-neutral-600 ml-1"
+                >
                   Collection Name
                 </label>
 
                 <input
+                  id="collection-name"
                   type="text"
                   autoFocus
                   value={newCollectionName}

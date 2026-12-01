@@ -295,7 +295,7 @@ export const CollectionsView = ({
           <div className="flex items-center gap-6">
             <button
               onClick={() => setActiveView('dashboard')}
-              className="p-4 bg-white border border-neutral-100 rounded-2xl hover:bg-neutral-50 transition-all text-neutral-400 hover:text-comet-accent shadow-sm"
+              className="p-4 bg-white border border-neutral-100 rounded-2xl hover:bg-neutral-50 transition-all text-neutral-600 hover:text-comet-accent shadow-sm"
             >
               <ChevronLeft size={24} />
             </button>
@@ -305,7 +305,7 @@ export const CollectionsView = ({
                 My Collections
               </h2>
 
-              <p className="text-sm font-bold text-neutral-400 uppercase tracking-widest mt-1">
+              <p className="text-sm font-bold text-neutral-600 uppercase tracking-widest mt-1">
                 Manage and organize your library
               </p>
             </div>
@@ -352,7 +352,7 @@ export const CollectionsView = ({
                   <BookOpen size={20} />
                 </div>
 
-                <span className="text-xs font-black uppercase tracking-widest text-neutral-400">
+                <span className="text-xs font-black uppercase tracking-widest text-neutral-600">
                   Pages Read
                 </span>
               </div>
@@ -370,7 +370,7 @@ export const CollectionsView = ({
                   <Trophy size={20} />
                 </div>
 
-                <span className="text-xs font-black uppercase tracking-widest text-neutral-400">
+                <span className="text-xs font-black uppercase tracking-widest text-neutral-600">
                   Comics Finished
                 </span>
               </div>
@@ -388,7 +388,7 @@ export const CollectionsView = ({
                   <Clock size={20} />
                 </div>
 
-                <span className="text-xs font-black uppercase tracking-widest text-neutral-400">
+                <span className="text-xs font-black uppercase tracking-widest text-neutral-600">
                   Time Spent
                 </span>
               </div>
@@ -406,7 +406,7 @@ export const CollectionsView = ({
 
         <div className="space-y-6 pt-4">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-neutral-400 block mb-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-neutral-600 block mb-3">
               Smart Collections (Drag here to categorize)
             </span>
 
@@ -459,7 +459,7 @@ export const CollectionsView = ({
           </div>
 
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-neutral-400 block mb-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-neutral-600 block mb-3">
               Custom Collections
             </span>
 
@@ -493,7 +493,7 @@ export const CollectionsView = ({
               ))}
 
               {collections.length === 0 && (
-                <p className="text-xs text-neutral-400 font-bold italic py-2">
+                <p className="text-xs text-neutral-600 font-bold italic py-2">
                   No custom collections created yet.
                 </p>
               )}
@@ -529,7 +529,7 @@ export const CollectionsView = ({
 
                   setSelectedIds([]);
                 }}
-                className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-neutral-100 text-neutral-400 hover:bg-neutral-200'}`}
+                className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}`}
               >
                 <Edit3 size={14} /> {isEditMode ? 'Finish' : 'Edit'}
               </button>

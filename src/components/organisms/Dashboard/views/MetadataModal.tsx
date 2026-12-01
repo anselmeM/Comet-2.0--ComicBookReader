@@ -151,16 +151,21 @@ export function MetadataModal({ comic, isOpen, onClose }: MetadataModalProps) {
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="metadata-modal-title"
             className="w-full max-w-2xl bg-comet-surface border border-comet-border rounded-[2rem] shadow-2xl overflow-hidden text-comet-text"
           >
             {/* Header */}
             <div className="p-6 border-b border-comet-border flex items-center justify-between bg-comet-surface-2/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-comet-accent rounded-xl flex items-center justify-center text-white shadow-lg shadow-comet-accent/20">
-                  <Sparkles size={20} />
+                  <Sparkles size={20} aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold tracking-tight italic">Comic Metadata Editor</h3>
+                  <h3 id="metadata-modal-title" className="text-xl font-bold tracking-tight italic">
+                    Comic Metadata Editor
+                  </h3>
                   <p className="text-[10px] font-black uppercase text-comet-muted tracking-widest">
                     Enrich your library info
                   </p>
@@ -171,7 +176,7 @@ export function MetadataModal({ comic, isOpen, onClose }: MetadataModalProps) {
                 className="p-2 hover:bg-comet-surface-2 rounded-xl transition-all text-comet-muted"
                 aria-label="Close"
               >
-                <X size={24} />
+                <X size={24} aria-hidden="true" />
               </button>
             </div>
 
@@ -301,10 +306,14 @@ export function MetadataModal({ comic, isOpen, onClose }: MetadataModalProps) {
                     <div className="flex-1 space-y-4">
                       {/* Title */}
                       <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase tracking-wider text-comet-muted flex items-center gap-1.5 ml-1">
-                          <Type size={10} /> Comic Title
+                        <label
+                          htmlFor="meta-title"
+                          className="text-[9px] font-black uppercase tracking-wider text-comet-muted flex items-center gap-1.5 ml-1"
+                        >
+                          <Type size={10} aria-hidden="true" /> Comic Title
                         </label>
                         <input
+                          id="meta-title"
                           type="text"
                           value={formData.title}
                           onChange={(e) => setFormData({ ...formData, title: e.target.value })}
@@ -315,10 +324,14 @@ export function MetadataModal({ comic, isOpen, onClose }: MetadataModalProps) {
 
                       {/* Series */}
                       <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase tracking-wider text-comet-muted flex items-center gap-1.5 ml-1">
-                          <Sparkles size={10} /> Series Name
+                        <label
+                          htmlFor="meta-series"
+                          className="text-[9px] font-black uppercase tracking-wider text-comet-muted flex items-center gap-1.5 ml-1"
+                        >
+                          <Sparkles size={10} aria-hidden="true" /> Series Name
                         </label>
                         <input
+                          id="meta-series"
                           type="text"
                           value={formData.series}
                           onChange={(e) => setFormData({ ...formData, series: e.target.value })}
@@ -329,10 +342,14 @@ export function MetadataModal({ comic, isOpen, onClose }: MetadataModalProps) {
                       <div className="grid grid-cols-2 gap-4">
                         {/* Issue */}
                         <div className="space-y-1">
-                          <label className="text-[9px] font-black uppercase tracking-wider text-comet-muted flex items-center gap-1.5 ml-1">
-                            <Hash size={10} /> Issue #
+                          <label
+                            htmlFor="meta-issue"
+                            className="text-[9px] font-black uppercase tracking-wider text-comet-muted flex items-center gap-1.5 ml-1"
+                          >
+                            <Hash size={10} aria-hidden="true" /> Issue #
                           </label>
                           <input
+                            id="meta-issue"
                             type="number"
                             value={formData.issue}
                             onChange={(e) => setFormData({ ...formData, issue: e.target.value })}
@@ -342,10 +359,14 @@ export function MetadataModal({ comic, isOpen, onClose }: MetadataModalProps) {
 
                         {/* Year */}
                         <div className="space-y-1">
-                          <label className="text-[9px] font-black uppercase tracking-wider text-comet-muted flex items-center gap-1.5 ml-1">
-                            <Calendar size={10} /> Release Year
+                          <label
+                            htmlFor="meta-year"
+                            className="text-[9px] font-black uppercase tracking-wider text-comet-muted flex items-center gap-1.5 ml-1"
+                          >
+                            <Calendar size={10} aria-hidden="true" /> Release Year
                           </label>
                           <input
+                            id="meta-year"
                             type="number"
                             value={formData.year}
                             onChange={(e) => setFormData({ ...formData, year: e.target.value })}
@@ -358,15 +379,24 @@ export function MetadataModal({ comic, isOpen, onClose }: MetadataModalProps) {
 
                   {/* Rating */}
                   <div className="space-y-2">
-                    <label className="text-[9px] font-black uppercase tracking-wider text-comet-muted ml-1">
+                    <span
+                      id="meta-rating-label"
+                      className="text-[9px] font-black uppercase tracking-wider text-comet-muted ml-1"
+                    >
                       Personal Rating (1-10)
-                    </label>
-                    <div className="flex bg-comet-bg/60 p-1 rounded-xl border border-comet-border">
+                    </span>
+                    <div
+                      role="group"
+                      aria-labelledby="meta-rating-label"
+                      className="flex bg-comet-bg/60 p-1 rounded-xl border border-comet-border"
+                    >
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => (
                         <button
                           key={r}
                           type="button"
                           onClick={() => setFormData({ ...formData, rating: r })}
+                          aria-pressed={formData.rating === r}
+                          aria-label={`Rate ${r} out of 10`}
                           className={`flex-1 py-2 text-[10px] font-black rounded-lg transition-all ${
                             formData.rating === r
                               ? 'bg-comet-accent text-white shadow-lg shadow-comet-accent/20'
@@ -381,10 +411,14 @@ export function MetadataModal({ comic, isOpen, onClose }: MetadataModalProps) {
 
                   {/* Cover URL (Manual edit if needed) */}
                   <div className="space-y-1">
-                    <label className="text-[9px] font-black uppercase tracking-wider text-comet-muted ml-1">
+                    <label
+                      htmlFor="meta-cover-url"
+                      className="text-[9px] font-black uppercase tracking-wider text-comet-muted ml-1"
+                    >
                       Cover Image URL
                     </label>
                     <input
+                      id="meta-cover-url"
                       type="text"
                       value={formData.coverUrl}
                       onChange={(e) => setFormData({ ...formData, coverUrl: e.target.value })}

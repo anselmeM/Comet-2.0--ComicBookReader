@@ -58,7 +58,7 @@ export function SearchResultsView({
 
         <button
           onClick={onClearSearch}
-          className="text-xs font-black uppercase tracking-widest text-neutral-400 hover:text-comet-accent transition-colors flex items-center gap-2"
+          className="text-xs font-black uppercase tracking-widest text-neutral-600 hover:text-comet-accent transition-colors flex items-center gap-2"
         >
           <X size={14} /> Clear Search
         </button>
@@ -66,7 +66,7 @@ export function SearchResultsView({
 
       {results.comics.length > 0 && (
         <section className="space-y-6">
-          <h3 className="text-sm font-black uppercase tracking-widest text-neutral-400 border-l-4 border-comet-accent pl-4">
+          <h3 className="text-sm font-black uppercase tracking-widest text-neutral-600 border-l-4 border-comet-accent pl-4">
             Comics ({results.comics.length})
           </h3>
 
@@ -88,7 +88,7 @@ export function SearchResultsView({
 
       {results.collections.length > 0 && (
         <section className="space-y-6">
-          <h3 className="text-sm font-black uppercase tracking-widest text-neutral-400 border-l-4 border-purple-500 pl-4">
+          <h3 className="text-sm font-black uppercase tracking-widest text-neutral-600 border-l-4 border-purple-500 pl-4">
             Collections ({results.collections.length})
           </h3>
 
@@ -111,7 +111,7 @@ export function SearchResultsView({
                   <div>
                     <h4 className="font-black text-xl tracking-tight">{col.name}</h4>
 
-                    <p className="text-xs text-neutral-400 font-bold uppercase tracking-widest">
+                    <p className="text-xs text-neutral-600 font-bold uppercase tracking-widest">
                       {col.items?.length || 0} items
                     </p>
                   </div>
@@ -129,7 +129,7 @@ export function SearchResultsView({
 
       {results.series.length > 0 && (
         <section className="space-y-6">
-          <h3 className="text-sm font-black uppercase tracking-widest text-neutral-400 border-l-4 border-orange-500 pl-4">
+          <h3 className="text-sm font-black uppercase tracking-widest text-neutral-600 border-l-4 border-orange-500 pl-4">
             Series ({results.series.length})
           </h3>
 
@@ -157,7 +157,7 @@ export function SearchResultsView({
 
             <h4 className="text-2xl font-black text-neutral-900 mb-2">No results found</h4>
 
-            <p className="text-neutral-400 font-bold">Try adjusting your search terms</p>
+            <p className="text-neutral-600 font-bold">Try adjusting your search terms</p>
           </div>
         )}
     </motion.div>

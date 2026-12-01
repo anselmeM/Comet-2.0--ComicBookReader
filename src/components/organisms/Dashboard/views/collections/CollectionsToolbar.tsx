@@ -40,7 +40,7 @@ export const CollectionsToolbar = ({
             className={`p-2 rounded-lg transition-all ${
               viewMode === 'grid'
                 ? 'bg-comet-accent/100 text-white shadow-md'
-                : 'text-neutral-400 hover:text-neutral-700'
+                : 'text-neutral-600 hover:text-neutral-700'
             }`}
             title="Grid View"
           >
@@ -52,7 +52,7 @@ export const CollectionsToolbar = ({
             className={`p-2 rounded-lg transition-all ${
               viewMode === 'list'
                 ? 'bg-comet-accent/100 text-white shadow-md'
-                : 'text-neutral-400 hover:text-neutral-700'
+                : 'text-neutral-600 hover:text-neutral-700'
             }`}
             title="List View"
           >
@@ -67,7 +67,7 @@ export const CollectionsToolbar = ({
               className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
                 density === 'compact'
                   ? 'bg-neutral-800 text-white shadow-sm'
-                  : 'text-neutral-400 hover:text-neutral-700'
+                  : 'text-neutral-600 hover:text-neutral-700'
               }`}
             >
               Compact
@@ -78,7 +78,7 @@ export const CollectionsToolbar = ({
               className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
                 density === 'default'
                   ? 'bg-neutral-800 text-white shadow-sm'
-                  : 'text-neutral-400 hover:text-neutral-700'
+                  : 'text-neutral-600 hover:text-neutral-700'
               }`}
             >
               Default
@@ -89,7 +89,7 @@ export const CollectionsToolbar = ({
               className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
                 density === 'large'
                   ? 'bg-neutral-800 text-white shadow-sm'
-                  : 'text-neutral-400 hover:text-neutral-700'
+                  : 'text-neutral-600 hover:text-neutral-700'
               }`}
             >
               Large
@@ -99,7 +99,7 @@ export const CollectionsToolbar = ({
       </div>
 
       <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-neutral-500 uppercase tracking-widest">
-        <span className="text-[10px] text-neutral-400 font-black">Show Details:</span>
+        <span className="text-[10px] text-neutral-600 font-black">Show Details:</span>
 
         <label className="flex items-center gap-2 cursor-pointer hover:text-neutral-700 select-none">
           <input

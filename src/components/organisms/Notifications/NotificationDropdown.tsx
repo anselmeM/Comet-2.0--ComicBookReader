@@ -56,7 +56,7 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
       case 'SYSTEM_ALERT':
         return <AlertTriangle className="text-rose-500" size={18} />;
       default:
-        return <Bell className="text-neutral-400" size={18} />;
+        return <Bell className="text-neutral-600" size={18} />;
     }
   };
 
@@ -103,7 +103,7 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
           {notifications.length > 0 && (
             <button 
               onClick={handleMarkAllRead}
-              className="p-2 text-neutral-400 hover:text-blue-500 hover:bg-blue-50 rounded-xl transition-all"
+              className="p-2 text-neutral-600 hover:text-blue-500 hover:bg-blue-50 rounded-xl transition-all"
               title="Mark all as read"
             >
               <Check size={18} />
@@ -111,7 +111,7 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
           )}
           <button 
             onClick={onClose}
-            className="p-2 text-neutral-400 hover:text-neutral-900 hover:bg-neutral-50 rounded-xl transition-all"
+            className="p-2 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded-xl transition-all"
           >
             <X size={18} />
           </button>
@@ -154,12 +154,12 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
                       </h4>
                       {!notif.isRead && <Circle size={8} fill="currentColor" className="text-blue-500 shrink-0 mt-1.5" />}
                     </div>
-                    <p className={`text-xs mt-1 leading-relaxed ${notif.isRead ? 'text-neutral-400' : 'text-neutral-600'}`}>
+                    <p className={`text-xs mt-1 leading-relaxed ${notif.isRead ? 'text-neutral-600' : 'text-neutral-600'}`}>
                       {notif.message}
                     </p>
                     
                     <div className="flex items-center justify-between mt-3">
-                      <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest flex items-center gap-1">
+                      <span className="text-[10px] font-bold text-neutral-600 uppercase tracking-widest flex items-center gap-1">
                         <Clock size={10} />
                         {formatTimeAgo(notif.createdAt)}
                       </span>
@@ -193,7 +193,7 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
           <div className="py-20 text-center space-y-4">
             <Bell size={48} className="mx-auto text-neutral-100" />
             <div>
-              <p className="text-neutral-400 font-bold italic tracking-tight uppercase text-xs">All caught up!</p>
+              <p className="text-neutral-600 font-bold italic tracking-tight uppercase text-xs">All caught up!</p>
               <p className="text-[10px] text-neutral-300 font-medium mt-1">No new notifications for you.</p>
             </div>
           </div>
@@ -205,7 +205,7 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
         <div className="p-4 bg-neutral-50/50 border-t border-neutral-50 shrink-0">
           <button 
             onClick={handleClearAll}
-            className="w-full py-3 text-[10px] font-black text-neutral-400 uppercase tracking-[0.2em] hover:text-red-500 transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 text-[10px] font-black text-neutral-600 uppercase tracking-[0.2em] hover:text-red-500 transition-all flex items-center justify-center gap-2"
           >
             <Trash2 size={14} /> Clear All Notifications
           </button>

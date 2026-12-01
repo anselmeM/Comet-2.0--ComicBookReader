@@ -49,7 +49,7 @@ export const FavouritesView = ({
         <div className="flex items-center gap-6">
           <button
             onClick={() => setActiveView('dashboard')}
-            className="p-4 bg-white border border-neutral-100 rounded-2xl hover:bg-neutral-50 transition-all text-neutral-400 hover:text-comet-accent shadow-sm"
+            className="p-4 bg-white border border-neutral-100 rounded-2xl hover:bg-neutral-50 transition-all text-neutral-600 hover:text-comet-accent shadow-sm"
           >
             <ChevronLeft size={24} />
           </button>
@@ -59,7 +59,7 @@ export const FavouritesView = ({
               Favourites
             </h2>
 
-            <p className="text-sm font-bold text-neutral-400 uppercase tracking-widest mt-1">
+            <p className="text-sm font-bold text-neutral-600 uppercase tracking-widest mt-1">
               Your curated collection of stories
             </p>
           </div>
@@ -95,11 +95,11 @@ export const FavouritesView = ({
         <div className="text-center py-40 bg-white/50 rounded-[3rem] border-2 border-dashed border-neutral-100">
           <Heart size={80} className="mx-auto mb-6 text-neutral-200" strokeWidth={1} />
 
-          <h4 className="text-2xl font-black text-neutral-400 uppercase tracking-tighter italic">
+          <h4 className="text-2xl font-black text-neutral-600 uppercase tracking-tighter italic">
             No favourites yet
           </h4>
 
-          <p className="text-neutral-400 mt-2">
+          <p className="text-neutral-600 mt-2">
             Start adding comics to your favourites to see them here!
           </p>
 

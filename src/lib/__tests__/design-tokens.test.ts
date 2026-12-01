@@ -1,0 +1,81 @@
+// @vitest-environment node
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+/**
+ * Design-token contrast guard (WCAG 2.1 §1.4.3).
+ *
+ * Text colours are defined once in `src/app/globals.css`. A token that fails
+ * AA is invisible in review — it reads as "a bit dim" on one screen and is
+ * unusable on another. These assertions pin the shipped ratios so a palette
+ * tweak that regresses accessibility fails the unit suite instead of a user.
+ */
+
+const CSS_PATH = path.resolve(process.cwd(), 'src/app/globals.css');
+
+/** Relative luminance per WCAG 2.1. */
+function luminance(hex: string): number {
+  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const [r, g, b] = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Extracts `--color-<name>: #hex;` values from the block whose selector matches. */
+function tokensFor(css: string, selector: string): Record<string, string> {
+  const start = css.indexOf(selector);
+  if (start === -1) throw new Error(`Selector ${selector} not found in globals.css`);
+  const block = css.slice(start, css.indexOf('}', start));
+  const tokens: Record<string, string> = {};
+  for (const [, name, value] of block.matchAll(/--color-([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})/g)) {
+    tokens[name] = value;
+  }
+  return tokens;
+}
+
+const css = readFileSync(CSS_PATH, 'utf8');
+
+describe('design token contrast (WCAG AA, normal text)', () => {
+  it('dark theme text and muted text pass on every dark surface', () => {
+    const dark = tokensFor(css, ':root, .theme-dark');
+    const surfaces = ['bg', 'surface', 'surface-2'];
+
+    for (const surface of surfaces) {
+      for (const fg of ['text', 'text-muted']) {
+        const ratio = contrastRatio(dark[fg], dark[surface]);
+        expect(ratio, `--color-${fg} on --color-${surface}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('light theme text and muted text pass on every light surface', () => {
+    const light = tokensFor(css, '.theme-light');
+    for (const surface of ['bg', 'surface', 'surface-2']) {
+      for (const fg of ['text', 'text-muted']) {
+        const ratio = contrastRatio(light[fg], light[surface]);
+        expect(ratio, `--color-${fg} on --color-${surface}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('sepia theme text and muted text pass on its background', () => {
+    const sepia = tokensFor(css, '.theme-sepia');
+    for (const fg of ['text', 'text-muted']) {
+      const ratio = contrastRatio(sepia[fg], sepia.bg);
+      expect(ratio, `--color-${fg} on --color-bg`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('status colours remain readable on the dark background', () => {
+    const dark = tokensFor(css, ':root, .theme-dark');
+    for (const status of ['success', 'warning', 'error', 'accent']) {
+      const ratio = contrastRatio(dark[status], dark.bg);
+      expect(ratio, `--color-${status} on --color-bg`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
