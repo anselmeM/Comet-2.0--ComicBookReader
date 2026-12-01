@@ -72,8 +72,13 @@ export function ComicLibrary() {
         />
 
         {isParsing ? (
-          <div className="flex flex-col items-center gap-3 text-blue-400">
-            <Loader2 size={32} className="animate-spin" />
+          <div
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+            className="flex flex-col items-center gap-3 text-blue-400"
+          >
+            <Loader2 size={32} className="animate-spin" aria-hidden="true" />
             <p className="font-medium animate-pulse">
               Parsing {progress ? `${progress.page} / ${progress.total}` : 'Comic'}...
             </p>

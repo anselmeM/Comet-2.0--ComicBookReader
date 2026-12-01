@@ -294,8 +294,13 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
       </div>
 
       {isHistoryLoading ? (
-        <div className="py-24 flex flex-col items-center gap-4">
-          <Loader2 size={40} className="animate-spin text-comet-accent" />
+        <div
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+          className="py-24 flex flex-col items-center gap-4"
+        >
+          <Loader2 size={40} className="animate-spin text-comet-accent" aria-hidden="true" />
 
           <p className="font-bold text-comet-muted italic">Calculating stats...</p>
         </div>

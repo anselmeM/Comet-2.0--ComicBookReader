@@ -122,7 +122,12 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
       <div className="flex-1 overflow-y-auto p-4 space-y-2 min-h-[100px]">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-10">
-            <div className="w-8 h-8 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
+            <div
+              role="status"
+              aria-live="polite"
+              className="w-8 h-8 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"
+              aria-label="Loading notifications"
+            />
           </div>
         ) : notifications.length > 0 ? (
           <AnimatePresence initial={false}>
@@ -182,7 +187,7 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
 
                 <button 
                   onClick={(e) => handleDelete(e, notif.id)}
-                  className="absolute top-2 right-2 p-1.5 text-neutral-300 hover:text-red-500 hover:bg-red-50 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
+                  className="absolute top-2 right-2 p-1.5 touch-target text-neutral-300 hover:text-red-500 hover:bg-red-50 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
                 >
                   <Trash2 size={14} />
                 </button>

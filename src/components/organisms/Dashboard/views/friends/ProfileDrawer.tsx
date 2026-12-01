@@ -95,8 +95,16 @@ export const ProfileDrawer = ({ userId, onClose, onMessage }: ProfileDrawerProps
             className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-comet-surface z-[110] shadow-2xl border-l border-comet-border flex flex-col h-full overflow-y-auto outline-none"
           >
             {isLoadingProfile ? (
-              <div className="flex-1 flex flex-col items-center justify-center">
-                <Loader2 size={40} className="text-comet-accent animate-spin mb-4" />
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex-1 flex flex-col items-center justify-center"
+              >
+                <Loader2
+                  size={40}
+                  className="text-comet-accent animate-spin mb-4"
+                  aria-hidden="true"
+                />
 
                 <p className="text-comet-muted font-bold text-sm">Loading profile...</p>
               </div>

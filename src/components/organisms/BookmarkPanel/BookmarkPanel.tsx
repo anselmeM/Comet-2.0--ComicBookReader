@@ -119,7 +119,12 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
 
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+              <div
+                role="status"
+                aria-live="polite"
+                className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"
+                aria-label="Loading bookmarks"
+              />
               <p className="text-xs font-black text-slate-500 uppercase tracking-widest animate-pulse">Loading...</p>
             </div>
           ) : error && bookmarks.length === 0 ? (

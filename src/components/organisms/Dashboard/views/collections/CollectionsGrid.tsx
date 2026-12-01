@@ -173,8 +173,16 @@ export const CollectionsGrid = ({
 
   if (isLoadingCollection) {
     return (
-      <div className="py-20 flex flex-col items-center gap-4">
-        <div className="w-12 h-12 border-4 border-comet-accent border-t-transparent rounded-full animate-spin" />
+      <div
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        className="py-20 flex flex-col items-center gap-4"
+      >
+        <div
+          className="w-12 h-12 border-4 border-comet-accent border-t-transparent rounded-full animate-spin"
+          aria-hidden="true"
+        />
 
         <p className="text-sm font-black text-neutral-300 uppercase tracking-widest">
           Loading Collection...

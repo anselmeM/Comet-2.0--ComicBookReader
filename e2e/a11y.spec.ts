@@ -20,10 +20,9 @@ import AxeBuilder from '@axe-core/playwright';
  * — never add a rule here to make a real failure disappear.
  */
 const KNOWN_GAPS: Record<string, string> = {
-  // P3: loading spinners and skeleton cards have no aria-busy/role="status".
-  'aria-progressbar-name': 'P3 — spinner loading states',
-  // P1 dashboard theme migration left a few decorative semantic-colour labels.
-  'color-contrast': 'P0 fixed; residual hardcoded palettes tracked in UI_UX_AUDIT',
+  // The dashboard-theme migration left a few decorative semantic-colour labels
+  // (gradient hero captions). Tracked rather than silenced.
+  'color-contrast': 'residual hardcoded palettes tracked in UI_UX_AUDIT',
 };
 
 const IMPACT_FILTER = ['serious', 'critical'];
