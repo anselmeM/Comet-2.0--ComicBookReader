@@ -79,7 +79,7 @@ export function DashboardSidebar({
       initial={false}
       animate={{ width: isOpen ? 320 : 88 }}
       transition={{ duration: 0.4, ease: [0.25, 1, 0.5, 1] }}
-      className="hidden md:flex bg-white border-r border-neutral-50 flex-col py-14 shrink-0 overflow-y-auto no-scrollbar"
+      className="hidden md:flex bg-comet-surface border-r border-comet-border text-comet-text flex-col py-14 shrink-0 overflow-y-auto no-scrollbar"
     >
       <motion.div
         initial={false}
@@ -126,7 +126,7 @@ export function DashboardSidebar({
                 : 'w-12 h-12 rounded-2xl justify-center mx-auto',
               activeView === item.id
                 ? 'bg-comet-accent/100 text-white shadow-xl shadow-comet-accent/40'
-                : 'text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900',
+                : 'text-comet-muted hover:bg-comet-surface-2 hover:text-comet-text',
             )}
           >
             <item.icon
@@ -168,8 +168,8 @@ export function DashboardSidebar({
             className={cn(
               'flex items-center transition-all',
               isOpen
-                ? 'w-full px-6 py-5 rounded-3xl justify-start text-lg font-bold text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900'
-                : 'w-12 h-12 rounded-2xl justify-center mx-auto text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900',
+                ? 'w-full px-6 py-5 rounded-3xl justify-start text-lg font-bold text-comet-muted hover:bg-comet-surface-2 hover:text-comet-text'
+                : 'w-12 h-12 rounded-2xl justify-center mx-auto text-comet-muted hover:bg-comet-surface-2 hover:text-comet-text',
               item.id === 'logout' ? 'hover:text-red-400' : '',
             )}
           >

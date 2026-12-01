@@ -311,7 +311,7 @@ export const DashboardView = ({
       {/* Favourite Heroes Section */}
 
       <section className="space-y-4 md:space-y-8">
-        <h3 className="text-xl md:text-2xl font-black text-neutral-900 tracking-tighter italic">
+        <h3 className="text-xl md:text-2xl font-black text-comet-text tracking-tighter italic">
           Your Favourite Heroes
         </h3>
 
@@ -321,7 +321,7 @@ export const DashboardView = ({
               key={hero.id}
               className="group flex flex-col items-center gap-2 md:gap-4 cursor-pointer"
             >
-              <div className="relative w-16 h-16 md:w-24 md:h-24 rounded-full p-[2px] md:p-[3px] overflow-hidden transition-all duration-500 group-hover:-translate-y-2 group-hover:scale-105 border-2 border-transparent bg-neutral-100/50 group-hover:shadow-xl">
+              <div className="relative w-16 h-16 md:w-24 md:h-24 rounded-full p-[2px] md:p-[3px] overflow-hidden transition-all duration-500 group-hover:-translate-y-2 group-hover:scale-105 border-2 border-transparent bg-comet-surface-2/50 group-hover:shadow-xl">
                 {hero.image ? (
                   <Image
                     src={hero.image}
@@ -349,7 +349,7 @@ export const DashboardView = ({
             className="flex flex-col items-center gap-2 md:gap-4 cursor-pointer group"
             onClick={() => setActiveView('favourite-heroes')}
           >
-            <div className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-neutral-100 flex items-center justify-center border-2 border-dashed border-neutral-200 transition-all group-hover:border-comet-accent group-hover:bg-comet-accent/10 group-hover:text-comet-accent">
+            <div className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-comet-surface-2 flex items-center justify-center border-2 border-dashed border-comet-border transition-all group-hover:border-comet-accent group-hover:bg-comet-accent/10 group-hover:text-comet-accent">
               <Users
                 className="w-6 h-6 md:w-8 md:h-8 text-neutral-300 group-hover:text-comet-accent"
                 strokeWidth={1.5}
@@ -367,7 +367,7 @@ export const DashboardView = ({
 
       <section className="space-y-4 md:space-y-8">
         <div className="flex items-center justify-between">
-          <h3 className="text-xl md:text-2xl font-black text-neutral-900 tracking-tighter italic">
+          <h3 className="text-xl md:text-2xl font-black text-comet-text tracking-tighter italic">
             Top Rated Comics
           </h3>
 
@@ -379,7 +379,7 @@ export const DashboardView = ({
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-8">
           {topRatedComics.map((comic) => (
             <div key={comic.id} className="group flex flex-col gap-2 md:gap-4">
-              <div className="aspect-[2/3] rounded-xl md:rounded-2xl overflow-hidden shadow-md md:shadow-lg border border-neutral-100 relative group-hover:shadow-2xl transition-all">
+              <div className="aspect-[2/3] rounded-xl md:rounded-2xl overflow-hidden shadow-md md:shadow-lg border border-comet-border relative group-hover:shadow-2xl transition-all">
                 <Image
                   src={
                     comic.coverUrl ||
@@ -411,9 +411,9 @@ export const DashboardView = ({
       {/* Collection Grid */}
 
       <section className="space-y-4 md:space-y-8">
-        <div className="flex items-center justify-between border-t border-neutral-100 pt-8 md:pt-12">
+        <div className="flex items-center justify-between border-t border-comet-border pt-8 md:pt-12">
           <div className="flex items-center gap-4 md:gap-6">
-            <h3 className="text-xl md:text-2xl font-black text-neutral-900 tracking-tighter italic">
+            <h3 className="text-xl md:text-2xl font-black text-comet-text tracking-tighter italic">
               My Collection
             </h3>
 
@@ -423,30 +423,30 @@ export const DashboardView = ({
 
                 setSelectedIds([]);
               }}
-              className={`flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}`}
+              className={`flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface-2 text-neutral-600 hover:bg-neutral-200'}`}
             >
               <Edit3 className="w-3 h-3 md:w-3.5 md:h-3.5" /> {isEditMode ? 'Finish' : 'Edit'}
             </button>
           </div>
 
           {pagination && pagination.totalPages > 1 && (
-            <div className="flex items-center gap-1 bg-neutral-100 rounded-full p-1 border border-neutral-200 shadow-sm">
+            <div className="flex items-center gap-1 bg-comet-surface-2 rounded-full p-1 border border-comet-border shadow-sm">
               <button
                 onClick={() => onPageChange?.(pagination.page - 1)}
                 disabled={pagination.page <= 1}
-                className="p-1.5 md:p-2 hover:bg-white rounded-xl disabled:opacity-20 transition-all"
+                className="p-1.5 md:p-2 hover:bg-comet-surface rounded-xl disabled:opacity-20 transition-all"
               >
                 <ChevronLeft className="w-4 h-4 md:w-4 md:h-4" />
               </button>
 
-              <span className="text-[10px] md:text-xs font-black px-2 md:px-3 text-neutral-800">
+              <span className="text-[10px] md:text-xs font-black px-2 md:px-3 text-comet-text">
                 {pagination.page} / {pagination.totalPages}
               </span>
 
               <button
                 onClick={() => onPageChange?.(pagination.page + 1)}
                 disabled={pagination.page >= pagination.totalPages}
-                className="p-1.5 md:p-2 hover:bg-white rounded-xl disabled:opacity-20 transition-all"
+                className="p-1.5 md:p-2 hover:bg-comet-surface rounded-xl disabled:opacity-20 transition-all"
               >
                 <ChevronRight className="w-4 h-4 md:w-4 md:h-4" />
               </button>

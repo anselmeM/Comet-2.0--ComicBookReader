@@ -49,13 +49,13 @@ export const FavouritesView = ({
         <div className="flex items-center gap-6">
           <button
             onClick={() => setActiveView('dashboard')}
-            className="p-4 bg-white border border-neutral-100 rounded-2xl hover:bg-neutral-50 transition-all text-neutral-600 hover:text-comet-accent shadow-sm"
+            className="p-4 bg-comet-surface border border-comet-border rounded-2xl hover:bg-comet-surface-2 transition-all text-neutral-600 hover:text-comet-accent shadow-sm"
           >
             <ChevronLeft size={24} />
           </button>
 
           <div>
-            <h2 className="text-3xl md:text-4xl font-black text-neutral-900 tracking-tighter italic">
+            <h2 className="text-3xl md:text-4xl font-black text-comet-text tracking-tighter italic">
               Favourites
             </h2>
 
@@ -92,7 +92,7 @@ export const FavouritesView = ({
           </SortableContext>
         </DndContext>
       ) : (
-        <div className="text-center py-40 bg-white/50 rounded-[3rem] border-2 border-dashed border-neutral-100">
+        <div className="text-center py-40 bg-comet-surface/50 rounded-[3rem] border-2 border-dashed border-comet-border">
           <Heart size={80} className="mx-auto mb-6 text-neutral-200" strokeWidth={1} />
 
           <h4 className="text-2xl font-black text-neutral-600 uppercase tracking-tighter italic">

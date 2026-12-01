@@ -41,12 +41,12 @@ export const CreateCollectionModal = ({ open, onClose }: CreateCollectionModalPr
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-collection-title"
-            className="w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl overflow-hidden"
+            className="w-full max-w-md bg-comet-surface text-comet-text rounded-[2.5rem] shadow-2xl overflow-hidden"
           >
             <div className="p-8 border-b border-neutral-50 flex items-center justify-between">
               <h3
                 id="create-collection-title"
-                className="text-2xl font-black text-neutral-900 tracking-tighter italic"
+                className="text-2xl font-black text-comet-text tracking-tighter italic"
               >
                 New Collection
               </h3>
@@ -54,7 +54,7 @@ export const CreateCollectionModal = ({ open, onClose }: CreateCollectionModalPr
               <button
                 onClick={onClose}
                 aria-label="Close"
-                className="p-2 hover:bg-neutral-50 rounded-xl transition-all text-neutral-600"
+                className="p-2 hover:bg-comet-surface-2 rounded-xl transition-all text-comet-muted"
               >
                 <X size={24} aria-hidden="true" />
               </button>
@@ -76,7 +76,7 @@ export const CreateCollectionModal = ({ open, onClose }: CreateCollectionModalPr
                   value={newCollectionName}
                   onChange={(e) => setNewCollectionName(e.target.value)}
                   placeholder="e.g. Spider-Man Favorites"
-                  className="w-full bg-neutral-50 border-none rounded-2xl py-4 px-6 text-base font-bold text-neutral-800 placeholder:text-neutral-300 focus:ring-4 focus:ring-comet-accent/5 transition-all outline-none"
+                  className="w-full bg-comet-surface-2 border-none rounded-2xl py-4 px-6 text-base font-bold text-comet-text placeholder:text-comet-muted focus:ring-4 focus:ring-comet-accent/10 transition-all outline-none"
                 />
               </div>
 

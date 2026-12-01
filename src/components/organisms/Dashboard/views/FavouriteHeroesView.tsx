@@ -22,13 +22,13 @@ export const FavouriteHeroesView = ({
       <div className="flex items-center gap-6">
         <button
           onClick={() => setActiveView('dashboard')}
-          className="p-4 bg-white border border-neutral-100 rounded-2xl hover:bg-neutral-50 transition-all text-neutral-600 hover:text-comet-accent shadow-sm"
+          className="p-4 bg-comet-surface border border-comet-border rounded-2xl hover:bg-comet-surface-2 transition-all text-neutral-600 hover:text-comet-accent shadow-sm"
         >
           <ChevronLeft size={24} />
         </button>
 
         <div>
-          <h2 className="text-3xl md:text-4xl font-black text-neutral-900 tracking-tighter italic">
+          <h2 className="text-3xl md:text-4xl font-black text-comet-text tracking-tighter italic">
             Favourite Heroes
           </h2>
 

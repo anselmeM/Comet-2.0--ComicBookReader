@@ -191,7 +191,10 @@ export function DashboardComicCard({
 
     if (comic.isPinned) {
       return (
-        <div className={`${badgeBase} bg-blue-600/90 text-white shadow-blue-500/20`} title="Pinned for offline reading">
+        <div
+          className={`${badgeBase} bg-blue-600/90 text-white shadow-blue-500/20`}
+          title="Pinned for offline reading"
+        >
           <Pin size={9} />
           <span>Pinned</span>
         </div>
@@ -370,12 +373,12 @@ export function DashboardComicCard({
       style={style}
       role={isEditMode ? 'button' : 'region'}
       tabIndex={isEditMode ? 0 : undefined}
-      className={`group relative flex flex-col bg-white overflow-hidden shadow-lg border transition-all cursor-pointer ${cardRadius} ${
+      className={`group relative flex flex-col bg-comet-surface overflow-hidden shadow-lg border transition-all cursor-pointer ${cardRadius} ${
         isDragging ? 'opacity-50 scale-105 z-50' : 'hover:shadow-xl hover:-translate-y-1'
       } ${
         isSelected
           ? 'border-blue-500 ring-2 ring-blue-500/20'
-          : 'border-neutral-100 hover:border-neutral-700'
+          : 'border-comet-border hover:border-comet-accent/60'
       }`}
       onClick={handleClick}
       onKeyDown={(e) => {
@@ -510,10 +513,10 @@ export function DashboardComicCard({
       </div>
 
       <div className={`${paddingClass} flex flex-col ${gapClass}`}>
-        <h3 className={`${titleSizeClass} font-bold text-neutral-800 line-clamp-2 mb-0.5`}>
+        <h3 className={`${titleSizeClass} font-bold text-comet-text line-clamp-2 mb-0.5`}>
           {comic.title}
         </h3>
-        <p className={`${authorSizeClass} text-neutral-500 font-medium line-clamp-1`}>
+        <p className={`${authorSizeClass} text-comet-muted font-medium line-clamp-1`}>
           {comic.author || 'Unknown Artist'}
         </p>
 
@@ -576,11 +579,11 @@ export function ComicCardSkeleton({
   }
 
   return (
-    <div className="bg-white rounded-3xl overflow-hidden shadow-lg border border-neutral-100 animate-pulse">
-      <div className="aspect-[2/3] bg-neutral-100" />
+    <div className="bg-comet-surface rounded-3xl overflow-hidden shadow-lg border border-comet-border animate-pulse">
+      <div className="aspect-[2/3] bg-comet-surface-2" />
       <div className="p-4 space-y-2">
-        <div className="h-4 bg-neutral-100 rounded-md w-3/4" />
-        <div className="h-3 bg-neutral-50 rounded-md w-1/2" />
+        <div className="h-4 bg-comet-surface-2 rounded-md w-3/4" />
+        <div className="h-3 bg-comet-surface-2/70 rounded-md w-1/2" />
       </div>
     </div>
   );

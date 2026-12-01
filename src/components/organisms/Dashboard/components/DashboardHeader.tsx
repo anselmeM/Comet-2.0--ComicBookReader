@@ -238,7 +238,7 @@ export function DashboardHeader({
   ]);
 
   return (
-    <header className="min-h-16 md:min-h-32 py-3 md:py-0 px-4 md:px-12 flex items-center justify-between bg-white/40 backdrop-blur-3xl shrink-0 border-b border-neutral-50 z-50 transition-all">
+    <header className="min-h-16 md:min-h-32 py-3 md:py-0 px-4 md:px-12 flex items-center justify-between bg-comet-surface/80 backdrop-blur-3xl shrink-0 border-b border-comet-border text-comet-text z-50 transition-all">
       <div
         className="flex flex-col gap-3 flex-1 max-w-2xl justify-center relative"
         ref={popoverRef}
@@ -246,9 +246,9 @@ export function DashboardHeader({
         <div className="flex items-center gap-2 md:gap-4 w-full">
           {/* Persistent Search Input */}
 
-          <div className="relative h-10 md:h-12 flex-1 max-w-[260px] md:max-w-[360px] flex items-center bg-neutral-50 hover:bg-neutral-100/80 hover:border-neutral-200 focus-within:bg-white focus-within:border-comet-accent focus-within:ring-2 focus-within:ring-comet-accent/40 rounded-xl md:rounded-3xl border border-neutral-100 transition-all duration-300 shadow-sm">
+          <div className="relative h-10 md:h-12 flex-1 max-w-[260px] md:max-w-[360px] flex items-center bg-comet-surface-2 hover:bg-comet-surface-2/80 hover:border-comet-accent/40 focus-within:bg-comet-surface focus-within:border-comet-accent focus-within:ring-2 focus-within:ring-comet-accent/40 rounded-xl md:rounded-3xl border border-comet-border transition-all duration-300 shadow-sm">
             <div className="absolute left-0 w-10 md:w-12 h-10 md:h-12 flex items-center justify-center shrink-0">
-              <Search className="text-neutral-500 w-4 h-4 md:w-5 md:h-5" />
+              <Search className="text-comet-muted w-4 h-4 md:w-5 md:h-5" aria-hidden="true" />
             </div>
 
             <input
@@ -256,17 +256,17 @@ export function DashboardHeader({
               placeholder="Search library..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full bg-transparent border-none py-2 pl-10 md:pl-12 pr-10 text-xs md:text-sm font-bold text-neutral-800 placeholder:text-neutral-500"
+              className="w-full bg-transparent border-none py-2 pl-10 md:pl-12 pr-10 text-xs md:text-sm font-bold text-comet-text placeholder:text-comet-muted"
               aria-label="Search library"
             />
 
             {searchQuery && (
               <button
                 onClick={() => onSearchChange('')}
-                className="absolute right-3 p-2 rounded-full text-neutral-500 hover:bg-neutral-200 hover:text-neutral-600 transition-all"
+                className="absolute right-3 p-2 rounded-full text-comet-muted hover:bg-comet-surface-2 hover:text-comet-text transition-all"
                 aria-label="Clear search"
               >
-                <X className="w-3.5 h-3.5 md:w-4 h-4" />
+                <X className="w-3.5 h-3.5 md:w-4 h-4" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -281,7 +281,7 @@ export function DashboardHeader({
               'p-3 md:p-4 rounded-xl md:rounded-3xl border transition-all',
               showFilters
                 ? 'bg-comet-accent border-comet-accent text-white shadow-lg shadow-comet-accent/20'
-                : 'bg-white border-neutral-100 text-neutral-500 hover:border-neutral-300 shadow-sm',
+                : 'bg-comet-surface border-comet-border text-comet-muted hover:border-comet-accent/40 shadow-sm',
             )}
           >
             <Filter className="w-5 h-5 md:w-6 md:h-6" />
@@ -342,7 +342,7 @@ export function DashboardHeader({
 
               <button
                 onClick={onResetFilters}
-                className="text-[10px] md:text-xs font-black uppercase tracking-wider text-neutral-500 hover:text-neutral-600 transition-colors pl-1"
+                className="text-[10px] md:text-xs font-black uppercase tracking-wider text-comet-muted hover:text-comet-text transition-colors pl-1"
               >
                 Clear All
               </button>
@@ -361,7 +361,7 @@ export function DashboardHeader({
           <span className="hidden md:inline">Upload</span>
         </button>
 
-        <div className="h-8 md:h-12 w-px bg-neutral-100 mx-1 md:mx-2 hidden md:block" />
+        <div className="h-8 md:h-12 w-px bg-comet-border mx-1 md:mx-2 hidden md:block" />
 
         <div className="relative">
           <button
@@ -370,7 +370,7 @@ export function DashboardHeader({
               'p-3 md:p-5 border rounded-xl md:rounded-2xl transition-all relative shadow-sm',
               showNotifications
                 ? 'bg-comet-accent border-comet-accent text-white'
-                : 'bg-white border-neutral-100 text-neutral-500 hover:text-comet-accent',
+                : 'bg-comet-surface border-comet-border text-comet-muted hover:text-comet-accent',
             )}
             aria-label="Notifications"
           >
@@ -395,7 +395,7 @@ export function DashboardHeader({
 
         <div className="flex items-center gap-4 md:ml-4">
           <div className="flex flex-col items-end hidden md:flex">
-            <span className="text-sm font-black tracking-tighter text-neutral-900">
+            <span className="text-sm font-black tracking-tighter text-comet-text">
               {session?.user?.name || session?.user?.email?.split('@')[0] || 'Reader'}
             </span>
 

@@ -219,24 +219,24 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
   };
 
   return (
-    <div className="space-y-10 animate-in fade-in duration-500 pb-20 text-neutral-800">
+    <div className="space-y-10 animate-in fade-in duration-500 pb-20 text-comet-text">
       {/* Header */}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-neutral-100 pb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-comet-border pb-8">
         <div className="flex items-center gap-6">
           <button
             onClick={() => setActiveView('dashboard')}
-            className="p-4 bg-white border border-neutral-100 rounded-2xl hover:bg-neutral-50 transition-all text-neutral-600 hover:text-comet-accent shadow-sm cursor-pointer"
+            className="p-4 bg-comet-surface border border-comet-border rounded-2xl hover:bg-comet-surface-2 transition-all text-comet-muted hover:text-comet-accent shadow-sm cursor-pointer"
           >
             <ChevronLeft size={24} />
           </button>
 
           <div>
-            <h2 className="text-3xl md:text-4xl font-black text-neutral-900 tracking-tighter italic">
+            <h2 className="text-3xl md:text-4xl font-black text-comet-text tracking-tighter italic">
               Reading Dashboard
             </h2>
 
-            <p className="text-sm font-bold text-neutral-600 uppercase tracking-widest mt-1">
+            <p className="text-sm font-bold text-comet-muted uppercase tracking-widest mt-1">
               Visualize your habits & session logs
             </p>
           </div>
@@ -263,7 +263,7 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
           onClick={() => setActiveTab('stats')}
           className={`flex-1 py-3 rounded-2xl font-black text-xs uppercase tracking-wider transition-all cursor-pointer ${
             activeTab === 'stats'
-              ? 'bg-white text-comet-accent shadow-sm'
+              ? 'bg-comet-surface text-comet-accent shadow-sm'
               : 'text-neutral-500 hover:text-neutral-950'
           }`}
         >
@@ -274,7 +274,7 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
           onClick={() => setActiveTab('logs')}
           className={`flex-1 py-3 rounded-2xl font-black text-xs uppercase tracking-wider transition-all cursor-pointer ${
             activeTab === 'logs'
-              ? 'bg-white text-comet-accent shadow-sm'
+              ? 'bg-comet-surface text-comet-accent shadow-sm'
               : 'text-neutral-500 hover:text-neutral-950'
           }`}
         >
@@ -285,7 +285,7 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
           onClick={() => setActiveTab('comics')}
           className={`flex-1 py-3 rounded-2xl font-black text-xs uppercase tracking-wider transition-all cursor-pointer ${
             activeTab === 'comics'
-              ? 'bg-white text-comet-accent shadow-sm'
+              ? 'bg-comet-surface text-comet-accent shadow-sm'
               : 'text-neutral-500 hover:text-neutral-950'
           }`}
         >
@@ -297,7 +297,7 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
         <div className="py-24 flex flex-col items-center gap-4">
           <Loader2 size={40} className="animate-spin text-comet-accent" />
 
-          <p className="font-bold text-neutral-600 italic">Calculating stats...</p>
+          <p className="font-bold text-comet-muted italic">Calculating stats...</p>
         </div>
       ) : (
         <>
@@ -307,18 +307,18 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               {/* Heatmap (SVG) */}
 
-              <div className="lg:col-span-8 bg-white p-4 sm:p-6 lg:p-8 rounded-[2.5rem] border border-neutral-100 shadow-sm space-y-6">
+              <div className="lg:col-span-8 bg-comet-surface p-4 sm:p-6 lg:p-8 rounded-[2.5rem] border border-comet-border shadow-sm space-y-6">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-comet-accent/10 rounded-xl flex items-center justify-center text-comet-accent">
                     <Calendar size={20} />
                   </div>
 
                   <div>
-                    <h3 className="text-xl font-black text-neutral-900 tracking-tight italic">
+                    <h3 className="text-xl font-black text-comet-text tracking-tight italic">
                       Daily Heatmap
                     </h3>
 
-                    <p className="text-[10px] font-bold text-neutral-600 uppercase tracking-widest">
+                    <p className="text-[10px] font-bold text-comet-muted uppercase tracking-widest">
                       Active reading days (Last 180 days)
                     </p>
                   </div>
@@ -398,7 +398,7 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
 
                 {/* Heatmap Legend */}
 
-                <div className="flex items-center justify-end gap-2 text-[10px] font-bold text-neutral-600 uppercase tracking-widest pr-4 select-none">
+                <div className="flex items-center justify-end gap-2 text-[10px] font-bold text-comet-muted uppercase tracking-widest pr-4 select-none">
                   <span>Less</span>
 
                   <div className="w-3.5 h-3.5 bg-neutral-100 rounded-md"></div>
@@ -417,18 +417,18 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
 
               {/* Weekly Pages (SVG) */}
 
-              <div className="lg:col-span-4 bg-white p-4 sm:p-6 lg:p-8 rounded-[2.5rem] border border-neutral-100 shadow-sm space-y-6">
+              <div className="lg:col-span-4 bg-comet-surface p-4 sm:p-6 lg:p-8 rounded-[2.5rem] border border-comet-border shadow-sm space-y-6">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-comet-accent/10 rounded-xl flex items-center justify-center text-comet-accent">
                     <TrendingUp size={20} />
                   </div>
 
                   <div>
-                    <h3 className="text-xl font-black text-neutral-900 tracking-tight italic">
+                    <h3 className="text-xl font-black text-comet-text tracking-tight italic">
                       Weekly Progress
                     </h3>
 
-                    <p className="text-[10px] font-bold text-neutral-600 uppercase tracking-widest">
+                    <p className="text-[10px] font-bold text-comet-muted uppercase tracking-widest">
                       Pages read per week
                     </p>
                   </div>
@@ -491,18 +491,18 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
           {/* TAB 2: HISTORICAL SESSION LOGS */}
 
           {activeTab === 'logs' && (
-            <div className="max-w-4xl mx-auto w-full bg-white p-4 sm:p-6 lg:p-8 rounded-[2.5rem] border border-neutral-100 shadow-sm space-y-6">
+            <div className="max-w-4xl mx-auto w-full bg-comet-surface p-4 sm:p-6 lg:p-8 rounded-[2.5rem] border border-comet-border shadow-sm space-y-6">
               <div className="flex items-center gap-3 border-b border-neutral-50 pb-4">
                 <div className="w-10 h-10 bg-comet-accent/10 rounded-xl flex items-center justify-center text-comet-accent">
                   <Clock size={20} />
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-black text-neutral-900 tracking-tight italic">
+                  <h3 className="text-xl font-black text-comet-text tracking-tight italic">
                     Session History
                   </h3>
 
-                  <p className="text-[10px] font-bold text-neutral-600 uppercase tracking-widest">
+                  <p className="text-[10px] font-bold text-comet-muted uppercase tracking-widest">
                     Recent individual reading sessions
                   </p>
                 </div>
@@ -513,7 +513,7 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
                   historyData.sessions.map((session) => (
                     <div
                       key={session.id}
-                      className="bg-neutral-50 p-5 rounded-2xl border border-neutral-100 flex items-center justify-between group hover:bg-white hover:border-comet-accent/40 transition-all shadow-sm"
+                      className="bg-comet-surface-2 p-5 rounded-2xl border border-comet-border flex items-center justify-between group hover:bg-comet-surface hover:border-comet-accent/40 transition-all shadow-sm"
                     >
                       <div className="flex items-center gap-5 min-w-0">
                         <div className="relative w-10 h-14 rounded-lg overflow-hidden shrink-0 shadow bg-neutral-100">
@@ -534,23 +534,23 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
                         </div>
 
                         <div className="min-w-0">
-                          <p className="text-neutral-900 font-medium text-sm leading-relaxed">
+                          <p className="text-comet-text font-medium text-sm leading-relaxed">
                             Read{' '}
                             <span className="font-black text-comet-accent">
                               {session.pagesRead} pages
                             </span>{' '}
                             of{' '}
-                            <span className="font-bold italic text-neutral-800 truncate inline-block max-w-[200px] align-bottom">
+                            <span className="font-bold italic text-comet-text truncate inline-block max-w-[200px] align-bottom">
                               {session.comic.title}
                             </span>{' '}
                             in{' '}
-                            <span className="font-bold text-neutral-800">
+                            <span className="font-bold text-comet-text">
                               {formatDuration(session.durationSeconds)}
                             </span>
                             .
                           </p>
 
-                          <p className="text-[10px] font-black text-neutral-600 uppercase tracking-widest mt-1">
+                          <p className="text-[10px] font-black text-comet-muted uppercase tracking-widest mt-1">
                             {formatSessionDate(session.createdAt)}
                           </p>
                         </div>
@@ -567,10 +567,10 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-20 bg-neutral-50 rounded-[2rem] border border-dashed border-neutral-200">
+                  <div className="text-center py-20 bg-comet-surface-2 rounded-[2rem] border border-dashed border-comet-border">
                     <Clock size={48} className="text-neutral-250 mx-auto mb-4" />
 
-                    <h4 className="text-lg font-black text-neutral-600 italic">No session logs</h4>
+                    <h4 className="text-lg font-black text-comet-muted italic">No session logs</h4>
 
                     <p className="text-xs text-neutral-300 font-bold max-w-xs mx-auto mt-2">
                       When you spend time reading, details of your session will appear here!
@@ -586,7 +586,7 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
           {activeTab === 'comics' && (
             <div className="space-y-6">
               <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-                <h3 className="text-xl font-black text-neutral-900 tracking-tight italic flex items-center gap-3">
+                <h3 className="text-xl font-black text-comet-text tracking-tight italic flex items-center gap-3">
                   <Award size={20} className="text-comet-accent" />
                   Your Reading Journey
                 </h3>
@@ -595,7 +595,7 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
 
                 {recentlyReadComics.length > 0 && (
                   <div className="relative w-full md:max-w-md flex items-center">
-                    <span className="absolute left-4 text-neutral-600">
+                    <span className="absolute left-4 text-comet-muted">
                       <History size={16} />
                     </span>
 
@@ -604,7 +604,7 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
                       placeholder="Search recently read comics..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full bg-white border border-neutral-100 rounded-2xl pl-12 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-comet-accent/20 focus:border-comet-accent transition-all placeholder:text-neutral-600 placeholder:font-bold"
+                      className="w-full bg-comet-surface border border-comet-border rounded-2xl pl-12 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-comet-accent/20 focus:border-comet-accent transition-all placeholder:text-comet-muted placeholder:font-bold"
                     />
                   </div>
                 )}
@@ -620,7 +620,7 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
                     return (
                       <div
                         key={comic.id}
-                        className="bg-white p-4 sm:p-6 rounded-[2.5rem] border border-neutral-100 shadow-sm flex gap-4 sm:gap-6 group hover:shadow-xl transition-all relative"
+                        className="bg-comet-surface p-4 sm:p-6 rounded-[2.5rem] border border-comet-border shadow-sm flex gap-4 sm:gap-6 group hover:shadow-xl transition-all relative"
                       >
                         <div className="relative w-28 h-40 rounded-2xl overflow-hidden shrink-0 shadow bg-neutral-100">
                           {comic.coverUrl ? (
@@ -650,25 +650,25 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
                               <button
                                 onClick={() => handleResetComicProgress(comic.id, comic.title)}
                                 disabled={resetProgress.isPending}
-                                className="text-neutral-300 hover:text-red-500 p-1.5 hover:bg-neutral-50 rounded-xl transition-colors cursor-pointer shrink-0"
+                                className="text-neutral-300 hover:text-red-500 p-1.5 hover:bg-comet-surface-2 rounded-xl transition-colors cursor-pointer shrink-0"
                                 title="Reset progress"
                               >
                                 <RotateCcw size={14} />
                               </button>
                             </div>
 
-                            <h4 className="text-lg font-black text-neutral-900 tracking-tighter leading-snug line-clamp-2">
+                            <h4 className="text-lg font-black text-comet-text tracking-tighter leading-snug line-clamp-2">
                               {comic.title}
                             </h4>
 
-                            <p className="text-[10px] font-bold text-neutral-600 uppercase tracking-widest truncate">
+                            <p className="text-[10px] font-bold text-comet-muted uppercase tracking-widest truncate">
                               {comic.author || 'Unknown Artist'}
                             </p>
                           </div>
 
                           <div className="space-y-3 pt-1">
-                            <div className="flex justify-between items-end text-xs font-bold text-neutral-600">
-                              <span className="text-sm font-black text-neutral-900 italic">
+                            <div className="flex justify-between items-end text-xs font-bold text-comet-muted">
+                              <span className="text-sm font-black text-comet-text italic">
                                 {progress}%
                               </span>
 
@@ -692,10 +692,10 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
                   })}
                 </div>
               ) : (
-                <div className="text-center py-20 bg-white rounded-[2rem] border border-dashed border-neutral-200">
+                <div className="text-center py-20 bg-comet-surface rounded-[2rem] border border-dashed border-comet-border">
                   <History size={48} className="text-neutral-150 mx-auto mb-4" />
 
-                  <h4 className="text-lg font-black text-neutral-600 italic">
+                  <h4 className="text-lg font-black text-comet-muted italic">
                     No recently read comics
                   </h4>
 

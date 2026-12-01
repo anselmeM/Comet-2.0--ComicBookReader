@@ -32,9 +32,9 @@ export const CollectionsToolbar = ({
   onShowProgressChange,
 }: CollectionsToolbarProps) => {
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-neutral-100/60 border border-neutral-150 p-4 rounded-3xl shadow-sm">
+    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-comet-surface border border-comet-border p-4 rounded-3xl shadow-sm text-comet-text">
       <div className="flex items-center gap-4">
-        <div className="hidden md:flex items-center gap-1.5 p-1 bg-white rounded-xl border border-neutral-150 shadow-inner">
+        <div className="hidden md:flex items-center gap-1.5 p-1 bg-comet-surface rounded-xl border border-comet-border shadow-inner">
           <button
             onClick={() => onViewModeChange('grid')}
             className={`p-2 rounded-lg transition-all ${
@@ -61,7 +61,7 @@ export const CollectionsToolbar = ({
         </div>
 
         {viewMode === 'grid' && (
-          <div className="flex items-center gap-1 p-1 bg-white rounded-xl border border-neutral-150 shadow-inner">
+          <div className="flex items-center gap-1 p-1 bg-comet-surface rounded-xl border border-comet-border shadow-inner">
             <button
               onClick={() => onDensityChange('compact')}
               className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${

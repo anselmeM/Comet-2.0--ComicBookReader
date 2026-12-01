@@ -101,7 +101,7 @@ export function SearchResultsView({
 
                   onClearSearch();
                 }}
-                className="bg-white border border-neutral-100 p-8 rounded-3xl flex items-center justify-between group hover:border-purple-500 transition-all text-left"
+                className="bg-comet-surface border border-comet-border p-8 rounded-3xl flex items-center justify-between group hover:border-purple-500 transition-all text-left"
               >
                 <div className="flex items-center gap-6">
                   <div className="w-14 h-14 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center">
@@ -155,7 +155,7 @@ export function SearchResultsView({
               <Search size={48} />
             </div>
 
-            <h4 className="text-2xl font-black text-neutral-900 mb-2">No results found</h4>
+            <h4 className="text-2xl font-black text-comet-text mb-2">No results found</h4>
 
             <p className="text-neutral-600 font-bold">Try adjusting your search terms</p>
           </div>

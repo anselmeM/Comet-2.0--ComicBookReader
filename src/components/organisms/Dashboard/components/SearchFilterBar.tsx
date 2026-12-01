@@ -62,7 +62,7 @@ export function SearchFilterBar({
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      className={`bg-white/95 backdrop-blur-2xl border border-neutral-200/50 rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.12)] shrink-0 z-50 p-6 md:p-8 ${className || ''}`}
+      className={`bg-comet-surface/95 backdrop-blur-2xl border border-comet-border rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35)] shrink-0 z-50 p-6 md:p-8 text-comet-text ${className || ''}`}
     >
       <div className="flex flex-col gap-6 w-full">
         {/* Sort By */}
@@ -70,7 +70,7 @@ export function SearchFilterBar({
         <div className="space-y-2">
           <label
             htmlFor="sort-by"
-            className="text-[11px] font-black uppercase tracking-[0.15em] text-neutral-600 flex items-center gap-1.5"
+            className="text-[11px] font-black uppercase tracking-[0.15em] text-comet-muted flex items-center gap-1.5"
           >
             <SortAsc size={12} className="text-comet-accent" aria-hidden="true" /> Sort By
           </label>
@@ -80,7 +80,7 @@ export function SearchFilterBar({
               id="sort-by"
               value={sortBy || 'recent'}
               onChange={(e) => onSortChange(e.target.value)}
-              className="w-full bg-neutral-50/50 group-hover:bg-neutral-50 hover:border-neutral-300 focus:bg-white border border-neutral-200/60 rounded-2xl py-3.5 pl-4 pr-10 text-sm font-bold text-neutral-700 outline-none focus:ring-4 focus:ring-comet-accent/5 focus:border-comet-accent/40 appearance-none cursor-pointer transition-all duration-300"
+              className="w-full bg-comet-surface-2 group-hover:bg-comet-surface-2 hover:border-comet-accent/40 focus:bg-comet-surface border border-comet-border rounded-2xl py-3.5 pl-4 pr-10 text-sm font-bold text-comet-text outline-none focus:ring-4 focus:ring-comet-accent/10 focus:border-comet-accent/60 appearance-none cursor-pointer transition-all duration-300"
             >
               <option value="recent">Recently Read</option>
 
@@ -104,7 +104,7 @@ export function SearchFilterBar({
             </select>
 
             <ChevronDown
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-600 group-hover:text-neutral-600 transition-colors pointer-events-none"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-comet-muted group-hover:text-comet-muted transition-colors pointer-events-none"
               size={16}
             />
           </div>
@@ -113,14 +113,14 @@ export function SearchFilterBar({
         {/* Read Status */}
 
         <div className="space-y-2">
-          <span className="text-[11px] font-black uppercase tracking-[0.15em] text-neutral-600 flex items-center gap-1.5">
+          <span className="text-[11px] font-black uppercase tracking-[0.15em] text-comet-muted flex items-center gap-1.5">
             <BookOpen size={12} className="text-comet-accent" aria-hidden="true" /> Status
           </span>
 
           <div
             role="group"
             aria-label="Read status"
-            className="flex gap-1 bg-neutral-100/50 p-1 rounded-2xl border border-neutral-200/30"
+            className="flex gap-1 bg-comet-surface-2/60 p-1 rounded-2xl border border-comet-border"
           >
             {['all', 'unread', 'reading', 'completed'].map((status) => (
               <button
@@ -129,8 +129,8 @@ export function SearchFilterBar({
                 aria-pressed={(readStatus || 'all') === status}
                 className={`flex-1 py-2.5 text-[10px] md:text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-300 ${
                   (readStatus || 'all') === status
-                    ? 'bg-white text-comet-accent shadow-md shadow-neutral-200/60 border border-neutral-100 font-extrabold scale-100'
-                    : 'text-neutral-600 hover:text-neutral-700 hover:scale-[1.02]'
+                    ? 'bg-comet-surface text-comet-accent shadow-md border border-comet-border font-extrabold scale-100'
+                    : 'text-comet-muted hover:text-comet-text hover:scale-[1.02]'
                 }`}
               >
                 {status}
@@ -141,15 +141,15 @@ export function SearchFilterBar({
 
         {/* Year Range */}
 
-        <div className="space-y-2.5 pt-2 border-t border-neutral-100">
-          <span className="text-[11px] font-black uppercase tracking-[0.15em] text-neutral-600 flex items-center gap-1.5">
+        <div className="space-y-2.5 pt-2 border-t border-comet-border">
+          <span className="text-[11px] font-black uppercase tracking-[0.15em] text-comet-muted flex items-center gap-1.5">
             <Calendar size={12} className="text-comet-accent" aria-hidden="true" /> Release Period
           </span>
 
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <div className="relative flex-1 w-full">
               <Hash
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-600"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-comet-muted"
                 size={14}
               />
 
@@ -161,15 +161,15 @@ export function SearchFilterBar({
                 onChange={(e) =>
                   onYearStartChange(e.target.value ? parseInt(e.target.value) : null)
                 }
-                className="w-full bg-neutral-50/50 hover:bg-neutral-50 hover:border-neutral-300 focus:bg-white border border-neutral-200/60 rounded-2xl py-3.5 pl-11 pr-4 text-sm font-bold text-neutral-700 outline-none focus:ring-4 focus:ring-comet-accent/5 focus:border-comet-accent/40 transition-all duration-300"
+                className="w-full bg-comet-surface-2 hover:bg-comet-surface-2/80 hover:border-comet-accent/40 focus:bg-comet-surface border border-comet-border rounded-2xl py-3.5 pl-11 pr-4 text-sm font-bold text-comet-text outline-none focus:ring-4 focus:ring-comet-accent/10 focus:border-comet-accent/60 transition-all duration-300"
               />
             </div>
 
-            <div className="hidden sm:block w-4 h-px bg-neutral-200" />
+            <div className="hidden sm:block w-4 h-px bg-comet-border" />
 
             <div className="relative flex-1 w-full">
               <Hash
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-600"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-comet-muted"
                 size={14}
               />
 
@@ -179,7 +179,7 @@ export function SearchFilterBar({
                 aria-label="Release year to"
                 value={yearEnd || ''}
                 onChange={(e) => onYearEndChange(e.target.value ? parseInt(e.target.value) : null)}
-                className="w-full bg-neutral-50/50 hover:bg-neutral-50 hover:border-neutral-300 focus:bg-white border border-neutral-200/60 rounded-2xl py-3.5 pl-11 pr-4 text-sm font-bold text-neutral-700 outline-none focus:ring-4 focus:ring-comet-accent/5 focus:border-comet-accent/40 transition-all duration-300"
+                className="w-full bg-comet-surface-2 hover:bg-comet-surface-2/80 hover:border-comet-accent/40 focus:bg-comet-surface border border-comet-border rounded-2xl py-3.5 pl-11 pr-4 text-sm font-bold text-comet-text outline-none focus:ring-4 focus:ring-comet-accent/10 focus:border-comet-accent/60 transition-all duration-300"
               />
             </div>
 
@@ -190,7 +190,7 @@ export function SearchFilterBar({
                   className={`p-3.5 rounded-2xl transition-all duration-300 border flex items-center justify-center ${
                     isOfflineOnly
                       ? 'bg-comet-accent/10 text-comet-accent border-comet-accent/40 shadow-md shadow-comet-accent/5 hover:bg-comet-accent/10'
-                      : 'bg-neutral-50/50 text-neutral-600 border-neutral-200/60 hover:bg-neutral-100/50 hover:border-neutral-300'
+                      : 'bg-comet-surface-2 text-comet-muted border-comet-border hover:bg-comet-surface-2/80 hover:border-comet-accent/40'
                   }`}
                   title={
                     isOfflineOnly ? 'Showing offline comics only' : 'Filter by offline availability'
@@ -204,7 +204,7 @@ export function SearchFilterBar({
 
               <button
                 onClick={onReset}
-                className="p-3.5 bg-neutral-100 hover:bg-neutral-200/80 text-neutral-600 hover:text-neutral-600 rounded-2xl transition-all duration-300 hover:rotate-12 active:scale-95"
+                className="p-3.5 bg-comet-surface-2 hover:bg-comet-surface-2/70 text-comet-muted hover:text-comet-text rounded-2xl transition-all duration-300 hover:rotate-12 active:scale-95"
                 title="Reset all filters"
                 aria-label="Reset all filters"
               >
