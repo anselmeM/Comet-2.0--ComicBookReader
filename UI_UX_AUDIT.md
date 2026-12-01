@@ -247,7 +247,7 @@ screen.
 | 4 | Five overlays lack dialog semantics & focus trap | High | Medium | **P1** | ✅ Fixed |
 | 5 | Dashboard ignores the theme (hardcoded white) | High | Medium | **P1** | ✅ Fixed |
 | 6 | No skip link; no `aria-live` beyond toasts | Medium | Low | **P1** | ✅ Fixed |
-| 7 | No axe/E2E a11y gate beyond landing page | High | Medium | **P1** | ⬜ Open |
+| 7 | No axe/E2E a11y gate beyond landing page | High | Medium | **P1** | ✅ Fixed |
 | 8 | `isReduced` computed but unused on auth pages | Medium | Low | **P2** | ⬜ Open |
 | 9 | Icon touch targets < 44px in reader/cards | Medium | Low | **P2** | ⬜ Open |
 | 10 | In-reader keyboard cheat sheet (`?`) missing; sheet incomplete | Medium | Low | **P2** | ⬜ Open |
@@ -281,6 +281,12 @@ screen.
   "standard" variant stay white-on-artwork by design — those aren't theme surfaces.
 - **Skip link.** A visually-hidden "Skip to content" link appears on focus; every `<main>`
   carries `id="main-content"` + `tabIndex={-1}`.
+- **Automated gate.** `e2e/a11y.spec.ts` runs axe-core against the landing, login,
+  dashboard, settings and reader routes and fails on serious/critical violations. It
+  immediately caught a real bug — the settings back-link was icon-only with no accessible
+  name (`link-name`), now fixed. Two tracked gaps (spinner `aria-busy`, residual
+  decorative contrast) are allow-listed by rule id in `KNOWN_GAPS`, each naming its item
+  here; removing an entry requires fixing the finding, not loosening the gate.
 
 
 ---
