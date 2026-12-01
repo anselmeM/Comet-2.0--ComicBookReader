@@ -308,7 +308,7 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
             ) : (
               <Link
                 href="/pricing"
-                className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-blue-500 hover:to-purple-500 transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)]"
+                className="flex items-center gap-2 bg-comet-accent text-white px-6 py-3 rounded-xl hover:bg-comet-accent-hover transition-all shadow-[0_0_20px_rgba(139,124,246,0.3)]"
               >
                 <Sparkles size={18} aria-hidden="true" />
 

@@ -36,7 +36,7 @@ export const WelcomeStep = ({ variants, custom, onNext }: WelcomeStepProps) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-zinc-900/50 border border-zinc-800 p-6 rounded-3xl">
-          <div className="bg-blue-500/10 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+          <div className="bg-comet-accent/10 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
             <Zap className="w-6 h-6 text-blue-400" />
           </div>
           <h3 className="text-lg font-bold text-white mb-2">Offline First</h3>

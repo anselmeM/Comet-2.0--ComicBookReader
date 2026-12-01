@@ -272,7 +272,7 @@ export function DashboardComicCard({
             {renderSyncBadge()}
 
             <div className="absolute bottom-0 left-0 w-full h-1 bg-black/40">
-              <div className="h-full bg-blue-500" style={{ width: `${progressPercent}%` }} />
+              <div className="h-full bg-comet-accent" style={{ width: `${progressPercent}%` }} />
             </div>
 
             <div className="absolute top-2 right-2 flex flex-col gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
@@ -454,7 +454,7 @@ export function DashboardComicCard({
           {comic.syncStatus === 'SYNCED' && !comic.isLocallyAvailable && (
             <button
               onClick={handleRestoreClick}
-              className="p-1.5 touch-target bg-blue-500 rounded-xl shadow-lg hover:bg-blue-600 text-white transition-all animate-pulse"
+              className="p-1.5 touch-target bg-comet-accent rounded-xl shadow-lg hover:bg-comet-accent-hover text-white transition-all animate-pulse"
               title="Restore from Cloud"
               aria-label="Restore from Cloud"
             >
@@ -474,7 +474,7 @@ export function DashboardComicCard({
           </p>
           <button
             onClick={handleRestoreClick}
-            className="bg-blue-500 text-white px-4 py-2 rounded-xl font-black text-[9px] uppercase tracking-widest hover:bg-blue-600 transition-all shadow-xl shadow-blue-500/20"
+            className="bg-comet-accent text-white px-4 py-2 rounded-xl font-black text-[9px] uppercase tracking-widest hover:bg-comet-accent-hover transition-all shadow-xl shadow-comet-accent/20"
           >
             Download Now
           </button>
@@ -498,7 +498,7 @@ export function DashboardComicCard({
         )}
         <div className="absolute bottom-0 left-0 w-full h-1 bg-neutral-900/50">
           <div
-            className="h-full bg-blue-500 rounded-r-full"
+            className="h-full bg-comet-accent rounded-r-full"
             style={{ width: `${progressPercent}%` }}
           />
         </div>

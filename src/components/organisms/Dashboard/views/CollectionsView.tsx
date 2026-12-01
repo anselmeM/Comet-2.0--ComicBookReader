@@ -364,9 +364,9 @@ export const CollectionsView = ({
               </div>
             </div>
 
-            <div className="bg-comet-surface p-4 sm:p-6 rounded-[2rem] border border-comet-border shadow-sm flex flex-col justify-between group hover:border-green-200 transition-colors">
+            <div className="bg-comet-surface p-4 sm:p-6 rounded-[2rem] border border-comet-border shadow-sm flex flex-col justify-between group hover:border-comet-success/50 transition-colors">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-500 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 bg-comet-success/10 rounded-xl flex items-center justify-center text-comet-success group-hover:scale-110 transition-transform">
                   <Trophy size={20} />
                 </div>
 
@@ -382,9 +382,9 @@ export const CollectionsView = ({
               </div>
             </div>
 
-            <div className="bg-comet-surface p-4 sm:p-6 rounded-[2rem] border border-comet-border shadow-sm flex flex-col justify-between group hover:border-purple-200 transition-colors">
+            <div className="bg-comet-surface p-4 sm:p-6 rounded-[2rem] border border-comet-border shadow-sm flex flex-col justify-between group hover:border-comet-accent/50 transition-colors">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center text-purple-500 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 bg-comet-accent/10 rounded-xl flex items-center justify-center text-comet-accent group-hover:scale-110 transition-transform">
                   <Clock size={20} />
                 </div>
 

@@ -78,4 +78,18 @@ describe('design token contrast (WCAG AA, normal text)', () => {
       expect(ratio, `--color-${status} on --color-bg`).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it('the accent is legible on every theme background', () => {
+    // One primary accent across the whole app — it must clear AA wherever it
+    // is used as text/icon colour, which is why light and sepia darken it.
+    for (const [selector, surface] of [
+      [':root, .theme-dark', 'bg'],
+      ['.theme-light', 'bg'],
+      ['.theme-sepia', 'bg'],
+    ] as const) {
+      const theme = tokensFor(css, selector);
+      const ratio = contrastRatio(theme.accent, theme[surface]);
+      expect(ratio, `${selector} accent on its background`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 });

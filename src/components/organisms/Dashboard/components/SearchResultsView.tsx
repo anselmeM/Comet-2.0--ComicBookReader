@@ -88,7 +88,7 @@ export function SearchResultsView({
 
       {results.collections.length > 0 && (
         <section className="space-y-6">
-          <h3 className="text-sm font-black uppercase tracking-widest text-neutral-600 border-l-4 border-purple-500 pl-4">
+          <h3 className="text-sm font-black uppercase tracking-widest text-neutral-600 border-l-4 border-comet-accent pl-4">
             Collections ({results.collections.length})
           </h3>
 
@@ -101,10 +101,10 @@ export function SearchResultsView({
 
                   onClearSearch();
                 }}
-                className="bg-comet-surface border border-comet-border p-8 rounded-3xl flex items-center justify-between group hover:border-purple-500 transition-all text-left"
+                className="bg-comet-surface border border-comet-border p-8 rounded-3xl flex items-center justify-between group hover:border-comet-accent transition-all text-left"
               >
                 <div className="flex items-center gap-6">
-                  <div className="w-14 h-14 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center">
+                  <div className="w-14 h-14 bg-comet-accent/10 text-comet-accent rounded-2xl flex items-center justify-center">
                     <Folder size={24} />
                   </div>
 
@@ -118,7 +118,7 @@ export function SearchResultsView({
                 </div>
 
                 <ChevronDown
-                  className="-rotate-90 text-neutral-200 group-hover:text-purple-500 transition-colors"
+                  className="-rotate-90 text-neutral-200 group-hover:text-comet-accent transition-colors"
                   size={24}
                 />
               </button>

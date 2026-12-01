@@ -13,10 +13,11 @@ interface BookmarkPanelProps {
 }
 
 export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
-  const { bookmarks, isLoading, error, addBookmark, updateBookmark, removeBookmark, isBookmarked } = useBookmarks({ comicId });
+  const { bookmarks, isLoading, error, addBookmark, updateBookmark, removeBookmark, isBookmarked } =
+    useBookmarks({ comicId });
   const currentPage = useReaderStore((state) => state.currentPage);
   const setPage = useReaderStore((state) => state.setPage);
-  
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editLabel, setEditLabel] = useState('');
   const [isAdding, setIsAdding] = useState(false);
@@ -28,9 +29,8 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
   const filteredBookmarks = useMemo(() => {
     if (!searchQuery) return bookmarks;
     const q = searchQuery.toLowerCase();
-    return bookmarks.filter(b => 
-      b.label?.toLowerCase().includes(q) || 
-      (b.pageNumber + 1).toString().includes(q)
+    return bookmarks.filter(
+      (b) => b.label?.toLowerCase().includes(q) || (b.pageNumber + 1).toString().includes(q),
     );
   }, [bookmarks, searchQuery]);
 
@@ -66,7 +66,7 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-md p-4">
-      <motion.div 
+      <motion.div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
@@ -79,7 +79,7 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
         {/* Header */}
         <div className="flex items-center justify-between p-8 border-b border-white/5 bg-white/5 backdrop-blur-3xl">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-blue-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+            <div className="w-12 h-12 bg-comet-accent rounded-2xl flex items-center justify-center text-white shadow-lg shadow-comet-accent/20">
               <BookmarkIcon size={24} strokeWidth={2.5} aria-hidden="true" />
             </div>
             <div>
@@ -89,7 +89,9 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
               >
                 Bookmarks
               </h2>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{bookmarks.length} saved points</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                {bookmarks.length} saved points
+              </p>
             </div>
           </div>
           <button
@@ -106,13 +108,13 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
           {/* Search bar */}
           {bookmarks.length > 0 && (
             <div className="relative group">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-blue-500 transition-colors" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-comet-accent transition-colors" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search bookmarks..."
-                className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 pl-12 pr-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500/50 transition-all font-bold"
+                className="w-full bg-white/5 border border-white/10 rounded-2xl py-3 pl-12 pr-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-4 focus:ring-comet-accent/10 focus:border-comet-accent/50 transition-all font-bold"
               />
             </div>
           )}
@@ -122,28 +124,37 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
               <div
                 role="status"
                 aria-live="polite"
-                className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"
+                className="w-12 h-12 border-4 border-comet-accent border-t-transparent rounded-full animate-spin"
                 aria-label="Loading bookmarks"
               />
-              <p className="text-xs font-black text-slate-500 uppercase tracking-widest animate-pulse">Loading...</p>
+              <p className="text-xs font-black text-slate-500 uppercase tracking-widest animate-pulse">
+                Loading...
+              </p>
             </div>
           ) : error && bookmarks.length === 0 ? (
             <div className="text-center py-20 bg-white/5 rounded-[2rem] border border-white/5">
               <p className="text-white font-black italic">{error}</p>
-              <p className="text-xs text-slate-500 mt-2 uppercase tracking-widest">Local storage fallback active</p>
+              <p className="text-xs text-slate-500 mt-2 uppercase tracking-widest">
+                Local storage fallback active
+              </p>
             </div>
           ) : bookmarks.length === 0 ? (
             <div className="text-center py-20 bg-white/5 rounded-[2rem] border-2 border-dashed border-white/5">
               <BookmarkIcon className="w-16 h-16 text-slate-700 mx-auto mb-4" strokeWidth={1} />
-              <h4 className="text-lg font-black text-slate-400 tracking-tighter italic">No bookmarks yet</h4>
+              <h4 className="text-lg font-black text-slate-400 tracking-tighter italic">
+                No bookmarks yet
+              </h4>
               <p className="text-xs text-slate-500 mt-2 uppercase tracking-widest leading-relaxed">
-                Press <kbd className="bg-white/10 px-2 py-0.5 rounded text-white">B</kbd> or click the icon <br /> to save your current page
+                Press <kbd className="bg-white/10 px-2 py-0.5 rounded text-white">B</kbd> or click
+                the icon <br /> to save your current page
               </p>
             </div>
           ) : filteredBookmarks.length === 0 ? (
             <div className="text-center py-10">
               <Search className="w-12 h-12 mx-auto mb-4 text-slate-800" strokeWidth={1} />
-              <p className="text-sm font-bold text-slate-500 uppercase tracking-widest">No matches found</p>
+              <p className="text-sm font-bold text-slate-500 uppercase tracking-widest">
+                No matches found
+              </p>
             </div>
           ) : (
             <div className="space-y-3 pb-4">
@@ -153,7 +164,7 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
                   key={bookmark.id}
                   className={`group flex items-center gap-4 p-4 rounded-[1.8rem] transition-all border ${
                     bookmark.pageNumber === currentPage
-                      ? 'bg-blue-500/10 border-blue-500/30 shadow-lg shadow-blue-500/5'
+                      ? 'bg-comet-accent/10 border-comet-accent/30 shadow-lg shadow-comet-accent/5'
                       : 'bg-white/5 hover:bg-white/10 border-transparent hover:border-white/5'
                   }`}
                 >
@@ -163,7 +174,7 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
                         type="text"
                         value={editLabel}
                         onChange={(e) => setEditLabel(e.target.value)}
-                        className="flex-1 bg-white/10 text-white px-4 py-2 rounded-xl outline-none border border-blue-500/50 font-bold text-sm"
+                        className="flex-1 bg-white/10 text-white px-4 py-2 rounded-xl outline-none border border-comet-accent/50 font-bold text-sm"
                         autoFocus
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') handleEditSave();
@@ -172,7 +183,7 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
                       />
                       <button
                         onClick={handleEditSave}
-                        className="px-4 py-2 bg-blue-500 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-blue-600 transition-all"
+                        className="px-4 py-2 bg-comet-accent text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-comet-accent-hover transition-all"
                       >
                         Save
                       </button>
@@ -183,15 +194,17 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
                         onClick={() => handleGoToPage(bookmark.pageNumber)}
                         className="flex items-center gap-4 flex-1 min-w-0"
                       >
-                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-black text-lg italic ${
-                          bookmark.pageNumber === currentPage
-                            ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/20'
-                            : 'bg-white/10 text-slate-400'
-                        }`}>
+                        <div
+                          className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-black text-lg italic ${
+                            bookmark.pageNumber === currentPage
+                              ? 'bg-comet-accent text-white shadow-lg shadow-comet-accent/20'
+                              : 'bg-white/10 text-slate-400'
+                          }`}
+                        >
                           {bookmark.pageNumber + 1}
                         </div>
                         <div className="flex-1 min-w-0 text-left">
-                          <h4 className="text-white font-black tracking-tight truncate group-hover:text-blue-400 transition-colors">
+                          <h4 className="text-white font-black tracking-tight truncate group-hover:text-comet-accent transition-colors">
                             {bookmark.label || `Page ${bookmark.pageNumber + 1}`}
                           </h4>
                           <div className="flex items-center gap-2 mt-1">
@@ -231,7 +244,7 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
         <div className="p-8 border-t border-white/5 bg-white/5 backdrop-blur-3xl">
           <AnimatePresence mode="wait">
             {isAdding ? (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
@@ -242,7 +255,7 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
                   value={newLabel}
                   onChange={(e) => setNewLabel(e.target.value)}
                   placeholder="Enter a label..."
-                  className="flex-1 bg-white/10 text-white px-4 py-3 rounded-2xl outline-none border border-blue-500/30 font-bold"
+                  className="flex-1 bg-white/10 text-white px-4 py-3 rounded-2xl outline-none border border-comet-accent/30 font-bold"
                   autoFocus
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleAddBookmark();
@@ -251,7 +264,7 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
                 />
                 <button
                   onClick={handleAddBookmark}
-                  className="px-6 py-3 bg-blue-500 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-blue-600 shadow-xl shadow-blue-500/20 transition-all active:scale-95"
+                  className="px-6 py-3 bg-comet-accent text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-comet-accent-hover shadow-xl shadow-comet-accent/20 transition-all active:scale-95"
                 >
                   Save
                 </button>
@@ -275,8 +288,8 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
                 }}
                 className={`w-full flex items-center justify-center gap-4 py-4 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] transition-all active:scale-[0.98] shadow-2xl ${
                   isBookmarked(currentPage)
-                    ? 'bg-white/5 text-blue-400 border border-blue-500/20 cursor-default'
-                    : 'bg-blue-500 text-white hover:bg-blue-600 shadow-blue-500/20'
+                    ? 'bg-white/5 text-comet-accent border border-comet-accent/20 cursor-default'
+                    : 'bg-comet-accent text-white hover:bg-comet-accent-hover shadow-comet-accent/20'
                 }`}
               >
                 {isBookmarked(currentPage) ? (

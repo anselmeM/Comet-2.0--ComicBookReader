@@ -52,7 +52,7 @@ export function ComicLibrary() {
       <section
         className={`relative flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-3xl transition-colors ${
           isDragging
-            ? 'border-blue-500 bg-blue-500/10'
+            ? 'border-comet-accent bg-comet-accent/10'
             : 'border-neutral-700 bg-neutral-900/50 hover:bg-neutral-800'
         }`}
         onDragOver={handleDragOver}

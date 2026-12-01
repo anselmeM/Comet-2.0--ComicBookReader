@@ -11,18 +11,21 @@
   /* Secondary text. WCAG AA (>= 4.5:1) against --color-surface-2, the darkest
      surface it sits on: #6b6b8a was only 3.28:1 and failed everywhere. */
   --color-text-muted:  #8f8fae;   /* Secondary / placeholder text */
-  --color-accent:      #8b7cf6;   /* Comet violet — CTAs, active states (A2) */
-  --color-accent-hover:#a08ff8;   /* Accent on hover */
+  --color-accent:      #3b82f6;   /* Comet blue — the single primary accent */
+  --color-accent-hover:#60a5fa;   /* Accent on hover */
   --color-success:     #4caf82;   /* Success / completed */
   --color-warning:     #f5a623;   /* Warning */
   --color-error:       #e05c5c;   /* Destructive / error */
 
-  /* Brand palette — landing/auth accents (theme-independent) */
-  --color-comet-orange:       #ff5a00; /* Primary CTA / brand accent */
+  /* Brand palette — dark, theme-independent surfaces (landing/auth).
+     One brand family: this is a near-black warm ink. Green and cyan below are
+     deliberately gone — the app used to mix orange, lime, violet, blue and
+     indigo across adjacent surfaces, which read as an accidental palette. */
+  --color-comet-orange:       #ff5a00; /* Primary brand / CTA */
   --color-comet-orange-hover: #e65100; /* Orange hover state */
   --color-comet-orange-light: #ff7830; /* Orange on dark surfaces */
-  --color-comet-lime:         #a3e635; /* Engine / speed accent */
-  --color-comet-lime-light:   #b4f04c; /* Lime highlight */
+  --color-comet-lime:         #5ee08a; /* Secondary — deep-green hue harmonised with orange */
+  --color-comet-lime-light:   #8ff0b0; /* Secondary highlight */
   --color-comet-gold:         #eab308; /* Gold / warning-ish accent */
   --color-comet-red:          #ef4444; /* Danger red */
   --color-comet-ink:          #09090b; /* Near-black bg/borders */
@@ -38,8 +41,10 @@
   /* Was #71717a — failed AA on --color-surface (4.40) and especially on
      --color-surface-2 (3.81). Now >= 4.69 on the darkest light surface. */
   --color-text-muted:  #63636b;
-  --color-accent:      #6d5ce8;
-  --color-accent-hover:#5a49d9;
+  /* Sat accents fail on light (#3b82f6 is only 3.68:1 on white), so light and
+     sepia use a deeper blue that clears AA. */
+  --color-accent:      #2563eb;
+  --color-accent-hover:#1d4ed8;
 }
 
 .theme-sepia {
@@ -50,8 +55,9 @@
   --color-text:        #433422;
   /* Was #7b6a58 — 4.41:1 on the sepia background, just under AA. */
   --color-text-muted:  #6b5a48;
-  --color-accent:      #6d5ce8;
-  --color-accent-hover:#5a49d9;
+  /* Deep blue: #3b82f6 only reaches 1.9:1 on the sepia paper colour. */
+  --color-accent:      #1e40af;
+  --color-accent-hover:#1d4ed8;
 }
 
 :root {
@@ -120,8 +126,8 @@ button:disabled {
   --color-comet-orange:       #ff5a00;
   --color-comet-orange-hover: #e65100;
   --color-comet-orange-light: #ff7830;
-  --color-comet-lime:         #a3e635;
-  --color-comet-lime-light:   #b4f04c;
+  --color-comet-lime:         #5ee08a;
+  --color-comet-lime-light:   #8ff0b0;
   --color-comet-gold:         #eab308;
   --color-comet-red:          #ef4444;
   --color-comet-ink:          #09090b;
