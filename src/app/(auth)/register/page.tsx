@@ -312,11 +312,11 @@ function RegisterForm() {
           <motion.div
             variants={itemVariants}
             role="alert"
-            className="mb-6 p-4 bg-red-500/10 border-2 border-red-500/30 rounded-xl flex items-start gap-3"
+            className="mb-6 p-4 bg-comet-error/10 border-2 border-comet-error/30 rounded-xl flex items-start gap-3"
           >
-            <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-comet-error shrink-0 mt-0.5" aria-hidden="true" />
 
-            <p className="text-sm text-red-200 font-semibold">{errorMsg}</p>
+            <p className="text-sm text-comet-error font-semibold">{errorMsg}</p>
           </motion.div>
         )}
 
@@ -438,9 +438,9 @@ function RegisterForm() {
                 aria-invalid={Boolean(confirmPassword) && password !== confirmPassword}
                 className={`block w-full pl-11 pr-20 py-3 bg-neutral-900/50 border-2 rounded-xl text-white placeholder-neutral-500 focus:ring-2 focus:border-transparent transition-all outline-none font-medium ${
                   confirmPassword && password !== confirmPassword
-                    ? 'border-red-500/70 focus:ring-red-500/20'
+                    ? 'border-comet-error/70 focus:ring-comet-error/20'
                     : confirmPassword && password === confirmPassword
-                      ? 'border-green-500/70 focus:ring-green-500/20'
+                      ? 'border-comet-success/70 focus:ring-comet-success/20'
                       : 'border-neutral-850 focus:border-comet-lime focus:ring-comet-lime/10'
                 }`}
                 required
@@ -475,7 +475,7 @@ function RegisterForm() {
                       </>
                     ) : (
                       <>
-                        <X size={18} className="text-red-500" aria-hidden="true" />
+                        <X size={18} className="text-comet-error" aria-hidden="true" />
                         <span className="sr-only">Passwords do not match</span>
                       </>
                     )}

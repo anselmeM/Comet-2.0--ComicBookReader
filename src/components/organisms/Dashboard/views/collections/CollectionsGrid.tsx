@@ -50,7 +50,7 @@ function renderListSyncBadge(syncStatus?: string) {
 
   if (syncStatus === 'SYNCED') {
     return (
-      <div className={`${badgeBase} bg-green-500/10 text-green-600 border border-green-500/20`}>
+      <div className={`${badgeBase} bg-comet-success/10 text-comet-success border border-comet-success/20`}>
         <Check size={9} strokeWidth={3} />
 
         <span>Synced</span>
@@ -61,7 +61,7 @@ function renderListSyncBadge(syncStatus?: string) {
   if (syncStatus === 'PENDING') {
     return (
       <div
-        className={`${badgeBase} bg-amber-500/10 text-amber-600 border border-amber-500/20 animate-pulse`}
+        className={`${badgeBase} bg-comet-warning/10 text-comet-warning border border-comet-warning/20 animate-pulse`}
       >
         <Loader2 size={9} className="animate-spin" />
 

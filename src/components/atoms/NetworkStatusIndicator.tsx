@@ -39,8 +39,8 @@ export function NetworkStatusIndicator() {
           exit={{ y: -50, opacity: 0 }}
           className={`fixed top-4 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-full border shadow-2xl backdrop-blur-xl flex items-center gap-3 ${
             displayType === 'offline'
-              ? 'bg-red-500/10 border-red-500/20 text-red-400'
-              : 'bg-green-500/10 border-green-500/20 text-green-400'
+              ? 'bg-comet-error/10 border-comet-error/20 text-comet-error'
+              : 'bg-comet-success/10 border-comet-success/20 text-comet-success'
           }`}
         >
           {displayType === 'offline' ? (

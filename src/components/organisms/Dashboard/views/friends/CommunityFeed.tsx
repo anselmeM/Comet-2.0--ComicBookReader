@@ -104,7 +104,7 @@ export const CommunityFeed = () => {
 
                   <div
                     className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-lg flex items-center justify-center border-2 border-white shadow-sm ${
-                      activity.type === 'FINISHED' ? 'bg-green-500' : 'bg-comet-accent/100'
+                      activity.type === 'FINISHED' ? 'bg-comet-success' : 'bg-comet-accent/100'
                     }`}
                   >
                     {activity.type === 'FINISHED' ? (

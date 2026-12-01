@@ -41,22 +41,26 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
   const notifications = data?.notifications || [];
   const unreadCount = data?.unreadCount || 0;
 
+  // Status hues are semantic, not brand: they must match the Toast and badge
+  // colours for the same meaning. New/changed events use the accent.
   const getIcon = (type: string) => {
     switch (type) {
       case 'FRIEND_REQUEST_ACCEPTED':
-        return <UserCheck className="text-green-500" size={18} />;
+        return <UserCheck className="text-comet-success" size={18} aria-hidden="true" />;
       case 'NEW_MESSAGE':
-        return <MessageCircle className="text-blue-500" size={18} />;
+        return <MessageCircle className="text-comet-accent" size={18} aria-hidden="true" />;
       case 'CONTENT_LIKE':
-        return <Heart className="text-red-500" size={18} fill="currentColor" />;
+        return (
+          <Heart className="text-comet-error" size={18} fill="currentColor" aria-hidden="true" />
+        );
       case 'CONTENT_COMMENT':
-        return <MessageCircle className="text-purple-500" size={18} />;
+        return <MessageCircle className="text-comet-accent" size={18} aria-hidden="true" />;
       case 'NEW_CONTENT':
-        return <Sparkles className="text-amber-500" size={18} />;
+        return <Sparkles className="text-comet-warning" size={18} aria-hidden="true" />;
       case 'SYSTEM_ALERT':
-        return <AlertTriangle className="text-rose-500" size={18} />;
+        return <AlertTriangle className="text-comet-error" size={18} aria-hidden="true" />;
       default:
-        return <Bell className="text-neutral-600" size={18} />;
+        return <Bell className="text-neutral-600" size={18} aria-hidden="true" />;
     }
   };
 

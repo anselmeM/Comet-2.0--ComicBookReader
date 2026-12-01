@@ -1,71 +1,81 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* ── Comet Design Tokens ──────────────────────────────────────────────────── */
-:root, .theme-dark {
+:root,
+.theme-dark {
   /* Brand palette — deep space dark */
-  --color-bg:          #0a0a0f;   /* Near-black, page background */
-  --color-surface:     #12121a;   /* Card backgrounds */
-  --color-surface-2:   #1c1c2a;   /* Elevated surfaces (modals, dropdowns) */
-  --color-border:      #2a2a3d;   /* Subtle dividers */
-  --color-text:        #e8e8f0;   /* Primary body text */
+  --color-bg: #0a0a0f; /* Near-black, page background */
+  --color-surface: #12121a; /* Card backgrounds */
+  --color-surface-2: #1c1c2a; /* Elevated surfaces (modals, dropdowns) */
+  --color-border: #2a2a3d; /* Subtle dividers */
+  --color-text: #e8e8f0; /* Primary body text */
   /* Secondary text. WCAG AA (>= 4.5:1) against --color-surface-2, the darkest
      surface it sits on: #6b6b8a was only 3.28:1 and failed everywhere. */
-  --color-text-muted:  #8f8fae;   /* Secondary / placeholder text */
-  --color-accent:      #3b82f6;   /* Comet blue — the single primary accent */
-  --color-accent-hover:#60a5fa;   /* Accent on hover */
-  --color-success:     #4caf82;   /* Success / completed */
-  --color-warning:     #f5a623;   /* Warning */
-  --color-error:       #e05c5c;   /* Destructive / error */
+  --color-text-muted: #8f8fae; /* Secondary / placeholder text */
+  --color-accent: #3b82f6; /* Comet blue — the single primary accent */
+  --color-accent-hover: #60a5fa; /* Accent on hover */
+  --color-success: #4caf82; /* Success / completed */
+  --color-warning: #f5a623; /* Warning */
+  --color-error: #e05c5c; /* Destructive / error */
 
   /* Brand palette — dark, theme-independent surfaces (landing/auth).
      One brand family: this is a near-black warm ink. Green and cyan below are
      deliberately gone — the app used to mix orange, lime, violet, blue and
      indigo across adjacent surfaces, which read as an accidental palette. */
-  --color-comet-orange:       #ff5a00; /* Primary brand / CTA */
+  --color-comet-orange: #ff5a00; /* Primary brand / CTA */
   --color-comet-orange-hover: #e65100; /* Orange hover state */
   --color-comet-orange-light: #ff7830; /* Orange on dark surfaces */
-  --color-comet-lime:         #5ee08a; /* Secondary — deep-green hue harmonised with orange */
-  --color-comet-lime-light:   #8ff0b0; /* Secondary highlight */
-  --color-comet-gold:         #eab308; /* Gold / warning-ish accent */
-  --color-comet-red:          #ef4444; /* Danger red */
-  --color-comet-ink:          #09090b; /* Near-black bg/borders */
-  --color-comet-ink-2:        #18181b; /* Elevated ink surfaces */
+  --color-comet-lime: #5ee08a; /* Secondary — deep-green hue harmonised with orange */
+  --color-comet-lime-light: #8ff0b0; /* Secondary highlight */
+  --color-comet-gold: #eab308; /* Gold / warning-ish accent */
+  --color-comet-red: #ef4444; /* Danger red */
+  --color-comet-ink: #09090b; /* Near-black bg/borders */
+  --color-comet-ink-2: #18181b; /* Elevated ink surfaces */
 }
 
 .theme-light {
-  --color-bg:          #ffffff;
-  --color-surface:     #f4f4f5;
-  --color-surface-2:   #e4e4e7;
-  --color-border:      #d4d4d8;
-  --color-text:        #18181b;
+  --color-bg: #ffffff;
+  --color-surface: #f4f4f5;
+  --color-surface-2: #e4e4e7;
+  --color-border: #d4d4d8;
+  --color-text: #18181b;
   /* Was #71717a — failed AA on --color-surface (4.40) and especially on
      --color-surface-2 (3.81). Now >= 4.69 on the darkest light surface. */
-  --color-text-muted:  #63636b;
+  --color-text-muted: #63636b;
   /* Sat accents fail on light (#3b82f6 is only 3.68:1 on white), so light and
      sepia use a deeper blue that clears AA. */
-  --color-accent:      #2563eb;
-  --color-accent-hover:#1d4ed8;
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  /* Status hues darkened for AA on a white background (green 3.5 -> 7.1,
+     amber 6.6 -> 7.1, red 4.3 -> 6.5). */
+  --color-success: #166534;
+  --color-warning: #92400e;
+  --color-error: #b91c1c;
 }
 
 .theme-sepia {
-  --color-bg:          #f4ecd8;
-  --color-surface:     #e8dfc4;
-  --color-surface-2:   #dfd3b0;
-  --color-border:      #d2c4a0;
-  --color-text:        #433422;
+  --color-bg: #f4ecd8;
+  --color-surface: #e8dfc4;
+  --color-surface-2: #dfd3b0;
+  --color-border: #d2c4a0;
+  --color-text: #433422;
   /* Was #7b6a58 — 4.41:1 on the sepia background, just under AA. */
-  --color-text-muted:  #6b5a48;
+  --color-text-muted: #6b5a48;
   /* Deep blue: #3b82f6 only reaches 1.9:1 on the sepia paper colour. */
-  --color-accent:      #1e40af;
-  --color-accent-hover:#1d4ed8;
+  --color-accent: #1e40af;
+  --color-accent-hover: #1d4ed8;
+  /* Status hues must stay readable as text on paper, not just on ink. */
+  --color-success: #166534;
+  --color-warning: #92400e;
+  --color-error: #b91c1c;
 }
 
 :root {
   /* Spacing scale */
-  --radius-sm:  4px;
-  --radius-md:  8px;
-  --radius-lg:  16px;
-  --radius-xl:  24px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
 
   /* Reader-specific */
   --reader-bg: #000;
@@ -95,7 +105,9 @@ body {
   overflow-y: scroll;
   /* Prevent pull-to-refresh on touch devices */
   overscroll-behavior-y: none;
-  transition: background-color 300ms, color 300ms;
+  transition:
+    background-color 300ms,
+    color 300ms;
 }
 
 button {
@@ -108,14 +120,20 @@ button:disabled {
 
 /* ── Tailwind Utilities ───────────────────────────────────────────────────── */
 @theme inline {
-  --color-comet-bg:       var(--color-bg);
-  --color-comet-surface:  var(--color-surface);
+  --color-comet-bg: var(--color-bg);
+  --color-comet-surface: var(--color-surface);
   --color-comet-surface-2: var(--color-surface-2);
-  --color-comet-border:   var(--color-border);
-  --color-comet-text:     var(--color-text);
-  --color-comet-muted:    var(--color-text-muted);
-  --color-comet-accent:   var(--color-accent);
+  --color-comet-border: var(--color-border);
+  --color-comet-text: var(--color-text);
+  --color-comet-muted: var(--color-text-muted);
+  --color-comet-accent: var(--color-accent);
   --color-comet-accent-hover: var(--color-accent-hover);
+  /* Status semantics. These were declared in :root but never registered here,
+     so `bg-comet-success/10` and friends emitted NO CSS and silently rendered
+     as transparent — same class of bug as the brand accents below. */
+  --color-comet-success: var(--color-success);
+  --color-comet-warning: var(--color-warning);
+  --color-comet-error: var(--color-error);
 
   /* Brand accents. These were previously declared ONLY in :root, so Tailwind
      never registered them as theme colors and emitted no CSS for
@@ -123,18 +141,18 @@ button:disabled {
      etc. — leaving CTAs and accents unstyled across the landing page.
      Literal values (not var()) because a self-referential definition would be
      circular and resolve to nothing. */
-  --color-comet-orange:       #ff5a00;
+  --color-comet-orange: #ff5a00;
   --color-comet-orange-hover: #e65100;
   --color-comet-orange-light: #ff7830;
-  --color-comet-lime:         #5ee08a;
-  --color-comet-lime-light:   #8ff0b0;
-  --color-comet-gold:         #eab308;
-  --color-comet-red:          #ef4444;
-  --color-comet-ink:          #09090b;
-  --color-comet-ink-2:        #18181b;
+  --color-comet-lime: #5ee08a;
+  --color-comet-lime-light: #8ff0b0;
+  --color-comet-gold: #eab308;
+  --color-comet-red: #ef4444;
+  --color-comet-ink: #09090b;
+  --color-comet-ink-2: #18181b;
   /* Used by a handful of components but never defined anywhere. */
-  --color-comet-surface-3:    #26263a;
-  --color-comet-blue:         #3b82f6;
+  --color-comet-surface-3: #26263a;
+  --color-comet-blue: #3b82f6;
 
   /* Extended neutral steps. Tailwind ships 50..950 in 100s, but this codebase
      uses in-between shades (850/855/955/250/450) that previously emitted NO
@@ -147,15 +165,15 @@ button:disabled {
   --color-neutral-955: #0a0a0a;
   /* Same non-standard-step problem in other palettes. */
   --color-neutral-150: #ededed;
-  --color-zinc-350:    #a1a1aa;
-  --color-zinc-850:    #1f1f22;
-  --color-green-450:   #22c55e;
-  --color-orange-450:  #fb923c;
-  --color-yellow-450:  #facc15;
-  --color-red-955:     #2a0a0a;
+  --color-zinc-350: #a1a1aa;
+  --color-zinc-850: #1f1f22;
+  --color-green-450: #22c55e;
+  --color-orange-450: #fb923c;
+  --color-yellow-450: #facc15;
+  --color-red-955: #2a0a0a;
 
-  --font-heading:         var(--font-space-grotesk), sans-serif;
-  --font-display:         var(--font-syne), sans-serif;
+  --font-heading: var(--font-space-grotesk), sans-serif;
+  --font-display: var(--font-syne), sans-serif;
 }
 
 /* ── Custom Redesign Utilities ──────────────────────────────────────────────── */
@@ -165,18 +183,33 @@ button:disabled {
 }
 
 @keyframes float-slow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-10px) rotate(1deg); }
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1deg);
+  }
 }
 
 @keyframes float-medium {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-15px) rotate(-1.5deg); }
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-15px) rotate(-1.5deg);
+  }
 }
 
 @keyframes float-fast {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-8px) rotate(0.5deg); }
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.5deg);
+  }
 }
 
 .animate-float-slow {
@@ -211,16 +244,20 @@ button:disabled {
 
 /* ── Skeleton loading ─────────────────────────────────────────────────────── */
 @keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position:  200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .skeleton {
   background: linear-gradient(
     90deg,
-    var(--color-surface)    25%,
-    var(--color-surface-2)  50%,
-    var(--color-surface)    75%
+    var(--color-surface) 25%,
+    var(--color-surface-2) 50%,
+    var(--color-surface) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
@@ -228,10 +265,20 @@ button:disabled {
 }
 
 /* ── Scrollbar ────────────────────────────────────────────────────────────── */
-::-webkit-scrollbar              { width: 6px; height: 6px; }
-::-webkit-scrollbar-track        { background: var(--color-bg); }
-::-webkit-scrollbar-thumb        { background: var(--color-border); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover  { background: var(--color-text-muted); }
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
 
 /* ── Reader style hooks ───────────────────────────────────────────────────── */
 .comic-reader-root {
@@ -360,13 +407,14 @@ button:disabled {
   display: none;
 }
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
 
 /* ── PWA Mobile Optimizations ─────────────────────────────────────────────── */
 @layer base {
-  html, body {
+  html,
+  body {
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
   }

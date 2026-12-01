@@ -710,8 +710,8 @@ export default function PricingPage() {
 
             {/* Live Operational Status Badge */}
 
-            <div className="flex items-center gap-2 bg-green-500/10 border border-green-500/20 px-3 py-1 rounded-full text-[9px] text-green-450 uppercase tracking-wider">
-              <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
+            <div className="flex items-center gap-2 bg-comet-success/10 border border-comet-success/20 px-3 py-1 rounded-full text-[9px] text-comet-success uppercase tracking-wider">
+              <span className="h-1.5 w-1.5 rounded-full bg-comet-success animate-pulse" />
               All Systems Operational
             </div>
           </div>

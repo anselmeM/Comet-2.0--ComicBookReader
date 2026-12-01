@@ -28,7 +28,10 @@ function contrastRatio(a: string, b: string): number {
 
 /** Extracts `--color-<name>: #hex;` values from the block whose selector matches. */
 function tokensFor(css: string, selector: string): Record<string, string> {
-  const start = css.indexOf(selector);
+  // Prettier may split a selector list across lines (`:root,\n.theme-dark {`),
+  // so match on the first selector fragment and then walk to its opening brace.
+  const first = selector.split(',')[0].trim();
+  const start = css.indexOf(first);
   if (start === -1) throw new Error(`Selector ${selector} not found in globals.css`);
   const block = css.slice(start, css.indexOf('}', start));
   const tokens: Record<string, string> = {};
@@ -90,6 +93,36 @@ describe('design token contrast (WCAG AA, normal text)', () => {
       const theme = tokensFor(css, selector);
       const ratio = contrastRatio(theme.accent, theme[surface]);
       expect(ratio, `${selector} accent on its background`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('status hues are legible on every theme background', () => {
+    // status colours are semantic (success/warning/error), used for badges,
+    // toasts and notification icons — they must survive every theme.
+    for (const [selector, surface] of [
+      [':root, .theme-dark', 'bg'],
+      ['.theme-light', 'bg'],
+      ['.theme-sepia', 'bg'],
+    ] as const) {
+      for (const status of ['success', 'warning', 'error']) {
+        const ratio = contrastRatio(
+          tokensFor(css, selector)[status],
+          tokensFor(css, selector)[surface],
+        );
+        expect(ratio, `${selector} --color-${status} on background`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('every semantic token used in classnames is registered in @theme', () => {
+    // A token can exist in :root yet never be registered under `@theme inline`,
+    // in which case Tailwind emits NO css for `bg-comet-<token>` and the
+    // element silently renders transparent. Assert both halves exist.
+    const theme = css.slice(css.indexOf('@theme inline'));
+    for (const token of ['success', 'warning', 'error', 'accent']) {
+      expect(theme, `@theme must register --color-comet-${token}`).toContain(
+        `--color-comet-${token}:`,
+      );
     }
   });
 });

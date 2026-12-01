@@ -94,26 +94,26 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const getIcon = (type: ToastType) => {
     switch (type) {
       case 'success':
-        return <CheckCircle className="text-green-400" size={20} />;
+        return <CheckCircle className="text-comet-success" size={20} aria-hidden="true" />;
       case 'error':
-        return <AlertCircle className="text-red-400" size={20} />;
+        return <AlertCircle className="text-comet-error" size={20} aria-hidden="true" />;
       case 'warning':
-        return <AlertTriangle className="text-amber-400" size={20} />;
+        return <AlertTriangle className="text-comet-warning" size={20} aria-hidden="true" />;
       default:
-        return <Info className="text-blue-400" size={20} />;
+        return <Info className="text-comet-accent" size={20} aria-hidden="true" />;
     }
   };
 
   const getBgColor = (type: ToastType) => {
     switch (type) {
       case 'success':
-        return 'bg-green-500/10 border-green-500/20';
+        return 'bg-comet-success/10 border-comet-success/20';
       case 'error':
-        return 'bg-red-500/10 border-red-500/20';
+        return 'bg-comet-error/10 border-comet-error/20';
       case 'warning':
-        return 'bg-amber-500/10 border-amber-500/20';
+        return 'bg-comet-warning/10 border-comet-warning/20';
       default:
-        return 'bg-blue-500/10 border-blue-500/20';
+        return 'bg-comet-accent/10 border-comet-accent/20';
     }
   };
 

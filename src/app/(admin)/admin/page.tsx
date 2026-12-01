@@ -84,8 +84,8 @@ function HealthItem({ label, status, warning }: { label: string, status: string,
     <div className="flex items-center justify-between">
       <span className="font-bold text-sm text-neutral-400">{label}</span>
       <div className="flex items-center gap-2">
-        <div className={`w-2 h-2 rounded-full ${warning ? 'bg-orange-500 animate-pulse' : 'bg-green-500'}`} />
-        <span className={`text-xs font-black uppercase tracking-widest ${warning ? 'text-orange-400' : 'text-green-400'}`}>
+        <div className={`w-2 h-2 rounded-full ${warning ? 'bg-comet-warning animate-pulse' : 'bg-comet-success'}`} />
+        <span className={`text-xs font-black uppercase tracking-widest ${warning ? 'text-comet-warning' : 'text-comet-success'}`}>
           {status}
         </span>
       </div>

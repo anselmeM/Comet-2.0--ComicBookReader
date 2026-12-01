@@ -192,17 +192,17 @@ export function DashboardComicCard({
     if (comic.isPinned) {
       return (
         <div
-          className={`${badgeBase} bg-blue-600/90 text-white shadow-blue-500/20`}
+          className={`${badgeBase} bg-comet-ink/90 border border-comet-accent/40`}
           title="Pinned for offline reading"
         >
-          <Pin size={9} />
+          <Pin size={9} aria-hidden="true" />
           <span>Pinned</span>
         </div>
       );
     }
     if (comic.syncStatus === 'SYNCED') {
       return (
-        <div className={`${badgeBase} bg-green-500/80`}>
+        <div className={`${badgeBase} bg-comet-success/90`}>
           <Check size={9} strokeWidth={3} />
           <span>Synced</span>
         </div>
@@ -210,7 +210,7 @@ export function DashboardComicCard({
     }
     if (comic.syncStatus === 'PENDING') {
       return (
-        <div className={`${badgeBase} bg-amber-500/80 animate-pulse`}>
+        <div className={`${badgeBase} bg-comet-warning/90 animate-pulse`}>
           <Loader2 size={9} className="animate-spin" />
           <span>Syncing</span>
         </div>
@@ -218,7 +218,7 @@ export function DashboardComicCard({
     }
     if (comic.syncStatus === 'ERROR') {
       return (
-        <div className={`${badgeBase} bg-red-500/80`}>
+        <div className={`${badgeBase} bg-comet-error/90`}>
           <AlertCircle size={9} />
           <span>Error</span>
         </div>
@@ -434,7 +434,7 @@ export function DashboardComicCard({
           {comic.isLocallyAvailable && comic.syncStatus !== 'SYNCED' && onSyncToCloud && (
             <button
               onClick={handleSyncClick}
-              className="hidden md:flex p-1.5 touch-target bg-white/90 rounded-xl shadow-lg hover:bg-white text-green-600 transition-all"
+              className="hidden md:flex p-1.5 touch-target bg-white/90 rounded-xl shadow-lg hover:bg-white text-comet-success transition-all"
               title={comic.syncStatus === 'ERROR' ? 'Retry cloud sync' : 'Sync to Cloud'}
               aria-label={comic.syncStatus === 'ERROR' ? 'Retry cloud sync' : 'Sync to Cloud'}
             >
@@ -470,7 +470,7 @@ export function DashboardComicCard({
           <p className="text-[10px] font-black text-white uppercase tracking-widest leading-tight">
             Missing Locally
             <br />
-            <span className="text-blue-400">Cloud Sync Available</span>
+            <span className="text-comet-accent">Cloud Sync Available</span>
           </p>
           <button
             onClick={handleRestoreClick}

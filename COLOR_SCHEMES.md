@@ -150,3 +150,37 @@ long-term bet — it is the only one that is both distinctive and status-safe.
    variant measured ≥ 4.5:1, or the contrast test will fail the build.
 5. **Gradients must be token-based.** Decorative orbs use `bg-comet-accent/10` and
    `bg-comet-orange/10`; no `from-blue-300 via-purple-200 to-pink-200`.
+6. **A token in `:root` is not a token.** It must also be registered under
+   `@theme inline` or Tailwind emits no CSS and the element renders transparent —
+   `--color-success` shipped broken this way until 2026-12-01.
+
+---
+
+## Status semantics
+
+State colour is meaning, not brand. These moved from ad-hoc Tailwind hues
+(`green-500`, `amber-500`, `red-500`, `rose-500`, `emerald-400`) to tokens so the same
+state reads identically in a badge, a toast and a notification icon:
+
+| State | Token | Dark | Light | Sepia |
+|---|---|---|---|---|
+| Success / synced / online | `bg-comet-success` | `#4caf82` (7.30:1) | `#166534` (7.13:1) | `#166534` (6.06:1) |
+| Warning / pending / near-limit | `bg-comet-warning` | `#f5a623` (9.75:1) | `#92400e` (7.09:1) | `#92400e` (6.02:1) |
+| Error / failed / offline | `bg-comet-error` | `#e05c5c` (5.51:1) | `#b91c1c` (6.47:1) | `#b91c1c` (5.50:1) |
+
+The light and sepia values are darkened versions of the same hue — the saturated dark
+values are 3.5:1 (green) and 4.3:1 (red) on white, i.e. below AA for text.
+
+Surfaces using status semantics: comic sync badges, collection sync badges, toast
+variants, notification type icons, network status indicator, admin health dots, the
+pricing/LP "All Systems Operational" pill, onboarding success/error blocks, and auth
+form error/match states.
+
+### The "sync" badges
+
+Cards previously used `bg-blue-600/90` for **Pinned** while blue simultaneously meant
+*primary action* everywhere else — a semantic/accent collision. Pinned is now
+`bg-comet-ink/90 border-comet-accent/40` (neutral with an accent edge), Synced is
+`bg-comet-success`, Syncing is `bg-comet-warning`, Error is `bg-comet-error`. The
+"Cloud Sync Available" overlay uses the accent, since its action *is* primary navigation.
+

@@ -233,11 +233,11 @@ function LoginForm() {
           <motion.div
             variants={itemVariants}
             role="alert"
-            className="mb-6 p-4 bg-red-500/10 border-2 border-red-500/30 rounded-xl flex items-start gap-3"
+            className="mb-6 p-4 bg-comet-error/10 border-2 border-comet-error/30 rounded-xl flex items-start gap-3"
           >
-            <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-comet-error shrink-0 mt-0.5" aria-hidden="true" />
 
-            <p className="text-sm text-red-200 font-semibold">{errorMsg}</p>
+            <p className="text-sm text-comet-error font-semibold">{errorMsg}</p>
           </motion.div>
         )}
 
