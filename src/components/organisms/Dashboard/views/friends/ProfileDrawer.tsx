@@ -25,6 +25,8 @@ import { useRemoveFriend } from '@/hooks/useFriends';
 
 import { useNotification } from '@/components/atoms/Toast';
 
+import { useFocusTrap } from '@/hooks/useFocusTrap';
+
 interface ProfileDrawerProps {
   userId: string | null;
 
@@ -37,6 +39,8 @@ interface ProfileDrawerProps {
 
 export const ProfileDrawer = ({ userId, onClose, onMessage }: ProfileDrawerProps) => {
   const { triggerNotification } = useNotification();
+
+  const drawerRef = useFocusTrap<HTMLDivElement>(Boolean(userId), onClose);
 
   const { data: userProfile, isLoading: isLoadingProfile } = useUserProfile(userId);
 
@@ -79,11 +83,16 @@ export const ProfileDrawer = ({ userId, onClose, onMessage }: ProfileDrawerProps
           />
 
           <motion.div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="profile-drawer-title"
+            tabIndex={-1}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-comet-surface z-[110] shadow-2xl border-l border-comet-border flex flex-col h-full overflow-y-auto"
+            className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-comet-surface z-[110] shadow-2xl border-l border-comet-border flex flex-col h-full overflow-y-auto outline-none"
           >
             {isLoadingProfile ? (
               <div className="flex-1 flex flex-col items-center justify-center">
@@ -96,9 +105,10 @@ export const ProfileDrawer = ({ userId, onClose, onMessage }: ProfileDrawerProps
                 <div className="relative h-48 bg-gradient-to-br from-comet-accent to-comet-accent-hover flex items-end px-8 pb-8 pt-6 justify-between">
                   <button
                     onClick={onClose}
+                    aria-label="Close profile"
                     className="absolute top-6 right-6 p-2 bg-black/20 text-white hover:bg-black/40 rounded-full transition-all cursor-pointer backdrop-blur-md"
                   >
-                    <X size={20} />
+                    <X size={20} aria-hidden="true" />
                   </button>
 
                   <div className="flex items-end gap-6">
@@ -118,7 +128,10 @@ export const ProfileDrawer = ({ userId, onClose, onMessage }: ProfileDrawerProps
                     </div>
 
                     <div className="text-white pb-2">
-                      <h2 className="text-2xl font-black tracking-tight drop-shadow-md">
+                      <h2
+                        id="profile-drawer-title"
+                        className="text-2xl font-black tracking-tight drop-shadow-md"
+                      >
                         {userProfile.name || 'Anonymous'}
                       </h2>
 

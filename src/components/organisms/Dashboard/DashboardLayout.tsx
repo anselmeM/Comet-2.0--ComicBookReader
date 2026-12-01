@@ -314,7 +314,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
         onToggle={() => setIsSidebarOpen(!isSidebarOpen)}
       />
 
-      <main className="flex-1 flex flex-col bg-white overflow-hidden relative">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col bg-white overflow-hidden relative outline-none">
         <DashboardHeader
           searchQuery={searchQuery || ''}
           onSearchChange={onSearchChange || (() => {})}

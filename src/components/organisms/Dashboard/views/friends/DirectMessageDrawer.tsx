@@ -21,6 +21,8 @@ import {
 
 import { useNotification } from '@/components/atoms/Toast';
 
+import { useFocusTrap } from '@/hooks/useFocusTrap';
+
 interface DirectMessageDrawerProps {
   friendId: string | null;
 
@@ -41,6 +43,8 @@ export const DirectMessageDrawer = ({
   const { data: session } = useSession();
 
   const { triggerNotification } = useNotification();
+
+  const drawerRef = useFocusTrap<HTMLDivElement>(Boolean(friendId), onClose);
 
   const {
     data: directMessages,
@@ -121,11 +125,16 @@ export const DirectMessageDrawer = ({
           />
 
           <motion.div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dm-drawer-title"
+            tabIndex={-1}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-comet-surface z-[110] shadow-2xl border-l border-comet-border flex flex-col h-full"
+            className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-comet-surface z-[110] shadow-2xl border-l border-comet-border flex flex-col h-full outline-none"
           >
             <div className="p-4 sm:p-6 border-b border-comet-border flex items-center justify-between bg-comet-surface shadow-sm z-10">
               <div className="flex items-center gap-4">
@@ -134,7 +143,10 @@ export const DirectMessageDrawer = ({
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-black text-comet-text tracking-tight">
+                  <h3
+                    id="dm-drawer-title"
+                    className="text-lg font-black text-comet-text tracking-tight"
+                  >
                     {friendName}
                   </h3>
 

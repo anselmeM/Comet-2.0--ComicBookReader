@@ -21,7 +21,7 @@ export default async function SettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-comet-bg text-comet-text pt-20 transition-colors duration-300">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-comet-bg text-comet-text pt-20 transition-colors duration-300 outline-none">
       <SettingsPanel earnedBadgeIds={earnedBadgeIds} />
     </main>
   );

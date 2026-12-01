@@ -385,7 +385,7 @@ export default function PricingPage() {
 
       {/* ── Pricing Hero ───────────────────────────────────────────────── */}
 
-      <main className="relative z-10 flex flex-col items-center px-6 pt-20 pb-32 md:px-12 lg:px-24">
+      <main id="main-content" tabIndex={-1} className="relative z-10 flex flex-col items-center px-6 pt-20 pb-32 md:px-12 lg:px-24 outline-none">
         <motion.div
           initial="initial"
           animate="animate"

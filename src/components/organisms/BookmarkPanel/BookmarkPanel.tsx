@@ -5,6 +5,7 @@ import { useBookmarks, Bookmark } from '@/hooks/useBookmarks';
 import { useReaderStore } from '@/stores/readerStore';
 import { X, Edit2, Trash2, Plus, Bookmark as BookmarkIcon, Search, Calendar } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 interface BookmarkPanelProps {
   comicId: string;
@@ -21,6 +22,7 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [newLabel, setNewLabel] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const panelRef = useFocusTrap<HTMLDivElement>(true, onClose);
 
   // Filter bookmarks based on search query
   const filteredBookmarks = useMemo(() => {
@@ -65,18 +67,28 @@ export function BookmarkPanel({ comicId, onClose }: BookmarkPanelProps) {
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-md p-4">
       <motion.div 
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bookmark-panel-title"
+        tabIndex={-1}
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="w-full max-w-md bg-[#0F172A] rounded-[2.5rem] border border-white/10 shadow-2xl overflow-hidden max-h-[85vh] flex flex-col relative"
+        className="w-full max-w-md bg-[#0F172A] rounded-[2.5rem] border border-white/10 shadow-2xl overflow-hidden max-h-[85vh] flex flex-col relative outline-none"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-8 border-b border-white/5 bg-white/5 backdrop-blur-3xl">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-blue-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
-              <BookmarkIcon size={24} strokeWidth={2.5} />
+              <BookmarkIcon size={24} strokeWidth={2.5} aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-xl font-black text-white tracking-tighter italic">Bookmarks</h2>
+              <h2
+                id="bookmark-panel-title"
+                className="text-xl font-black text-white tracking-tighter italic"
+              >
+                Bookmarks
+              </h2>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{bookmarks.length} saved points</p>
             </div>
           </div>
