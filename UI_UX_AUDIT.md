@@ -248,10 +248,10 @@ screen.
 | 5 | Dashboard ignores the theme (hardcoded white) | High | Medium | **P1** | ✅ Fixed |
 | 6 | No skip link; no `aria-live` beyond toasts | Medium | Low | **P1** | ✅ Fixed |
 | 7 | No axe/E2E a11y gate beyond landing page | High | Medium | **P1** | ✅ Fixed |
-| 8 | `isReduced` computed but unused on auth pages | Medium | Low | **P2** | ⬜ Open |
-| 9 | Icon touch targets < 44px in reader/cards | Medium | Low | **P2** | ⬜ Open |
-| 10 | In-reader keyboard cheat sheet (`?`) missing; sheet incomplete | Medium | Low | **P2** | ⬜ Open |
-| 11 | Spinner loading states lack `aria-busy`/`role="status"` | Low | Low | **P3** | ⬜ Open |
+| 8 | `isReduced` computed but unused on auth pages | Medium | Low | **P2** | ✅ Fixed |
+| 9 | Icon touch targets < 44px in reader/cards | Medium | Low | **P2** | ✅ Fixed |
+| 10 | In-reader keyboard cheat sheet (`?`) missing; sheet incomplete | Medium | Low | **P2** | ✅ Fixed |
+| 11 | Spinner loading states lack `aria-busy`/`role="status"` | Low | Low | **P3** | ✅ Fixed |
 
 ### P0 remediation notes (2026-12-01)
 
@@ -287,6 +287,23 @@ screen.
   name (`link-name`), now fixed. Two tracked gaps (spinner `aria-busy`, residual
   decorative contrast) are allow-listed by rule id in `KNOWN_GAPS`, each naming its item
   here; removing an entry requires fixing the finding, not loosening the gate.
+
+### P2/P3 remediation notes (2026-12-01)
+
+- **Reduced motion.** Both auth forms computed `isReduced` and never read it, so the
+  entry animation ran regardless of `prefers-reduced-motion`. It now collapses the
+  stagger/slide/spring to a plain fade.
+- **Touch targets.** Compact icon buttons in the reader and comic cards grow their *hit
+  area* to 44px under `@media (pointer: coarse)` via a `touch-target` utility; the
+  visual box and desktop density are unchanged.
+- **Shortcut discovery.** `?` in the reader opens a grouped cheat sheet
+  (`ShortcutsDialog`) covering navigation, view and bookmark keys, using the shared
+  focus trap.
+- **Loading states.** Full-page spinners (reader, collection, history, parse, profile,
+  notifications, bookmarks) are now `role="status"` live regions with `aria-busy`,
+  and the decorative SVGs are hidden from the accessibility tree. That closes
+  `aria-progressbar-name`, so it was removed from `KNOWN_GAPS` — the gate still
+  passes, leaving only the tracked `color-contrast` entry.
 
 
 ---
