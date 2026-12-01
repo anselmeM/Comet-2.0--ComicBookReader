@@ -18,6 +18,8 @@ import { ReaderViewport } from './ReaderViewport';
 
 import { BlobImage } from '@/components/atoms/BlobImage';
 
+import { ShortcutsDialog } from './ShortcutsDialog';
+
 import { AnimatePresence, motion } from 'framer-motion';
 
 import { detectPanels } from '@/lib/guidedView';
@@ -143,6 +145,9 @@ export function ComicReader({ comicId }: ComicReaderProps) {
   const canvasCacheRef = useRef<Record<number, HTMLCanvasElement>>({});
   // Tracks a vertical-mode tap (down/up with < 8px travel toggles the menu).
   const verticalPointerDownPos = useRef<{ x: number; y: number } | null>(null);
+
+  // `?` opens the in-reader shortcut cheat sheet.
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
 
   // TanStack Virtualizer for vertical (webtoon) mode
   const rowVirtualizer = useVirtualizer({
@@ -467,6 +472,12 @@ export function ComicReader({ comicId }: ComicReaderProps) {
     const handleKeyDown = async (e: KeyboardEvent) => {
       if (document.activeElement?.tagName === 'INPUT') return;
 
+      if (e.key === '?') {
+        e.preventDefault();
+        setIsShortcutsOpen((prev) => !prev);
+        return;
+      }
+
       switch (e.key) {
         case 'ArrowRight':
 
@@ -601,8 +612,16 @@ export function ComicReader({ comicId }: ComicReaderProps) {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-black text-white">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+        <div
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+          className="flex flex-col items-center gap-4"
+        >
+          <div
+            className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"
+            aria-hidden="true"
+          />
 
           <p className="animate-pulse font-medium">Loading Speed of Light Pages...</p>
         </div>
@@ -865,8 +884,8 @@ export function ComicReader({ comicId }: ComicReaderProps) {
             >
               <Bookmark className="text-comet-accent flex-shrink-0" size={16} />
               <span>
-                Resumed at <strong className="text-comet-accent">Page {resumeInfo.page + 1}</strong> of{' '}
-                {resumeInfo.total} ({resumeInfo.percent}%)
+                Resumed at <strong className="text-comet-accent">Page {resumeInfo.page + 1}</strong>{' '}
+                of {resumeInfo.total} ({resumeInfo.percent}%)
               </span>
               <div className="flex items-center gap-1.5 ml-2">
                 <button
@@ -981,8 +1000,8 @@ export function ComicReader({ comicId }: ComicReaderProps) {
           >
             <Bookmark className="text-comet-accent flex-shrink-0" size={16} />
             <span>
-              Resumed at <strong className="text-comet-accent">Page {resumeInfo.page + 1}</strong> of{' '}
-              {resumeInfo.total} ({resumeInfo.percent}%)
+              Resumed at <strong className="text-comet-accent">Page {resumeInfo.page + 1}</strong>{' '}
+              of {resumeInfo.total} ({resumeInfo.percent}%)
             </span>
             <div className="flex items-center gap-1.5 ml-2">
               <button
@@ -1032,6 +1051,8 @@ export function ComicReader({ comicId }: ComicReaderProps) {
           </motion.div>
         </AnimatePresence>
       </ReaderViewport>
+
+      <ShortcutsDialog isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
     </div>
   );
 }
