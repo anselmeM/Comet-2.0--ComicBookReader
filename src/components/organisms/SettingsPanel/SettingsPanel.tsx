@@ -132,9 +132,10 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
       <header className="flex items-center gap-6">
         <Link
           href="/library"
+          aria-label="Back to library"
           className="p-4 bg-comet-surface border border-comet-border rounded-2xl hover:bg-comet-surface-2 transition-all text-comet-muted hover:text-comet-accent shadow-sm"
         >
-          <ChevronLeft size={24} />
+          <ChevronLeft size={24} aria-hidden="true" />
         </Link>
 
         <div>
@@ -228,10 +229,7 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
           </div>
 
           <div>
-            <span
-              id="app-theme-label"
-              className="block text-sm font-medium text-comet-text mb-3"
-            >
+            <span id="app-theme-label" className="block text-sm font-medium text-comet-text mb-3">
               App Theme
             </span>
 
@@ -251,7 +249,9 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
                   key={item.id}
                   type="button"
                   onClick={() => saveThemePreference(item.id)}
-                  aria-pressed={session?.user?.theme === item.id || (!session?.user && item.id === 'dark')}
+                  aria-pressed={
+                    session?.user?.theme === item.id || (!session?.user && item.id === 'dark')
+                  }
                   className={`flex items-center flex-col gap-3 p-4 rounded-xl border transition-all ${
                     session?.user?.theme === item.id || (!session?.user && item.id === 'dark')
                       ? 'border-comet-accent ring-2 ring-comet-accent/20'
@@ -310,7 +310,7 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
                 href="/pricing"
                 className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-blue-500 hover:to-purple-500 transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)]"
               >
-                <Sparkles size={18} />
+                <Sparkles size={18} aria-hidden="true" />
 
                 <span className="font-bold">Upgrade Plan</span>
               </Link>
