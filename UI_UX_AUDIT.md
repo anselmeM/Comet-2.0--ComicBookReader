@@ -244,9 +244,9 @@ screen.
 | 1 | Muted text fails AA in dark + sepia themes (150 + 88 uses) | High | Low | **P0** | ✅ Fixed |
 | 2 | Toasts have no live region; close button unlabeled; 3s no-pause | High | Low | **P0** | ✅ Fixed |
 | 3 | Form errors/field labels not programmatically associated | High | Medium | **P0** | ✅ Fixed |
-| 4 | Five overlays lack dialog semantics & focus trap | High | Medium | **P1** | 🟡 Partial (2/6 have dialog semantics; focus trap remains) |
-| 5 | Dashboard ignores the theme (hardcoded white) | High | Medium | **P1** | ⬜ Open |
-| 6 | No skip link; no `aria-live` beyond toasts | Medium | Low | **P1** | ⬜ Open |
+| 4 | Five overlays lack dialog semantics & focus trap | High | Medium | **P1** | ✅ Fixed |
+| 5 | Dashboard ignores the theme (hardcoded white) | High | Medium | **P1** | ✅ Fixed |
+| 6 | No skip link; no `aria-live` beyond toasts | Medium | Low | **P1** | ✅ Fixed |
 | 7 | No axe/E2E a11y gate beyond landing page | High | Medium | **P1** | ⬜ Open |
 | 8 | `isReduced` computed but unused on auth pages | Medium | Low | **P2** | ⬜ Open |
 | 9 | Icon touch targets < 44px in reader/cards | Medium | Low | **P2** | ⬜ Open |
@@ -269,6 +269,18 @@ screen.
   spoken match/mismatch message; every error block is `role="alert"`; `SearchFilterBar`,
   `MetadataModal`, `CreateCollectionModal`, and the SettingsPanel button groups now associate
   their labels (`htmlFor`/`aria-labelledby`) and expose `aria-pressed`/`role="group"`.
+
+### P1 remediation notes (2026-12-01)
+
+- **Focus management.** `PremiumModal`'s trap was extracted into `src/hooks/useFocusTrap.ts`
+  and every overlay now uses it: BookmarkPanel, both dashboard modals, and the three friends
+  drawers. All six move focus in, wrap Tab/Shift+Tab, close on Escape, and restore focus to
+  the trigger; all carry `role="dialog"` + `aria-modal` + `aria-labelledby`.
+- **Dashboard theme.** Chrome and views now use the design tokens instead of a hardcoded light
+  palette, so the Dark/Sepia switch drives the library too. Hero cards and the `ComicLibrary`
+  "standard" variant stay white-on-artwork by design — those aren't theme surfaces.
+- **Skip link.** A visually-hidden "Skip to content" link appears on focus; every `<main>`
+  carries `id="main-content"` + `tabIndex={-1}`.
 
 
 ---
