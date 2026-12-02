@@ -104,7 +104,7 @@ export const GuidedViewShowcase = () => {
                 }}
                 className={`px-4 py-1.5 rounded-lg text-[10px] font-heading font-black uppercase tracking-wider transition-all ${
                   demoMode === 'guided'
-                    ? 'bg-comet-orange text-white shadow-md'
+                    ? 'bg-comet-orange text-neutral-950 shadow-md'
                     : 'text-neutral-500 hover:text-white'
                 }`}
               >
@@ -120,7 +120,7 @@ export const GuidedViewShowcase = () => {
                 }}
                 className={`px-4 py-1.5 rounded-lg text-[10px] font-heading font-black uppercase tracking-wider transition-all ${
                   demoMode === 'spread'
-                    ? 'bg-comet-orange text-white shadow-md'
+                    ? 'bg-comet-orange text-neutral-950 shadow-md'
                     : 'text-neutral-500 hover:text-white'
                 }`}
               >
@@ -162,7 +162,7 @@ export const GuidedViewShowcase = () => {
                     <div
                       className={`absolute top-[2%] left-[2%] w-[96%] h-[26%] border-2 rounded transition-all duration-300 ${activePanelIndex === 1 ? 'border-comet-orange bg-comet-orange/10 shadow-[0_0_15px_rgba(255,90,0,0.2)]' : 'border-neutral-800 bg-neutral-900/50'}`}
                     >
-                      <span className="absolute bottom-1 left-2 font-mono text-[7px] text-neutral-600">
+                      <span className="absolute bottom-1 left-2 font-mono text-[7px] text-neutral-400">
                         Panel 1
                       </span>
                     </div>
@@ -172,7 +172,7 @@ export const GuidedViewShowcase = () => {
                     <div
                       className={`absolute top-[32%] left-[2%] w-[46%] h-[32%] border-2 rounded transition-all duration-300 ${activePanelIndex === 2 ? 'border-comet-orange bg-comet-orange/10 shadow-[0_0_15px_rgba(255,90,0,0.2)]' : 'border-neutral-800 bg-neutral-900/50'}`}
                     >
-                      <span className="absolute bottom-1 left-2 font-mono text-[7px] text-neutral-600">
+                      <span className="absolute bottom-1 left-2 font-mono text-[7px] text-neutral-400">
                         Panel 2
                       </span>
                     </div>
@@ -182,7 +182,7 @@ export const GuidedViewShowcase = () => {
                     <div
                       className={`absolute top-[32%] left-[52%] w-[46%] h-[32%] border-2 rounded transition-all duration-300 ${activePanelIndex === 3 ? 'border-comet-orange bg-comet-orange/10 shadow-[0_0_15px_rgba(255,90,0,0.2)]' : 'border-neutral-800 bg-neutral-900/50'}`}
                     >
-                      <span className="absolute bottom-1 left-2 font-mono text-[7px] text-neutral-600">
+                      <span className="absolute bottom-1 left-2 font-mono text-[7px] text-neutral-400">
                         Panel 3
                       </span>
                     </div>
@@ -192,7 +192,7 @@ export const GuidedViewShowcase = () => {
                     <div
                       className={`absolute top-[68%] left-[2%] w-[96%] h-[30%] border-2 rounded transition-all duration-300 ${activePanelIndex === 4 ? 'border-comet-orange bg-comet-orange/10 shadow-[0_0_15px_rgba(255,90,0,0.2)]' : 'border-neutral-800 bg-neutral-900/50'}`}
                     >
-                      <span className="absolute bottom-1 left-2 font-mono text-[7px] text-neutral-600">
+                      <span className="absolute bottom-1 left-2 font-mono text-[7px] text-neutral-400">
                         Panel 4
                       </span>
                     </div>

@@ -288,7 +288,7 @@ function RegisterForm() {
               <motion.div
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="absolute -top-2 -right-2 w-10 h-10 bg-comet-orange text-white rounded-full flex items-center justify-center font-heading font-black text-lg border-2 border-neutral-950 shadow-[2px_2px_0px_0px_#000]"
+                className="absolute -top-2 -right-2 w-10 h-10 bg-comet-orange text-neutral-950 rounded-full flex items-center justify-center font-heading font-black text-lg border-2 border-neutral-950 shadow-[2px_2px_0px_0px_#000]"
               >
                 {name.charAt(0).toUpperCase()}
               </motion.div>
@@ -512,7 +512,7 @@ function RegisterForm() {
             </div>
 
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-neutral-950 px-3 text-neutral-500 rounded-full border-2 border-neutral-850">
+              <span className="bg-neutral-950 px-3 text-neutral-400 rounded-full border-2 border-neutral-850">
                 Or continue with
               </span>
             </div>
@@ -601,7 +601,7 @@ function RegisterForm() {
         </div>
 
         <motion.div variants={itemVariants} className="mt-8 text-center">
-          <p className="text-neutral-500 text-sm">
+          <p className="text-comet-muted text-sm">
             Already have an account?{' '}
             <Link
               href="/login"

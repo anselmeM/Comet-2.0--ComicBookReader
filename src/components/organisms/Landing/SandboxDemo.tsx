@@ -617,7 +617,7 @@ export default function SandboxDemo() {
                     onClick={() => setSandboxShowPanels(!sandboxShowPanels)}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-heading font-black uppercase tracking-widest transition-all ${
                       sandboxShowPanels
-                        ? 'bg-comet-orange text-white border-2 border-black shadow-[3px_3px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]'
+                        ? 'bg-comet-orange text-neutral-950 border-2 border-black shadow-[3px_3px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]'
                         : 'bg-neutral-900 text-neutral-400 border-2 border-neutral-855 hover:text-white'
                     }`}
                   >

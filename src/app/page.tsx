@@ -313,7 +313,7 @@ export default function Home() {
                 >
                   <Link
                     href="/register"
-                    className="inline-flex items-center justify-center rounded-xl bg-comet-orange hover:bg-comet-orange-hover border-2 border-neutral-950 px-5 py-2.5 text-xs font-heading font-black uppercase tracking-wider text-white shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none transition-all focus-visible:outline-2 focus-visible:outline-white cursor-pointer"
+                    className="inline-flex items-center justify-center rounded-xl bg-comet-orange hover:bg-comet-orange-hover border-2 border-neutral-950 px-5 py-2.5 text-xs font-heading font-black uppercase tracking-wider text-neutral-950 shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none transition-all focus-visible:outline-2 focus-visible:outline-neutral-950 cursor-pointer"
                   >
                     Sign up
                   </Link>
@@ -360,7 +360,7 @@ export default function Home() {
 
                       <Link
                         href="/register"
-                        className="block w-full text-center px-4 py-2.5 mt-1 rounded-xl text-xs font-heading font-black uppercase tracking-wider bg-comet-orange text-white hover:bg-comet-orange-hover border border-black shadow-[2px_2px_0px_0px_#000] transition-colors"
+                        className="block w-full text-center px-4 py-2.5 mt-1 rounded-xl text-xs font-heading font-black uppercase tracking-wider bg-comet-orange text-neutral-950 hover:bg-comet-orange-hover border border-black shadow-[2px_2px_0px_0px_#000] transition-colors"
                         onClick={() => setMobileMenuOpen(false)}
                       >
                         Sign up
@@ -458,7 +458,7 @@ export default function Home() {
                   >
                     <Link
                       href="/register"
-                      className="flex h-14 w-full sm:w-auto items-center justify-center gap-3 rounded-xl bg-comet-orange hover:bg-comet-orange-hover px-8 text-sm font-heading font-black uppercase tracking-wider text-white border-2 border-neutral-950 shadow-[4px_4px_0px_0px_#000] hover:shadow-[5px_5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
+                      className="flex h-14 w-full sm:w-auto items-center justify-center gap-3 rounded-xl bg-comet-orange hover:bg-comet-orange-hover px-8 text-sm font-heading font-black uppercase tracking-wider text-neutral-950 border-2 border-neutral-950 shadow-[4px_4px_0px_0px_#000] hover:shadow-[5px_5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
                     >
                       Start Reading
                     </Link>
@@ -470,7 +470,7 @@ export default function Home() {
                   >
                     <Link
                       href="/library"
-                      className="flex h-14 w-full sm:w-auto items-center justify-center gap-3 rounded-xl bg-comet-orange hover:bg-comet-orange-hover px-8 text-sm font-heading font-black uppercase tracking-wider text-white border-2 border-neutral-950 shadow-[4px_4px_0px_0px_#000] hover:shadow-[5px_5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
+                      className="flex h-14 w-full sm:w-auto items-center justify-center gap-3 rounded-xl bg-comet-orange hover:bg-comet-orange-hover px-8 text-sm font-heading font-black uppercase tracking-wider text-neutral-950 border-2 border-neutral-950 shadow-[4px_4px_0px_0px_#000] hover:shadow-[5px_5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
                     >
                       Enter Library
                     </Link>

@@ -514,7 +514,7 @@ export default function PricingPage() {
           >
             <Link
               href="/register"
-              className="inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-comet-orange hover:bg-comet-orange-hover text-white px-10 text-sm font-heading font-black uppercase tracking-wider border-2 border-neutral-950 shadow-[4px_4px_0px_0px_#000] hover:shadow-[5px_5px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none transition-all cursor-pointer"
+              className="inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-comet-orange hover:bg-comet-orange-hover text-neutral-950 px-10 text-sm font-heading font-black uppercase tracking-wider border-2 border-neutral-950 shadow-[4px_4px_0px_0px_#000] hover:shadow-[5px_5px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none transition-all cursor-pointer"
             >
               <span>Join Now</span>
 
@@ -668,7 +668,7 @@ export default function PricingPage() {
 
                 <button
                   type="submit"
-                  className="bg-comet-orange hover:bg-comet-orange-hover text-white border-2 border-neutral-950 px-4 rounded-xl font-heading font-black text-[10px] uppercase tracking-wider shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
+                  className="bg-comet-orange hover:bg-comet-orange-hover text-neutral-950 border-2 border-neutral-950 px-4 rounded-xl font-heading font-black text-[10px] uppercase tracking-wider shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
                 >
                   Join
                 </button>
