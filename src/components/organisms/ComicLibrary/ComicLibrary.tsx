@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { useLibrary, useDeleteComic } from '@/hooks/useLibrary';
+import { useLibrary } from '@/hooks/useLibrary';
 import { useComicParser } from '@/hooks/useComicParser';
 import { useFavorites } from '@/hooks/useFavorites';
 import { DashboardComicCard, ComicCardSkeleton } from '@/components/molecules/DashboardComicCard';
@@ -12,7 +12,6 @@ import { PWAInstallPrompt } from '@/components/atoms/PWAInstallPrompt';
 export function ComicLibrary() {
   const { data: libraryData, isLoading, error: fetchError, refetch } = useLibrary();
   const comics = libraryData?.data ?? [];
-  const { mutate: deleteComic, isPending: isDeleting } = useDeleteComic();
   const { parseComic, isParsing, progress, error: parseError } = useComicParser();
   const { toggleFavorite } = useFavorites();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -52,7 +51,7 @@ export function ComicLibrary() {
       <section
         className={`relative flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-3xl transition-colors ${
           isDragging
-            ? 'border-blue-500 bg-blue-500/10'
+            ? 'border-comet-accent bg-comet-accent/10'
             : 'border-neutral-700 bg-neutral-900/50 hover:bg-neutral-800'
         }`}
         onDragOver={handleDragOver}
@@ -72,8 +71,13 @@ export function ComicLibrary() {
         />
 
         {isParsing ? (
-          <div className="flex flex-col items-center gap-3 text-blue-400">
-            <Loader2 size={32} className="animate-spin" />
+          <div
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+            className="flex flex-col items-center gap-3 text-blue-400"
+          >
+            <Loader2 size={32} className="animate-spin" aria-hidden="true" />
             <p className="font-medium animate-pulse">
               Parsing {progress ? `${progress.page} / ${progress.total}` : 'Comic'}...
             </p>

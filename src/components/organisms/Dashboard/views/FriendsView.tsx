@@ -1,48 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
-
-import { getErrorMessage } from '@/lib/errors';
-
-import {
-  ChevronLeft,
-  MessageSquare,
-  UserPlus,
-  UserMinus,
-  Check,
-  X,
-  Globe,
-  Search,
-  UserCheck,
-  Loader2,
-  Users,
-  Mail,
-  Send,
-  Sparkles,
-  Zap,
-  BookOpen,
-  MessageCircle,
-  Trophy,
-} from 'lucide-react';
-
-import Image from 'next/image';
-
-import { formatTimeAgo } from '@/lib/format';
-
-import { motion, AnimatePresence } from 'framer-motion';
-
-import { useSession } from 'next-auth/react';
-
-import {
-  useFriends,
-  useFriendRequests,
-  useUserSearch,
-  useSendFriendRequest,
-  useHandleFriendRequest,
-  useRemoveFriend,
-  useInviteFriend,
-  useUserProfile,
-  useDirectMessages,
-  useSendDirectMessage,
-} from '@/hooks/useFriends';
+import { useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
+import { useFriends, useFriendRequests } from '@/hooks/useFriends';
 
 import { FriendsList } from './friends/FriendsList';
 
@@ -60,9 +18,7 @@ import { ProfileDrawer } from './friends/ProfileDrawer';
 
 import { DirectMessageDrawer } from './friends/DirectMessageDrawer';
 
-import { useNotification } from '@/components/atoms/Toast';
-
-import { useComicComments, useReadingClubs } from '@/hooks/useSocialFeatures';
+import { useReadingClubs } from '@/hooks/useSocialFeatures';
 
 interface FriendsViewProps {
   setActiveView: (view: string) => void;
@@ -88,10 +44,6 @@ export const FriendsView = ({ setActiveView }: FriendsViewProps) => {
   const [selectedDMId, setSelectedDMId] = useState<string | null>(null);
 
   const [selectedDMName, setSelectedDMName] = useState<string | null>(null);
-
-  const { data: session } = useSession();
-
-  const { triggerNotification } = useNotification();
 
   const { data: friends } = useFriends();
 

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { validateSession } from '@/lib/auth-utils';
 import { db } from '@/lib/db';
-import { getCache, setCache, genCacheKey } from '@/lib/cache';
+import { getCache, setCache } from '@/lib/cache';
 import { logger } from '@/lib/logger';
 
 /**

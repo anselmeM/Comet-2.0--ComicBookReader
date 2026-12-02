@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 p-12">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-12 outline-none">
           {children}
         </main>
       </div>

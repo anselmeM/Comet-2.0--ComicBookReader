@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "node scripts/prisma-provider-switch.js && npx prisma generate && next dev -p 3100",
     "build": "node scripts/prisma-provider-switch.js && npx prisma generate && node scripts/prisma-migrate.js && next build",
-    "db:push": "node scripts/prisma-provider-switch.js && npx prisma db push --accept-data-loss",
+    "db:push": "node scripts/prisma-provider-switch.js && npx prisma db push",
+    "db:push:force": "node scripts/prisma-provider-switch.js && npx prisma db push --accept-data-loss",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -70,6 +71,7 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.60.0",
     "@testing-library/dom": "^10.4.1",
@@ -77,16 +79,16 @@
     "@testing-library/react": "^16.3.2",
     "@types/swagger-ui-react": "^5.18.0",
     "@vitejs/plugin-react": "^5.1.4",
-    "@vitest/coverage-v8": "^4.0.18",
+    "@vitest/coverage-v8": "4.1.8",
     "eslint": "^9.39.4",
-    "eslint-config-next": "16.2.1",
+    "eslint-config-next": "16.4.1",
     "husky": "^9.1.7",
     "jsdom": "^29.0.2",
     "lint-staged": "^17.0.7",
     "prettier": "^3.8.4",
     "prisma": "^5.22.0",
     "vercel": "^56.4.1",
-    "vitest": "^4.0.18"
+    "vitest": "4.1.8"
   },
   "overrides": {
     "@types/react": "19.2.14",

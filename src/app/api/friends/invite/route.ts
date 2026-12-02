@@ -4,7 +4,6 @@ import { db } from '@/lib/db';
 import { z } from 'zod';
 import nodemailer from 'nodemailer';
 import { rateLimit } from '@/lib/rate-limit';
-import { getClientIp } from '@/lib/request-ip';
 import { logger } from '@/lib/logger';
 
 import { InviteSchema } from '@/types/schemas';
@@ -15,7 +14,6 @@ import { InviteSchema } from '@/types/schemas';
 export const POST = withAuth(async (req: Request, context, session) => {
   try {
     // Rate limiting (Phase 2)
-    const ip = getClientIp(req);
     const limiter = await rateLimit(`invite_${session.user.id}`, 5, 60 * 60 * 1000); // 5 per hour
 
     if (limiter.isLimited) {

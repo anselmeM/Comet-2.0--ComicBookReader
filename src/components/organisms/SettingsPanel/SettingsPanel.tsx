@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 
 import { useSession, signOut } from 'next-auth/react';
 
@@ -12,35 +12,22 @@ import { useSubscription } from '@/hooks/useSubscription';
 
 import { clearRuntimeCaches } from '@/lib/clear-client-caches';
 
-import NextImage from 'next/image';
-
 import {
-  Trash2,
   Smartphone,
-  HardDrive,
   Monitor,
   BookOpen,
-  RefreshCw,
-  User,
-  Camera,
   Loader2,
-  Save,
   File,
   AlignRight,
   ChevronLeft,
   CreditCard,
   Sparkles,
-  Download,
-  Upload,
-  Keyboard,
   LogOut,
 } from 'lucide-react';
 
 import Link from 'next/link';
 
 import { logger } from '@/lib/logger';
-
-import { useSettingsStore } from '@/stores/settingsStore';
 
 import { AchievementsSection } from './AchievementsSection';
 
@@ -132,9 +119,10 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
       <header className="flex items-center gap-6">
         <Link
           href="/library"
+          aria-label="Back to library"
           className="p-4 bg-comet-surface border border-comet-border rounded-2xl hover:bg-comet-surface-2 transition-all text-comet-muted hover:text-comet-accent shadow-sm"
         >
-          <ChevronLeft size={24} />
+          <ChevronLeft size={24} aria-hidden="true" />
         </Link>
 
         <div>
@@ -158,11 +146,18 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
 
         <div className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-comet-text mb-3">
+            <span
+              id="reading-mode-label"
+              className="block text-sm font-medium text-comet-text mb-3"
+            >
               Default Reading Mode
-            </label>
+            </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div
+              role="group"
+              aria-labelledby="reading-mode-label"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+            >
               {[
                 { id: 'single-page', label: 'Single Page', icon: <File size={18} /> },
 
@@ -176,6 +171,7 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
                   key={item.id}
                   type="button"
                   onClick={() => saveReadingPreference(item.id as ReaderMode)}
+                  aria-pressed={mode === item.id}
                   className={`flex items-center gap-3 p-4 min-h-[44px] rounded-xl border transition-all ${
                     mode === item.id
                       ? 'border-comet-accent bg-comet-accent/10 text-comet-accent shadow-[0_0_10px_rgba(124,106,247,0.1)]'
@@ -220,9 +216,15 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-comet-text mb-3">App Theme</label>
+            <span id="app-theme-label" className="block text-sm font-medium text-comet-text mb-3">
+              App Theme
+            </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div
+              role="group"
+              aria-labelledby="app-theme-label"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+            >
               {[
                 { id: 'dark', label: 'Dark', bg: 'bg-zinc-950', border: 'border-zinc-800' },
 
@@ -234,6 +236,9 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
                   key={item.id}
                   type="button"
                   onClick={() => saveThemePreference(item.id)}
+                  aria-pressed={
+                    session?.user?.theme === item.id || (!session?.user && item.id === 'dark')
+                  }
                   className={`flex items-center flex-col gap-3 p-4 rounded-xl border transition-all ${
                     session?.user?.theme === item.id || (!session?.user && item.id === 'dark')
                       ? 'border-comet-accent ring-2 ring-comet-accent/20'
@@ -290,9 +295,9 @@ export function SettingsPanel({ earnedBadgeIds = [] }: SettingsPanelProps) {
             ) : (
               <Link
                 href="/pricing"
-                className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-blue-500 hover:to-purple-500 transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)]"
+                className="flex items-center gap-2 bg-comet-accent text-neutral-950 px-6 py-3 rounded-xl hover:bg-comet-accent-hover transition-all shadow-[0_0_20px_rgba(139,124,246,0.3)]"
               >
-                <Sparkles size={18} />
+                <Sparkles size={18} aria-hidden="true" />
 
                 <span className="font-bold">Upgrade Plan</span>
               </Link>

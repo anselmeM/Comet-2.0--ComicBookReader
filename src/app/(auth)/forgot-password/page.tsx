@@ -43,16 +43,16 @@ export default function ForgotPasswordPage() {
       {/* Background effects */}
       <div className="absolute inset-0 z-0">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-comet-accent/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-comet-orange/10 rounded-full blur-3xl" />
       </div>
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="w-full max-w-md relative z-10"
       >
-        <Link 
+        <Link
           href="/login"
           className="flex items-center gap-2 text-zinc-400 hover:text-white mb-8 transition-colors"
         >
@@ -61,7 +61,7 @@ export default function ForgotPasswordPage() {
         </Link>
 
         <div className="bg-zinc-900/40 backdrop-blur-xl border border-zinc-800/50 p-8 rounded-3xl shadow-2xl">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.1 }}
@@ -74,7 +74,7 @@ export default function ForgotPasswordPage() {
           </motion.div>
 
           {message && (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               className="mb-6 p-4 bg-green-500/10 border border-green-500/20 rounded-xl text-green-400 text-sm"
@@ -84,9 +84,10 @@ export default function ForgotPasswordPage() {
           )}
 
           {error && (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
+              role="alert"
               className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm"
             >
               {error}
@@ -99,7 +100,10 @@ export default function ForgotPasswordPage() {
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" size={20} />
+                <Mail
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"
+                  size={20}
+                />
                 <input
                   id="email"
                   type="email"

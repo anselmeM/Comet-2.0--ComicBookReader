@@ -132,10 +132,14 @@ export async function PATCH(req: Request) {
         try {
           await headObjectSize(comic.storageKey);
         } catch (storageError) {
-          logger.warn('[Storage] Upload verification failed', {
-            comicId,
-            storageKey: comic.storageKey,
-          });
+          logger.warn(
+            '[Storage] Upload verification failed',
+            {
+              comicId,
+              storageKey: comic.storageKey,
+            },
+            storageError instanceof Error ? storageError : undefined,
+          );
           return NextResponse.json(
             { error: 'Uploaded object not found in storage' },
             { status: 409 },

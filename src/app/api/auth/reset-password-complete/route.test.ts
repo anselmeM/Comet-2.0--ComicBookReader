@@ -1,7 +1,9 @@
+// @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { POST } from './route';
 import { db } from '@/lib/db';
 import { rateLimit } from '@/lib/rate-limit';
+import { createUserFixture } from '@/test/api-helpers';
 import { createNotification } from '@/lib/notifications';
 import bcrypt from 'bcryptjs';
 
@@ -58,10 +60,9 @@ describe('POST /api/auth/reset-password-complete', () => {
   }
 
   it('should return 200 when valid token, email and password are provided', async () => {
-    vi.mocked(db.user.findFirst).mockResolvedValue({
-      id: 'user-1',
-      email: 'user@example.com',
-    } as any);
+    vi.mocked(db.user.findFirst).mockResolvedValue(
+      createUserFixture({ id: 'user-1', email: 'user@example.com' }),
+    );
 
     const req = buildRequest({
       email: 'user@example.com',
@@ -76,10 +77,9 @@ describe('POST /api/auth/reset-password-complete', () => {
   });
 
   it('should hash new password and update user record', async () => {
-    vi.mocked(db.user.findFirst).mockResolvedValue({
-      id: 'user-1',
-      email: 'user@example.com',
-    } as any);
+    vi.mocked(db.user.findFirst).mockResolvedValue(
+      createUserFixture({ id: 'user-1', email: 'user@example.com' }),
+    );
 
     const req = buildRequest({
       email: 'user@example.com',
@@ -107,10 +107,9 @@ describe('POST /api/auth/reset-password-complete', () => {
   });
 
   it('should create a security notification after password change', async () => {
-    vi.mocked(db.user.findFirst).mockResolvedValue({
-      id: 'user-1',
-      email: 'user@example.com',
-    } as any);
+    vi.mocked(db.user.findFirst).mockResolvedValue(
+      createUserFixture({ id: 'user-1', email: 'user@example.com' }),
+    );
 
     const req = buildRequest({
       email: 'user@example.com',
@@ -236,10 +235,9 @@ describe('POST /api/auth/reset-password-complete', () => {
   });
 
   it('should rate limit by IP address', async () => {
-    vi.mocked(db.user.findFirst).mockResolvedValue({
-      id: 'user-1',
-      email: 'user@example.com',
-    } as any);
+    vi.mocked(db.user.findFirst).mockResolvedValue(
+      createUserFixture({ id: 'user-1', email: 'user@example.com' }),
+    );
 
     const req = new Request('http://localhost:3100/api/auth/reset-password-complete', {
       method: 'POST',
@@ -259,10 +257,9 @@ describe('POST /api/auth/reset-password-complete', () => {
   });
 
   it('should query for user with hashed token and non-expired expiry', async () => {
-    vi.mocked(db.user.findFirst).mockResolvedValue({
-      id: 'user-1',
-      email: 'user@example.com',
-    } as any);
+    vi.mocked(db.user.findFirst).mockResolvedValue(
+      createUserFixture({ id: 'user-1', email: 'user@example.com' }),
+    );
 
     const req = buildRequest({
       email: 'user@example.com',

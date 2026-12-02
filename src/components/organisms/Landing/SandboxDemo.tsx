@@ -132,8 +132,6 @@ async function createMockCbzFile(): Promise<File> {
 export default function SandboxDemo() {
   // Sandbox state
 
-  const [sandboxFile, setSandboxFile] = useState<File | null>(null);
-
   const [sandboxPages, setSandboxPages] = useState<ComicPage[]>([]);
 
   const [sandboxIsParsing, setSandboxIsParsing] = useState(false);
@@ -240,8 +238,6 @@ export default function SandboxDemo() {
 
     setSandboxShowPanels(false);
 
-    setSandboxFile(file);
-
     let hashingTime = 0;
 
     let decompressionTime = 0;
@@ -340,7 +336,7 @@ export default function SandboxDemo() {
       const mockFile = await createMockCbzFile();
 
       await handleSandboxParse(mockFile);
-    } catch (err) {
+    } catch {
       setSandboxError('Failed to generate mock sample.');
 
       setSandboxIsParsing(false);
@@ -621,7 +617,7 @@ export default function SandboxDemo() {
                     onClick={() => setSandboxShowPanels(!sandboxShowPanels)}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-heading font-black uppercase tracking-widest transition-all ${
                       sandboxShowPanels
-                        ? 'bg-comet-orange text-white border-2 border-black shadow-[3px_3px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]'
+                        ? 'bg-comet-orange text-neutral-950 border-2 border-black shadow-[3px_3px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]'
                         : 'bg-neutral-900 text-neutral-400 border-2 border-neutral-855 hover:text-white'
                     }`}
                   >
@@ -641,8 +637,6 @@ export default function SandboxDemo() {
                     setSandboxPages([]);
 
                     setSandboxMetrics(null);
-
-                    setSandboxFile(null);
                   }}
                   className="p-2.5 text-neutral-500 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all"
                   title="Clear Sandbox"

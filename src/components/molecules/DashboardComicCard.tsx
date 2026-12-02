@@ -191,15 +191,18 @@ export function DashboardComicCard({
 
     if (comic.isPinned) {
       return (
-        <div className={`${badgeBase} bg-blue-600/90 text-white shadow-blue-500/20`} title="Pinned for offline reading">
-          <Pin size={9} />
+        <div
+          className={`${badgeBase} bg-comet-ink/90 border border-comet-accent/40`}
+          title="Pinned for offline reading"
+        >
+          <Pin size={9} aria-hidden="true" />
           <span>Pinned</span>
         </div>
       );
     }
     if (comic.syncStatus === 'SYNCED') {
       return (
-        <div className={`${badgeBase} bg-green-500/80`}>
+        <div className={`${badgeBase} bg-comet-success/90`}>
           <Check size={9} strokeWidth={3} />
           <span>Synced</span>
         </div>
@@ -207,7 +210,7 @@ export function DashboardComicCard({
     }
     if (comic.syncStatus === 'PENDING') {
       return (
-        <div className={`${badgeBase} bg-amber-500/80 animate-pulse`}>
+        <div className={`${badgeBase} bg-comet-warning/90 animate-pulse`}>
           <Loader2 size={9} className="animate-spin" />
           <span>Syncing</span>
         </div>
@@ -215,7 +218,7 @@ export function DashboardComicCard({
     }
     if (comic.syncStatus === 'ERROR') {
       return (
-        <div className={`${badgeBase} bg-red-500/80`}>
+        <div className={`${badgeBase} bg-comet-error/90`}>
           <AlertCircle size={9} />
           <span>Error</span>
         </div>
@@ -269,7 +272,7 @@ export function DashboardComicCard({
             {renderSyncBadge()}
 
             <div className="absolute bottom-0 left-0 w-full h-1 bg-black/40">
-              <div className="h-full bg-blue-500" style={{ width: `${progressPercent}%` }} />
+              <div className="h-full bg-comet-accent" style={{ width: `${progressPercent}%` }} />
             </div>
 
             <div className="absolute top-2 right-2 flex flex-col gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
@@ -370,12 +373,12 @@ export function DashboardComicCard({
       style={style}
       role={isEditMode ? 'button' : 'region'}
       tabIndex={isEditMode ? 0 : undefined}
-      className={`group relative flex flex-col bg-white overflow-hidden shadow-lg border transition-all cursor-pointer ${cardRadius} ${
+      className={`group relative flex flex-col bg-comet-surface overflow-hidden shadow-lg border transition-all cursor-pointer ${cardRadius} ${
         isDragging ? 'opacity-50 scale-105 z-50' : 'hover:shadow-xl hover:-translate-y-1'
       } ${
         isSelected
           ? 'border-blue-500 ring-2 ring-blue-500/20'
-          : 'border-neutral-100 hover:border-neutral-700'
+          : 'border-comet-border hover:border-comet-accent/60'
       }`}
       onClick={handleClick}
       onKeyDown={(e) => {
@@ -402,12 +405,12 @@ export function DashboardComicCard({
             <button
               onClick={handleFavoriteClick}
               disabled={isTogglingFav}
-              className="p-1.5 bg-white/90 rounded-xl shadow-lg hover:bg-white text-neutral-600 transition-all disabled:opacity-50"
+              className="p-1.5 touch-target bg-white/90 rounded-xl shadow-lg hover:bg-white text-neutral-600 transition-all disabled:opacity-50"
               title={isFav ? 'Remove from favorites' : 'Add to favorites'}
               aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
             >
               {isTogglingFav ? (
-                <Loader2 size={16} className="animate-spin text-neutral-400" />
+                <Loader2 size={16} className="animate-spin text-neutral-600" />
               ) : (
                 <Heart size={16} className={`${isFav ? 'text-red-500 fill-red-500' : ''}`} />
               )}
@@ -417,7 +420,7 @@ export function DashboardComicCard({
           <button
             onClick={handleEnrich}
             disabled={enrichment.isPending}
-            className="hidden md:flex p-1.5 bg-white/90 rounded-xl shadow-lg hover:bg-white text-blue-500 transition-all disabled:opacity-50"
+            className="hidden md:flex p-1.5 touch-target bg-white/90 rounded-xl shadow-lg hover:bg-white text-blue-500 transition-all disabled:opacity-50"
             title="Enrich metadata"
             aria-label="Enrich metadata"
           >
@@ -431,7 +434,7 @@ export function DashboardComicCard({
           {comic.isLocallyAvailable && comic.syncStatus !== 'SYNCED' && onSyncToCloud && (
             <button
               onClick={handleSyncClick}
-              className="hidden md:flex p-1.5 bg-white/90 rounded-xl shadow-lg hover:bg-white text-green-600 transition-all"
+              className="hidden md:flex p-1.5 touch-target bg-white/90 rounded-xl shadow-lg hover:bg-white text-comet-success transition-all"
               title={comic.syncStatus === 'ERROR' ? 'Retry cloud sync' : 'Sync to Cloud'}
               aria-label={comic.syncStatus === 'ERROR' ? 'Retry cloud sync' : 'Sync to Cloud'}
             >
@@ -441,7 +444,7 @@ export function DashboardComicCard({
 
           <button
             onClick={handleMetadataClick}
-            className="hidden md:flex p-1.5 bg-white/90 rounded-xl shadow-lg hover:bg-white text-neutral-600 transition-all"
+            className="hidden md:flex p-1.5 touch-target bg-white/90 rounded-xl shadow-lg hover:bg-white text-neutral-600 transition-all"
             title="Edit details"
             aria-label="Edit details"
           >
@@ -451,7 +454,7 @@ export function DashboardComicCard({
           {comic.syncStatus === 'SYNCED' && !comic.isLocallyAvailable && (
             <button
               onClick={handleRestoreClick}
-              className="p-1.5 bg-blue-500 rounded-xl shadow-lg hover:bg-blue-600 text-white transition-all animate-pulse"
+              className="p-1.5 touch-target bg-comet-accent rounded-xl shadow-lg hover:bg-comet-accent-hover text-white transition-all animate-pulse"
               title="Restore from Cloud"
               aria-label="Restore from Cloud"
             >
@@ -467,11 +470,11 @@ export function DashboardComicCard({
           <p className="text-[10px] font-black text-white uppercase tracking-widest leading-tight">
             Missing Locally
             <br />
-            <span className="text-blue-400">Cloud Sync Available</span>
+            <span className="text-comet-accent">Cloud Sync Available</span>
           </p>
           <button
             onClick={handleRestoreClick}
-            className="bg-blue-500 text-white px-4 py-2 rounded-xl font-black text-[9px] uppercase tracking-widest hover:bg-blue-600 transition-all shadow-xl shadow-blue-500/20"
+            className="bg-comet-accent text-white px-4 py-2 rounded-xl font-black text-[9px] uppercase tracking-widest hover:bg-comet-accent-hover transition-all shadow-xl shadow-comet-accent/20"
           >
             Download Now
           </button>
@@ -495,7 +498,7 @@ export function DashboardComicCard({
         )}
         <div className="absolute bottom-0 left-0 w-full h-1 bg-neutral-900/50">
           <div
-            className="h-full bg-blue-500 rounded-r-full"
+            className="h-full bg-comet-accent rounded-r-full"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -510,16 +513,16 @@ export function DashboardComicCard({
       </div>
 
       <div className={`${paddingClass} flex flex-col ${gapClass}`}>
-        <h3 className={`${titleSizeClass} font-bold text-neutral-800 line-clamp-2 mb-0.5`}>
+        <h3 className={`${titleSizeClass} font-bold text-comet-text line-clamp-2 mb-0.5`}>
           {comic.title}
         </h3>
-        <p className={`${authorSizeClass} text-neutral-500 font-medium line-clamp-1`}>
+        <p className={`${authorSizeClass} text-comet-muted font-medium line-clamp-1`}>
           {comic.author || 'Unknown Artist'}
         </p>
 
         {/* Dynamic Detail Toggles */}
         {(showPageCount || showYear || showProgress) && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[10px] font-bold text-neutral-600 uppercase tracking-wider">
             {showPageCount && <span>{comic.pageCount} Pages</span>}
             {showPageCount && showYear && comic.year && <span className="text-neutral-300">•</span>}
             {showYear && comic.year && <span>{comic.year}</span>}
@@ -576,11 +579,11 @@ export function ComicCardSkeleton({
   }
 
   return (
-    <div className="bg-white rounded-3xl overflow-hidden shadow-lg border border-neutral-100 animate-pulse">
-      <div className="aspect-[2/3] bg-neutral-100" />
+    <div className="bg-comet-surface rounded-3xl overflow-hidden shadow-lg border border-comet-border animate-pulse">
+      <div className="aspect-[2/3] bg-comet-surface-2" />
       <div className="p-4 space-y-2">
-        <div className="h-4 bg-neutral-100 rounded-md w-3/4" />
-        <div className="h-3 bg-neutral-50 rounded-md w-1/2" />
+        <div className="h-4 bg-comet-surface-2 rounded-md w-3/4" />
+        <div className="h-3 bg-comet-surface-2/70 rounded-md w-1/2" />
       </div>
     </div>
   );

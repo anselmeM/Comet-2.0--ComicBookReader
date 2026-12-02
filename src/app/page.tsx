@@ -6,24 +6,18 @@ import dynamic from 'next/dynamic';
 
 import { useSession } from 'next-auth/react';
 
-import { logger } from '@/lib/logger';
-
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 import { useState, useEffect, useRef } from 'react';
 
 import {
   Zap,
-  CloudOff,
-  Shield,
   Rocket,
   ArrowRight,
   Menu,
   X,
   Users,
-  MessageSquare,
   Layers,
-  Check,
   Sparkles as SparklesIcon,
 } from 'lucide-react';
 
@@ -319,7 +313,7 @@ export default function Home() {
                 >
                   <Link
                     href="/register"
-                    className="inline-flex items-center justify-center rounded-xl bg-comet-orange hover:bg-comet-orange-hover border-2 border-neutral-950 px-5 py-2.5 text-xs font-heading font-black uppercase tracking-wider text-white shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none transition-all focus-visible:outline-2 focus-visible:outline-white cursor-pointer"
+                    className="inline-flex items-center justify-center rounded-xl bg-comet-orange hover:bg-comet-orange-hover border-2 border-neutral-950 px-5 py-2.5 text-xs font-heading font-black uppercase tracking-wider text-neutral-950 shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none transition-all focus-visible:outline-2 focus-visible:outline-neutral-950 cursor-pointer"
                   >
                     Sign up
                   </Link>
@@ -366,7 +360,7 @@ export default function Home() {
 
                       <Link
                         href="/register"
-                        className="block w-full text-center px-4 py-2.5 mt-1 rounded-xl text-xs font-heading font-black uppercase tracking-wider bg-comet-orange text-white hover:bg-comet-orange-hover border border-black shadow-[2px_2px_0px_0px_#000] transition-colors"
+                        className="block w-full text-center px-4 py-2.5 mt-1 rounded-xl text-xs font-heading font-black uppercase tracking-wider bg-comet-orange text-neutral-950 hover:bg-comet-orange-hover border border-black shadow-[2px_2px_0px_0px_#000] transition-colors"
                         onClick={() => setMobileMenuOpen(false)}
                       >
                         Sign up
@@ -400,7 +394,11 @@ export default function Home() {
 
       {/* ── Hero Section ───────────────────────────────────────────────── */}
 
-      <main className="relative z-10 max-w-7xl mx-auto px-6 pt-16 pb-24 md:px-12 lg:px-24">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative z-10 max-w-7xl mx-auto px-6 pt-16 pb-24 md:px-12 lg:px-24 outline-none"
+      >
         <div
           className="flex flex-col lg:flex-row items-center justify-between gap-16"
           ref={heroRef}
@@ -460,7 +458,7 @@ export default function Home() {
                   >
                     <Link
                       href="/register"
-                      className="flex h-14 w-full sm:w-auto items-center justify-center gap-3 rounded-xl bg-comet-orange hover:bg-comet-orange-hover px-8 text-sm font-heading font-black uppercase tracking-wider text-white border-2 border-neutral-950 shadow-[4px_4px_0px_0px_#000] hover:shadow-[5px_5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
+                      className="flex h-14 w-full sm:w-auto items-center justify-center gap-3 rounded-xl bg-comet-orange hover:bg-comet-orange-hover px-8 text-sm font-heading font-black uppercase tracking-wider text-neutral-950 border-2 border-neutral-950 shadow-[4px_4px_0px_0px_#000] hover:shadow-[5px_5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
                     >
                       Start Reading
                     </Link>
@@ -472,7 +470,7 @@ export default function Home() {
                   >
                     <Link
                       href="/library"
-                      className="flex h-14 w-full sm:w-auto items-center justify-center gap-3 rounded-xl bg-comet-orange hover:bg-comet-orange-hover px-8 text-sm font-heading font-black uppercase tracking-wider text-white border-2 border-neutral-950 shadow-[4px_4px_0px_0px_#000] hover:shadow-[5px_5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
+                      className="flex h-14 w-full sm:w-auto items-center justify-center gap-3 rounded-xl bg-comet-orange hover:bg-comet-orange-hover px-8 text-sm font-heading font-black uppercase tracking-wider text-neutral-950 border-2 border-neutral-950 shadow-[4px_4px_0px_0px_#000] hover:shadow-[5px_5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
                     >
                       Enter Library
                     </Link>
@@ -518,7 +516,7 @@ export default function Home() {
                   Sci-Fi
                 </span>
 
-                <span className="text-[8px] font-mono text-neutral-500">Vol. 12</span>
+                <span className="text-[8px] font-mono text-neutral-400">Vol. 12</span>
               </div>
 
               <div className="flex-1 flex flex-col justify-center items-center text-center my-2 bg-gradient-to-br from-orange-500/10 to-transparent rounded-xl border border-white/5 relative overflow-hidden">
@@ -534,7 +532,7 @@ export default function Home() {
                   STAR ROVER
                 </h4>
 
-                <p className="text-[9px] text-neutral-500 font-medium mt-0.5">By Kepler Studios</p>
+                <p className="text-[9px] text-neutral-400 font-medium mt-0.5">By Kepler Studios</p>
               </div>
             </motion.div>
 
@@ -557,7 +555,7 @@ export default function Home() {
                   60 FPS
                 </div>
 
-                <div className="text-[8px] font-mono text-neutral-500 uppercase tracking-wider mt-1">
+                <div className="text-[8px] font-mono text-neutral-400 uppercase tracking-wider mt-1">
                   Worker Parsing
                 </div>
               </div>
@@ -578,13 +576,13 @@ export default function Home() {
                   Manga
                 </span>
 
-                <span className="text-[8px] font-mono text-neutral-500">RTL</span>
+                <span className="text-[8px] font-mono text-neutral-400">RTL</span>
               </div>
 
               <div className="flex-1 flex flex-col justify-center items-center text-center my-2 border border-dashed border-neutral-800 rounded-xl relative">
                 <Layers size={20} className="text-neutral-600 mb-1" />
 
-                <span className="text-[8px] font-mono text-neutral-500 uppercase">
+                <span className="text-[8px] font-mono text-neutral-400 uppercase">
                   Dual Spreads
                 </span>
               </div>
@@ -594,7 +592,7 @@ export default function Home() {
                   OUTLAW CITY
                 </h4>
 
-                <p className="text-[9px] text-neutral-500 font-medium mt-0.5">Page 23 / 210</p>
+                <p className="text-[9px] text-neutral-400 font-medium mt-0.5">Page 23 / 210</p>
               </div>
             </motion.div>
           </div>

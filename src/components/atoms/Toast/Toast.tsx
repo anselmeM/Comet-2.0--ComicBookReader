@@ -41,6 +41,23 @@ export function useNotification() {
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const timersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const durationsRef = useRef<Record<string, number>>({});
+
+  const scheduleRemoval = useCallback((id: string, duration: number) => {
+    timersRef.current[id] = setTimeout(() => {
+      delete timersRef.current[id];
+      delete durationsRef.current[id];
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, duration);
+  }, []);
+
+  const clearRemoval = useCallback((id: string) => {
+    const timer = timersRef.current[id];
+    if (timer) {
+      clearTimeout(timer);
+      delete timersRef.current[id];
+    }
+  }, []);
 
   const triggerNotification = useCallback(
     (message: string, type: ToastType = 'info', action?: ToastAction, duration?: number) => {
@@ -53,61 +70,59 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       setToasts((prev) => [...prev, { id, message, type, action }]);
       // Auto-dismiss after the specified duration. Track the timer so it can be
       // cleared on manual dismiss or provider unmount (no orphan setState).
-      const timer = setTimeout(() => {
-        delete timersRef.current[id];
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, toastDuration);
-      timersRef.current[id] = timer;
+      durationsRef.current[id] = toastDuration;
+      scheduleRemoval(id, toastDuration);
     },
-    [],
+    [scheduleRemoval],
   );
 
   const removeToast = useCallback((id: string) => {
-    const timer = timersRef.current[id];
-    if (timer) {
-      clearTimeout(timer);
-      delete timersRef.current[id];
-    }
+    clearRemoval(id);
+    delete durationsRef.current[id];
     setToasts((prev) => prev.filter((t) => t.id !== id));
-  }, []);
+  }, [clearRemoval]);
 
   // Clear all pending timers on unmount to avoid setState-after-unmount
   useEffect(() => {
     return () => {
       Object.values(timersRef.current).forEach((t) => clearTimeout(t));
       timersRef.current = {};
+      durationsRef.current = {};
     };
   }, []);
 
   const getIcon = (type: ToastType) => {
     switch (type) {
       case 'success':
-        return <CheckCircle className="text-green-400" size={20} />;
+        return <CheckCircle className="text-comet-success" size={20} aria-hidden="true" />;
       case 'error':
-        return <AlertCircle className="text-red-400" size={20} />;
+        return <AlertCircle className="text-comet-error" size={20} aria-hidden="true" />;
       case 'warning':
-        return <AlertTriangle className="text-amber-400" size={20} />;
+        return <AlertTriangle className="text-comet-warning" size={20} aria-hidden="true" />;
       default:
-        return <Info className="text-blue-400" size={20} />;
+        return <Info className="text-comet-accent" size={20} aria-hidden="true" />;
     }
   };
 
   const getBgColor = (type: ToastType) => {
     switch (type) {
       case 'success':
-        return 'bg-green-500/10 border-green-500/20';
+        return 'bg-comet-success/10 border-comet-success/20';
       case 'error':
-        return 'bg-red-500/10 border-red-500/20';
+        return 'bg-comet-error/10 border-comet-error/20';
       case 'warning':
-        return 'bg-amber-500/10 border-amber-500/20';
+        return 'bg-comet-warning/10 border-comet-warning/20';
       default:
-        return 'bg-blue-500/10 border-blue-500/20';
+        return 'bg-comet-accent/10 border-comet-accent/20';
     }
   };
 
   return (
     <NotificationContext.Provider value={{ triggerNotification }}>
       {children}
+      {/* Each toast carries its own live region (role="status" polite, role="alert"
+          assertive for errors) so it is announced on insert without a duplicate
+          announcement from a second wrapping live region. */}
       <div className="fixed bottom-4 right-4 z-[300] flex flex-col gap-2">
         <AnimatePresence>
           {toasts.map((toast) => (
@@ -116,10 +131,23 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
               initial={{ opacity: 0, x: 50, scale: 0.9 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 50, scale: 0.9 }}
+              // Pause the auto-dismiss while the user is reading or focused on it
+              // (WCAG 2.2.1 — timing must be adjustable for this content).
+              onMouseEnter={() => clearRemoval(toast.id)}
+              onMouseLeave={() =>
+                scheduleRemoval(toast.id, durationsRef.current[toast.id] ?? 3000)
+              }
+              onFocus={() => clearRemoval(toast.id)}
+              onBlur={() => scheduleRemoval(toast.id, durationsRef.current[toast.id] ?? 3000)}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl border backdrop-blur-xl shadow-lg min-w-[300px] ${getBgColor(toast.type)}`}
             >
               {getIcon(toast.type)}
-              <p className="text-sm text-white flex-1">{toast.message}</p>
+              <p
+                role={toast.type === 'error' ? 'alert' : 'status'}
+                className="text-sm text-white flex-1"
+              >
+                {toast.message}
+              </p>
               {toast.action && (
                 <button
                   onClick={() => {
@@ -133,9 +161,10 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
               )}
               <button
                 onClick={() => removeToast(toast.id)}
+                aria-label="Dismiss notification"
                 className="text-zinc-400 hover:text-white transition-colors"
               >
-                <X size={16} />
+                <X size={16} aria-hidden="true" />
               </button>
             </motion.div>
           ))}

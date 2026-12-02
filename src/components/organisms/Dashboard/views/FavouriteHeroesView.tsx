@@ -22,17 +22,17 @@ export const FavouriteHeroesView = ({
       <div className="flex items-center gap-6">
         <button
           onClick={() => setActiveView('dashboard')}
-          className="p-4 bg-white border border-neutral-100 rounded-2xl hover:bg-neutral-50 transition-all text-neutral-400 hover:text-comet-accent shadow-sm"
+          className="p-4 bg-comet-surface border border-comet-border rounded-2xl hover:bg-comet-surface-2 transition-all text-neutral-600 hover:text-comet-accent shadow-sm"
         >
           <ChevronLeft size={24} />
         </button>
 
         <div>
-          <h2 className="text-3xl md:text-4xl font-black text-neutral-900 tracking-tighter italic">
+          <h2 className="text-3xl md:text-4xl font-black text-comet-text tracking-tighter italic">
             Favourite Heroes
           </h2>
 
-          <p className="text-sm font-bold text-neutral-400 uppercase tracking-widest mt-1">
+          <p className="text-sm font-bold text-neutral-600 uppercase tracking-widest mt-1">
             Discover your top rated characters
           </p>
         </div>
@@ -69,7 +69,7 @@ export const FavouriteHeroesView = ({
               {hero.name}
             </h4>
 
-            <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">
+            <p className="text-[10px] font-black text-neutral-600 uppercase tracking-widest">
               {hero.count} Comics
             </p>
           </div>

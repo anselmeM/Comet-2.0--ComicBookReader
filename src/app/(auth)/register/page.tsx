@@ -87,30 +87,36 @@ function RegisterForm() {
   const nameRef = useRef<HTMLInputElement>(null);
 
   // Framer Motion variants
-
+  // Under prefers-reduced-motion the entry animation collapses to a plain fade:
+  // no stagger, no slide, no spring. `isReduced` used to be computed and never
+  // read, so the form animated regardless of the user's setting.
   const containerVariants = {
     hidden: { opacity: 0 },
 
     visible: {
       opacity: 1,
 
-      transition: {
-        staggerChildren: 0.1,
+      transition: isReduced
+        ? { duration: 0 }
+        : {
+            staggerChildren: 0.1,
 
-        delayChildren: 0.1,
-      },
+            delayChildren: 0.1,
+          },
     },
   };
 
   const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
+    hidden: isReduced ? { opacity: 0 } : { y: 20, opacity: 0 },
 
     visible: {
       y: 0,
 
       opacity: 1,
 
-      transition: { type: 'spring' as const, stiffness: 300, damping: 24 },
+      transition: isReduced
+        ? { duration: 0 }
+        : { type: 'spring' as const, stiffness: 300, damping: 24 },
     },
   };
 
@@ -282,7 +288,7 @@ function RegisterForm() {
               <motion.div
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="absolute -top-2 -right-2 w-10 h-10 bg-comet-orange text-white rounded-full flex items-center justify-center font-heading font-black text-lg border-2 border-neutral-950 shadow-[2px_2px_0px_0px_#000]"
+                className="absolute -top-2 -right-2 w-10 h-10 bg-comet-orange text-neutral-950 rounded-full flex items-center justify-center font-heading font-black text-lg border-2 border-neutral-950 shadow-[2px_2px_0px_0px_#000]"
               >
                 {name.charAt(0).toUpperCase()}
               </motion.div>
@@ -305,11 +311,12 @@ function RegisterForm() {
         {errorMsg && (
           <motion.div
             variants={itemVariants}
-            className="mb-6 p-4 bg-red-500/10 border-2 border-red-500/30 rounded-xl flex items-start gap-3"
+            role="alert"
+            className="mb-6 p-4 bg-comet-error/10 border-2 border-comet-error/30 rounded-xl flex items-start gap-3"
           >
-            <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-comet-error shrink-0 mt-0.5" aria-hidden="true" />
 
-            <p className="text-sm text-red-200 font-semibold">{errorMsg}</p>
+            <p className="text-sm text-comet-error font-semibold">{errorMsg}</p>
           </motion.div>
         )}
 
@@ -333,6 +340,7 @@ function RegisterForm() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="What should we call you?"
+                aria-label="Display name"
                 className="block w-full pl-11 pr-4 py-3 bg-neutral-900/50 border-2 border-neutral-850 hover:border-comet-lime/40 focus:border-comet-lime rounded-xl text-white placeholder-neutral-500 transition-all outline-none font-medium focus:ring-2 focus:ring-comet-lime/10"
                 required
                 disabled={loading}
@@ -351,6 +359,7 @@ function RegisterForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
+                aria-label="Email address"
                 className="block w-full pl-11 pr-4 py-3 bg-neutral-900/50 border-2 border-neutral-850 hover:border-comet-lime/40 focus:border-comet-lime rounded-xl text-white placeholder-neutral-500 transition-all outline-none font-medium focus:ring-2 focus:ring-comet-lime/10"
                 required
                 disabled={loading}
@@ -369,6 +378,7 @@ function RegisterForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Create a password"
+                aria-label="Password"
                 className="block w-full pl-11 pr-12 py-3 bg-neutral-900/50 border-2 border-neutral-855 hover:border-comet-lime/40 focus:border-comet-lime rounded-xl text-white placeholder-neutral-500 transition-all outline-none font-medium focus:ring-2 focus:ring-comet-lime/10"
                 required
                 minLength={12}
@@ -424,11 +434,13 @@ function RegisterForm() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm your password"
+                aria-label="Confirm password"
+                aria-invalid={Boolean(confirmPassword) && password !== confirmPassword}
                 className={`block w-full pl-11 pr-20 py-3 bg-neutral-900/50 border-2 rounded-xl text-white placeholder-neutral-500 focus:ring-2 focus:border-transparent transition-all outline-none font-medium ${
                   confirmPassword && password !== confirmPassword
-                    ? 'border-red-500/70 focus:ring-red-500/20'
+                    ? 'border-comet-error/70 focus:ring-comet-error/20'
                     : confirmPassword && password === confirmPassword
-                      ? 'border-green-500/70 focus:ring-green-500/20'
+                      ? 'border-comet-success/70 focus:ring-comet-success/20'
                       : 'border-neutral-850 focus:border-comet-lime focus:ring-comet-lime/10'
                 }`}
                 required
@@ -455,11 +467,17 @@ function RegisterForm() {
                 </button>
 
                 {confirmPassword && (
-                  <div>
+                  <div aria-live="polite">
                     {password === confirmPassword ? (
-                      <Check size={18} className="text-comet-lime" />
+                      <>
+                        <Check size={18} className="text-comet-lime" aria-hidden="true" />
+                        <span className="sr-only">Passwords match</span>
+                      </>
                     ) : (
-                      <X size={18} className="text-red-500" />
+                      <>
+                        <X size={18} className="text-comet-error" aria-hidden="true" />
+                        <span className="sr-only">Passwords do not match</span>
+                      </>
                     )}
                   </div>
                 )}
@@ -494,7 +512,7 @@ function RegisterForm() {
             </div>
 
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-neutral-950 px-3 text-neutral-500 rounded-full border-2 border-neutral-850">
+              <span className="bg-neutral-950 px-3 text-neutral-400 rounded-full border-2 border-neutral-850">
                 Or continue with
               </span>
             </div>
@@ -583,7 +601,7 @@ function RegisterForm() {
         </div>
 
         <motion.div variants={itemVariants} className="mt-8 text-center">
-          <p className="text-neutral-500 text-sm">
+          <p className="text-comet-muted text-sm">
             Already have an account?{' '}
             <Link
               href="/login"

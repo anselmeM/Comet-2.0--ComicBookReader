@@ -1,11 +1,8 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  BookOpen,
-  Zap,
-  Sparkles,
   ArrowRight,
   ArrowLeft,
   UploadCloud,
@@ -29,7 +26,7 @@ type ThemeType = 'dark' | 'light' | 'sepia';
 import { WelcomeStep } from './steps/WelcomeStep';
 
 export default function OnboardingClient() {
-  const { data: session, update } = useSession();
+  const { update } = useSession();
   const router = useRouter();
 
   // Onboarding Step State (1: Welcome, 2: Preferences, 3: Optional Upload)
@@ -133,8 +130,8 @@ export default function OnboardingClient() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-black p-4 relative overflow-hidden text-white">
       {/* Background Orbs */}
-      <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] left-[-10%] w-[50%] h-[50%] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] bg-comet-accent/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-20%] left-[-10%] w-[50%] h-[50%] bg-comet-orange/10 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Main Container */}
       <div className="w-full max-w-2xl relative z-10 bg-zinc-900/30 backdrop-blur-2xl border border-zinc-800/80 rounded-[2.5rem] p-8 md:p-12 shadow-2xl overflow-hidden">
@@ -342,7 +339,7 @@ export default function OnboardingClient() {
                   </div>
                 ) : uploadedFileName && !parseError ? (
                   <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center mx-auto text-green-400">
+                    <div className="w-12 h-12 rounded-full bg-comet-success/10 border border-comet-success/30 flex items-center justify-center mx-auto text-comet-success">
                       <Check className="w-6 h-6" />
                     </div>
                     <div>
@@ -374,8 +371,11 @@ export default function OnboardingClient() {
               </div>
 
               {parseError && (
-                <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+                <div className="p-4 bg-comet-error/10 border border-comet-error/20 rounded-2xl flex items-start gap-3">
+                  <AlertCircle
+                    className="w-5 h-5 text-comet-error shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
                   <p className="text-xs text-red-200">{parseError}</p>
                 </div>
               )}

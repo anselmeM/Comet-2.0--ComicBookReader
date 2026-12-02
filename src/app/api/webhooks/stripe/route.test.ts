@@ -433,6 +433,40 @@ describe('POST /api/webhooks/stripe', () => {
     });
   });
 
+  it('does not grant PREMIUM to an active subscription on an unconfigured price', async () => {
+    const previousPriceId = process.env.STRIPE_PREMIUM_PRICE_ID;
+    process.env.STRIPE_PREMIUM_PRICE_ID = 'price_premium_monthly';
+    const mockEvent = {
+      id: 'evt_sub_updated_unconfigured_price',
+      type: 'customer.subscription.updated',
+      data: {
+        object: {
+          id: 'sub_unconfigured_price',
+          status: 'active',
+          items: { data: [{ price: { id: 'price_internal' } }] },
+        },
+      },
+    };
+
+    vi.mocked(stripe.webhooks.constructEvent).mockReturnValue(mockEvent as any);
+
+    try {
+      const response = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
+
+      expect(response.status).toBe(200);
+      expect(db.user.updateMany).toHaveBeenCalledWith({
+        where: { stripeSubscriptionId: 'sub_unconfigured_price' },
+        data: { plan: 'FREE' },
+      });
+    } finally {
+      if (previousPriceId === undefined) {
+        delete process.env.STRIPE_PREMIUM_PRICE_ID;
+      } else {
+        process.env.STRIPE_PREMIUM_PRICE_ID = previousPriceId;
+      }
+    }
+  });
+
   it('downgrades to FREE on invoice.payment_failed for an inactive subscription', async () => {
     const mockEvent = {
       id: 'evt_payment_failed',
@@ -454,6 +488,22 @@ describe('POST /api/webhooks/stripe', () => {
       where: { stripeSubscriptionId: 'sub_past_due' },
       data: { plan: 'FREE' },
     });
+  });
+
+  it('acknowledges invoice.payment_failed without a subscription', async () => {
+    const mockEvent = {
+      id: 'evt_payment_failed_without_subscription',
+      type: 'invoice.payment_failed',
+      data: { object: { id: 'in_failed_without_subscription', subscription: null } },
+    };
+
+    vi.mocked(stripe.webhooks.constructEvent).mockReturnValue(mockEvent as any);
+
+    const response = await POST(buildRequest(JSON.stringify(mockEvent), 'valid_signature'));
+
+    expect(response.status).toBe(200);
+    expect(stripe.subscriptions.retrieve).not.toHaveBeenCalled();
+    expect(db.user.updateMany).not.toHaveBeenCalled();
   });
 
   it('keeps PREMIUM on invoice.payment_failed while Stripe is still retrying (past_due)', async () => {

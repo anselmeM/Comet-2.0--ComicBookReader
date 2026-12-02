@@ -45,7 +45,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             </button>
             <button
               onClick={() => reset()}
-              className="flex-1 py-3 px-5 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold transition-all text-sm shadow-lg shadow-blue-500/20"
+              className="flex-1 py-3 px-5 bg-comet-accent hover:bg-comet-accent-hover rounded-xl font-bold transition-all text-sm shadow-lg shadow-comet-accent/20"
             >
               Recover App
             </button>

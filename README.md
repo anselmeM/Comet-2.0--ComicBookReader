@@ -36,7 +36,7 @@ A modern, offline-first comic book reader built with Next.js, featuring a beauti
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.9+
 - npm or yarn
 
 ### Installation
@@ -54,7 +54,7 @@ npm install
 
 3. Set up the database:
 ```bash
-npx prisma db push
+npm run db:push
 ```
 
 4. Start the development server:
@@ -203,6 +203,10 @@ npm run test:e2e   # Playwright end-to-end tests
 npm run db:push    # Sync the Prisma schema to the database (SQLite local dev)
 npx prisma studio  # Browse the database
 ```
+
+`npm run db:push` preserves Prisma's data-loss warnings. Only use
+`npm run db:push:force` after reviewing the proposed schema changes and backing up
+the database; it explicitly accepts potentially destructive changes.
 
 ## CI/CD
 

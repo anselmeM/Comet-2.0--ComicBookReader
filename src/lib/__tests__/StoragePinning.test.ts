@@ -1,11 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { openDB } from 'idb';
-import {
-  pinCachedComic,
-  clearUnpinnedParsedComics,
-  setCachedComic,
-  getCachedComic,
-} from '../idb';
+import { pinCachedComic, clearUnpinnedParsedComics } from '../idb';
 
 vi.mock('idb', () => ({
   openDB: vi.fn(),
@@ -42,10 +37,13 @@ describe('StoragePinning and Selective Clear (IndexedDB)', () => {
 
     await pinCachedComic('comic-1', true, 'user-1');
     expect(mockDb.get).toHaveBeenCalledWith('comics', 'comic-1');
-    expect(mockDb.put).toHaveBeenCalledWith('comics', expect.objectContaining({
-      comicId: 'comic-1',
-      isPinned: true,
-    }));
+    expect(mockDb.put).toHaveBeenCalledWith(
+      'comics',
+      expect.objectContaining({
+        comicId: 'comic-1',
+        isPinned: true,
+      }),
+    );
   });
 
   it('clearUnpinnedParsedComics deletes only unpinned items', async () => {

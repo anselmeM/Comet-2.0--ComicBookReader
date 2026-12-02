@@ -93,7 +93,7 @@ export const PricingCards = ({ tiers, isLoading }: PricingCardsProps) => {
                 <div
                   className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-lg border border-neutral-950 ${
                     tier.highlight
-                      ? 'bg-comet-orange text-white shadow-[1px_1px_0px_0px_#000]'
+                      ? 'bg-comet-orange text-neutral-950 shadow-[1px_1px_0px_0px_#000]'
                       : 'bg-neutral-800 text-neutral-400'
                   }`}
                 >
@@ -111,7 +111,7 @@ export const PricingCards = ({ tiers, isLoading }: PricingCardsProps) => {
               disabled={isLoading || tier.disabled}
               className={`w-full py-4 rounded-xl font-heading font-black text-xs uppercase tracking-wider transition-all active:scale-[0.98] flex items-center justify-center gap-3 border-2 border-neutral-950 cursor-pointer ${
                 tier.highlight
-                  ? 'bg-comet-orange text-white hover:bg-comet-orange-hover shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] disabled:bg-comet-orange/50 disabled:pointer-events-none'
+                  ? 'bg-comet-orange text-neutral-950 hover:bg-comet-orange-hover shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] disabled:bg-comet-orange/50 disabled:pointer-events-none'
                   : 'bg-white text-neutral-950 hover:bg-neutral-100 shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] disabled:bg-neutral-900 disabled:text-neutral-500 disabled:pointer-events-none'
               }`}
             >
@@ -142,7 +142,7 @@ export const PricingCards = ({ tiers, isLoading }: PricingCardsProps) => {
               href={tier.href ?? '#'}
               className={`w-full py-4 rounded-xl font-heading font-black text-xs uppercase tracking-wider transition-all active:scale-[0.98] text-center flex items-center justify-center gap-3 border-2 border-neutral-950 cursor-pointer ${
                 tier.highlight
-                  ? 'bg-comet-orange text-white hover:bg-comet-orange-hover shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000]'
+                  ? 'bg-comet-orange text-neutral-950 hover:bg-comet-orange-hover shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000]'
                   : 'bg-white text-neutral-950 hover:bg-neutral-100 shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000]'
               }`}
             >

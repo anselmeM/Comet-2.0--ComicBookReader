@@ -153,7 +153,7 @@ export const ProfileSection = () => {
               <button
                 type="submit"
                 disabled={isSaving || name === session?.user?.name}
-                className="flex items-center gap-2 bg-comet-accent text-white px-4 py-3 min-h-[44px] rounded-xl hover:bg-comet-accent-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 bg-comet-accent text-neutral-950 px-4 py-3 min-h-[44px] rounded-xl hover:bg-comet-accent-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSaving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
                 <span>Save</span>

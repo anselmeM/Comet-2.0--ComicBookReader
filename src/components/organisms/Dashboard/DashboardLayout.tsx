@@ -131,7 +131,6 @@ export function DashboardLayout(props: DashboardLayoutProps) {
     onFileSelect,
     onRestoreFromCloud,
     onSyncToCloud,
-    onBulkDelete,
 
     pagination,
 
@@ -172,13 +171,11 @@ export function DashboardLayout(props: DashboardLayoutProps) {
 
   const [showFilters, setShowFilters] = useState(false);
 
-  const [isMoveMenuOpen, setIsMoveMenuOpen] = useState(false);
-
   const [showNotifications, setShowNotifications] = useState(false);
 
   const { toggleFavorite } = useFavorites();
 
-  const { collections, addItem } = useCollections();
+  const { collections } = useCollections();
 
   const { handleCheckout, handlePortal, isLoading: isSubscriptionLoading } = useSubscription();
 
@@ -306,7 +303,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
   };
 
   return (
-    <div className="h-screen w-screen flex bg-neutral-50 font-sans text-neutral-800 selection:bg-comet-accent/100 selection:text-white overflow-hidden">
+    <div className="h-screen w-screen flex bg-comet-bg font-sans text-comet-text selection:bg-comet-accent/100 selection:text-white overflow-hidden">
       <DashboardSidebar
         isOpen={isSidebarOpen}
         activeView={activeView}
@@ -314,7 +311,11 @@ export function DashboardLayout(props: DashboardLayoutProps) {
         onToggle={() => setIsSidebarOpen(!isSidebarOpen)}
       />
 
-      <main className="flex-1 flex flex-col bg-white overflow-hidden relative">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 flex flex-col bg-comet-bg overflow-hidden relative outline-none"
+      >
         <DashboardHeader
           searchQuery={searchQuery || ''}
           onSearchChange={onSearchChange || (() => {})}
@@ -351,7 +352,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
           }}
         />
 
-        <div className="flex-1 overflow-y-auto no-scrollbar relative z-0 p-4 md:p-12 pb-24 md:pb-0 bg-neutral-50/50">
+        <div className="flex-1 overflow-y-auto no-scrollbar relative z-0 p-4 md:p-12 pb-24 md:pb-0 bg-comet-bg">
           <AnimatePresence mode="wait">
             {searchResults ? (
               <SearchResultsView

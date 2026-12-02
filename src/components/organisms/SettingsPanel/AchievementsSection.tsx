@@ -38,7 +38,7 @@ export function AchievementsSection({ earnedBadgeIds }: AchievementsSectionProps
             href="/settings/achievements"
             className="flex items-center gap-2 bg-comet-surface-2 border border-comet-border text-comet-text px-6 py-3 rounded-xl hover:bg-comet-surface transition-all"
           >
-            <Trophy size={18} />
+            <Trophy size={18} aria-hidden="true" />
             <span>View All Badges</span>
           </Link>
         </div>

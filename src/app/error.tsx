@@ -11,9 +11,13 @@ interface ErrorProps {
 export default function ErrorBoundary({ error, reset }: ErrorProps) {
   useEffect(() => {
     // Log the error to our structured logger
-    logger.error('Application segment crash caught by Error Boundary', {
-      digest: error.digest,
-    }, error);
+    logger.error(
+      'Application segment crash caught by Error Boundary',
+      {
+        digest: error.digest,
+      },
+      error,
+    );
   }, [error]);
 
   return (
@@ -28,7 +32,7 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
             An unexpected error occurred in this section of the app.
           </p>
         </div>
-        
+
         {process.env.NODE_ENV !== 'production' && (
           <div className="text-left bg-black/40 p-4 rounded-xl font-mono text-xs overflow-auto max-h-40 border border-neutral-900 text-red-400/80">
             {error.message}
@@ -45,7 +49,7 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
           </button>
           <button
             onClick={() => reset()}
-            className="flex-1 py-3 px-5 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold transition-all text-sm shadow-lg shadow-blue-500/20"
+            className="flex-1 py-3 px-5 bg-comet-accent hover:bg-comet-accent-hover rounded-xl font-bold transition-all text-sm shadow-lg shadow-comet-accent/20"
           >
             Try Again
           </button>

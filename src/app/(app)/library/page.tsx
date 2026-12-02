@@ -10,14 +10,12 @@ import { useLibrary, useDeleteComic } from '@/hooks/useLibrary';
 import { useCloudSync } from '@/hooks/useCloudSync';
 import { getAllCachedComicsMetadata } from '@/lib/idb';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { ComicDTO } from '@/types';
 import { useNotification } from '@/components/atoms/Toast';
 import { logger } from '@/lib/logger';
 import { useDebounce } from '@/hooks/useDebounce';
 
 export default function LibraryPage() {
-  const router = useRouter();
   const { parseComic, isParsing, progress } = useComicParser();
   const {
     downloadFromCloud,
@@ -199,10 +197,10 @@ export default function LibraryPage() {
 
   if (sessionStatus === 'loading' || (isLoading && !libraryData)) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-300 via-purple-200 to-pink-200 flex items-center justify-center">
-        <div className="bg-white p-8 rounded-3xl shadow-xl flex flex-col items-center gap-4">
-          <Loader2 size={48} className="text-blue-500 animate-spin" />
-          <p className="text-gray-600 font-medium">Loading your library...</p>
+      <div className="min-h-screen bg-comet-bg flex items-center justify-center">
+        <div className="bg-comet-surface p-8 rounded-3xl shadow-xl flex flex-col items-center gap-4">
+          <Loader2 size={48} className="text-comet-accent animate-spin" />
+          <p className="text-comet-muted font-medium">Loading your library...</p>
         </div>
       </div>
     );
@@ -212,7 +210,7 @@ export default function LibraryPage() {
     const errorMessage =
       error instanceof Error ? getErrorMessage(error) : 'Could not connect to the server';
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-300 via-purple-200 to-pink-200 flex items-center justify-center text-comet-text">
+      <div className="min-h-screen bg-comet-bg flex items-center justify-center text-comet-text">
         <div className="bg-comet-surface p-8 rounded-3xl shadow-xl flex flex-col items-center gap-4 max-w-md text-center border border-comet-border">
           <Library size={32} className="text-red-500 mx-auto" />
           <h2 className="text-xl font-bold">Failed to load library</h2>
@@ -233,7 +231,7 @@ export default function LibraryPage() {
       <div
         className={`fixed bottom-8 right-8 z-50 transition-all ${isDragging ? 'scale-100 opacity-100' : 'scale-0 opacity-0'}`}
       >
-        <div className="bg-blue-500 text-white px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3">
+        <div className="bg-comet-accent text-white px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3">
           <UploadCloud size={24} />
           <span className="font-semibold">Drop comic file here</span>
         </div>
@@ -250,7 +248,7 @@ export default function LibraryPage() {
       {isParsing && (
         <div className="fixed inset-0 bg-black/80 z-[200] flex items-center justify-center">
           <div className="bg-neutral-900 p-8 rounded-3xl text-center border border-neutral-800">
-            <Loader2 size={48} className="text-blue-500 animate-spin mx-auto mb-4" />
+            <Loader2 size={48} className="text-comet-accent animate-spin mx-auto mb-4" />
             <p className="text-white font-medium">
               {isCloudDownloading
                 ? 'Downloading from Cloud...'

@@ -3,7 +3,6 @@ import { db } from '@/lib/db';
 import { logger } from '@/lib/logger';
 import crypto from 'crypto';
 import { rateLimit } from '@/lib/rate-limit';
-import { z } from 'zod';
 import { resetPasswordRequestSchema } from '@/lib/validations';
 
 export async function POST(req: NextRequest) {

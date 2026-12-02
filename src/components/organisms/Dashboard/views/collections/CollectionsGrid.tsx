@@ -50,7 +50,7 @@ function renderListSyncBadge(syncStatus?: string) {
 
   if (syncStatus === 'SYNCED') {
     return (
-      <div className={`${badgeBase} bg-green-500/10 text-green-600 border border-green-500/20`}>
+      <div className={`${badgeBase} bg-comet-success/10 text-comet-success border border-comet-success/20`}>
         <Check size={9} strokeWidth={3} />
 
         <span>Synced</span>
@@ -61,7 +61,7 @@ function renderListSyncBadge(syncStatus?: string) {
   if (syncStatus === 'PENDING') {
     return (
       <div
-        className={`${badgeBase} bg-amber-500/10 text-amber-600 border border-amber-500/20 animate-pulse`}
+        className={`${badgeBase} bg-comet-warning/10 text-comet-warning border border-comet-warning/20 animate-pulse`}
       >
         <Loader2 size={9} className="animate-spin" />
 
@@ -173,8 +173,16 @@ export const CollectionsGrid = ({
 
   if (isLoadingCollection) {
     return (
-      <div className="py-20 flex flex-col items-center gap-4">
-        <div className="w-12 h-12 border-4 border-comet-accent border-t-transparent rounded-full animate-spin" />
+      <div
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        className="py-20 flex flex-col items-center gap-4"
+      >
+        <div
+          className="w-12 h-12 border-4 border-comet-accent border-t-transparent rounded-full animate-spin"
+          aria-hidden="true"
+        />
 
         <p className="text-sm font-black text-neutral-300 uppercase tracking-widest">
           Loading Collection...
@@ -185,14 +193,14 @@ export const CollectionsGrid = ({
 
   if (comics.length === 0) {
     return (
-      <div className="col-span-full py-40 text-center bg-white/50 rounded-[3rem] border-2 border-dashed border-neutral-100">
+      <div className="col-span-full py-40 text-center bg-comet-surface/50 rounded-[3rem] border-2 border-dashed border-comet-border">
         <BookOpen size={64} className="mx-auto mb-4 text-neutral-200" />
 
-        <h4 className="text-xl font-black text-neutral-400 uppercase tracking-tighter italic">
+        <h4 className="text-xl font-black text-neutral-600 uppercase tracking-tighter italic">
           This collection is empty
         </h4>
 
-        <p className="text-neutral-400 mt-2">
+        <p className="text-neutral-600 mt-2">
           Add comics to this collection using the bulk action menu.
         </p>
       </div>
@@ -275,7 +283,7 @@ export const CollectionsGrid = ({
   return (
     <div
       ref={parentRef}
-      className="overflow-y-auto pr-2 h-[65vh] border border-neutral-150 rounded-[2rem] bg-white shadow-inner scrollbar-thin relative"
+      className="overflow-y-auto pr-2 h-[65vh] border border-comet-border rounded-[2rem] bg-comet-surface shadow-inner scrollbar-thin relative"
     >
       <div className="min-w-[800px] w-full">
         <div className="sticky top-0 bg-neutral-900 text-white flex items-center px-6 py-4 font-bold text-xs uppercase tracking-widest z-30 select-none">
@@ -317,7 +325,7 @@ export const CollectionsGrid = ({
                 key={virtualItem.key}
                 data-index={virtualItem.index}
                 ref={rowVirtualizerList.measureElement}
-                className={`absolute top-0 left-0 w-full flex items-center px-6 py-3 border-b border-neutral-100 hover:bg-neutral-50 transition-colors ${
+                className={`absolute top-0 left-0 w-full flex items-center px-6 py-3 border-b border-comet-border hover:bg-comet-surface-2 transition-colors ${
                   isSelected ? 'bg-comet-accent/6' : ''
                 }`}
                 style={{
@@ -358,14 +366,14 @@ export const CollectionsGrid = ({
                         unoptimized
                       />
                     ) : (
-                      <BookOpen size={16} className="text-neutral-400 absolute inset-0 m-auto" />
+                      <BookOpen size={16} className="text-neutral-600 absolute inset-0 m-auto" />
                     )}
                   </div>
 
                   <div className="flex flex-col truncate">
                     <Link
                       href={`/reader/${comic.id}`}
-                      className="font-bold text-sm text-neutral-800 hover:text-comet-accent truncate"
+                      className="font-bold text-sm text-comet-text hover:text-comet-accent truncate"
                     >
                       {comic.title}
                     </Link>

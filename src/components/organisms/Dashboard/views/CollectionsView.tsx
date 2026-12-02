@@ -1,39 +1,14 @@
 'use client';
 
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState } from 'react';
 
 import { getErrorMessage } from '@/lib/errors';
 
-import {
-  ChevronLeft,
-  ChevronRight,
-  Folder,
-  BookOpen,
-  Edit3,
-  Plus,
-  Trash2,
-  X,
-  LayoutGrid,
-  List,
-  Eye,
-  AlignLeft,
-  Columns,
-  BookOpenCheck,
-  Check,
-  AlertCircle,
-  CloudOff,
-  Circle,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, BookOpen, Edit3, Plus, Trash2 } from 'lucide-react';
 
-import { DashboardComic, DashboardComicCard } from '@/components/molecules/DashboardComicCard';
+import type { DashboardComic } from '@/components/molecules/DashboardComicCard';
 
-import {
-  DndContext,
-  closestCenter,
-  SensorDescriptor,
-  SensorOptions,
-  useDroppable,
-} from '@dnd-kit/core';
+import { DndContext, closestCenter, SensorDescriptor, SensorOptions } from '@dnd-kit/core';
 
 import { useCollections } from '@/hooks/useCollections';
 
@@ -48,8 +23,6 @@ import { CollectionsGrid } from './collections/CollectionsGrid';
 import { useStats } from '@/hooks/useStats';
 
 import { useResetProgress, useUpdateProgress } from '@/hooks/useLibrary';
-
-import { motion, AnimatePresence } from 'framer-motion';
 
 import { Flame, Clock, Trophy } from 'lucide-react';
 
@@ -100,8 +73,7 @@ export const CollectionsView = ({
 
   sensors,
 }: CollectionsViewProps) => {
-  const { collections, createCollection, deleteCollection, useCollection, addItem } =
-    useCollections();
+  const { collections, deleteCollection, useCollection, addItem } = useCollections();
 
   const { data: userStats, isLoading: isStatsLoading } = useStats();
 
@@ -130,20 +102,6 @@ export const CollectionsView = ({
   const [showYear, setShowYear] = useState<boolean>(true);
 
   const [showProgress, setShowProgress] = useState<boolean>(true);
-
-  // Resize Listener to calculate columns dynamically for virtual grid
-
-  const [windowWidth, setWindowWidth] = useState(
-    typeof window !== 'undefined' ? window.innerWidth : 1200,
-  );
-
-  useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-
-    window.addEventListener('resize', handleResize);
-
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   // Format time spent
 
@@ -295,17 +253,17 @@ export const CollectionsView = ({
           <div className="flex items-center gap-6">
             <button
               onClick={() => setActiveView('dashboard')}
-              className="p-4 bg-white border border-neutral-100 rounded-2xl hover:bg-neutral-50 transition-all text-neutral-400 hover:text-comet-accent shadow-sm"
+              className="p-4 bg-comet-surface border border-comet-border rounded-2xl hover:bg-comet-surface-2 transition-all text-comet-muted hover:text-comet-accent shadow-sm"
             >
               <ChevronLeft size={24} />
             </button>
 
             <div>
-              <h2 className="text-3xl md:text-4xl font-black text-neutral-900 tracking-tighter italic">
+              <h2 className="text-3xl md:text-4xl font-black text-comet-text tracking-tighter italic">
                 My Collections
               </h2>
 
-              <p className="text-sm font-bold text-neutral-400 uppercase tracking-widest mt-1">
+              <p className="text-sm font-bold text-comet-muted uppercase tracking-widest mt-1">
                 Manage and organize your library
               </p>
             </div>
@@ -329,7 +287,7 @@ export const CollectionsView = ({
               </div>
 
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center">
+                <div className="w-10 h-10 bg-comet-surface/20 backdrop-blur-md rounded-xl flex items-center justify-center">
                   <Flame size={20} className="text-white" />
                 </div>
 
@@ -346,55 +304,55 @@ export const CollectionsView = ({
               </div>
             </div>
 
-            <div className="bg-white p-4 sm:p-6 rounded-[2rem] border border-neutral-100 shadow-sm flex flex-col justify-between group hover:border-comet-accent/40 transition-colors">
+            <div className="bg-comet-surface p-4 sm:p-6 rounded-[2rem] border border-comet-border shadow-sm flex flex-col justify-between group hover:border-comet-accent/40 transition-colors">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 bg-comet-accent/10 rounded-xl flex items-center justify-center text-comet-accent group-hover:scale-110 transition-transform">
                   <BookOpen size={20} />
                 </div>
 
-                <span className="text-xs font-black uppercase tracking-widest text-neutral-400">
+                <span className="text-xs font-black uppercase tracking-widest text-comet-muted">
                   Pages Read
                 </span>
               </div>
 
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-neutral-900 tracking-tighter">
+                <h4 className="text-3xl md:text-4xl font-black text-comet-text tracking-tighter">
                   {isStatsLoading ? '-' : (userStats?.pagesFlipped || 0).toLocaleString()}
                 </h4>
               </div>
             </div>
 
-            <div className="bg-white p-4 sm:p-6 rounded-[2rem] border border-neutral-100 shadow-sm flex flex-col justify-between group hover:border-green-200 transition-colors">
+            <div className="bg-comet-surface p-4 sm:p-6 rounded-[2rem] border border-comet-border shadow-sm flex flex-col justify-between group hover:border-comet-success/50 transition-colors">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-500 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 bg-comet-success/10 rounded-xl flex items-center justify-center text-comet-success group-hover:scale-110 transition-transform">
                   <Trophy size={20} />
                 </div>
 
-                <span className="text-xs font-black uppercase tracking-widest text-neutral-400">
+                <span className="text-xs font-black uppercase tracking-widest text-comet-muted">
                   Comics Finished
                 </span>
               </div>
 
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-neutral-900 tracking-tighter">
+                <h4 className="text-3xl md:text-4xl font-black text-comet-text tracking-tighter">
                   {isStatsLoading ? '-' : userStats?.comicsFinished || 0}
                 </h4>
               </div>
             </div>
 
-            <div className="bg-white p-4 sm:p-6 rounded-[2rem] border border-neutral-100 shadow-sm flex flex-col justify-between group hover:border-purple-200 transition-colors">
+            <div className="bg-comet-surface p-4 sm:p-6 rounded-[2rem] border border-comet-border shadow-sm flex flex-col justify-between group hover:border-comet-accent/50 transition-colors">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center text-purple-500 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 bg-comet-accent/10 rounded-xl flex items-center justify-center text-comet-accent group-hover:scale-110 transition-transform">
                   <Clock size={20} />
                 </div>
 
-                <span className="text-xs font-black uppercase tracking-widest text-neutral-400">
+                <span className="text-xs font-black uppercase tracking-widest text-comet-muted">
                   Time Spent
                 </span>
               </div>
 
               <div>
-                <h4 className="text-3xl md:text-4xl font-black text-neutral-900 tracking-tighter">
+                <h4 className="text-3xl md:text-4xl font-black text-comet-text tracking-tighter">
                   {isStatsLoading ? '-' : formatTime(userStats?.timeSpentSeconds || 0)}
                 </h4>
               </div>
@@ -406,52 +364,47 @@ export const CollectionsView = ({
 
         <div className="space-y-6 pt-4">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-neutral-400 block mb-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-comet-muted block mb-3">
               Smart Collections (Drag here to categorize)
             </span>
 
             <div className="flex overflow-x-auto no-scrollbar gap-2 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap md:overflow-visible md:gap-4">
               <DroppableCollectionButton
                 id="all-comics"
-                isActive={selectedCollectionId === null}
                 onClick={() => setSelectedCollectionId(null)}
-                className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${!selectedCollectionId ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-white border border-neutral-100 text-neutral-500 hover:border-neutral-300'}`}
+                className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${!selectedCollectionId ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
               >
                 All Comics
               </DroppableCollectionButton>
 
               <DroppableCollectionButton
                 id="smart-unread"
-                isActive={selectedCollectionId === 'smart-unread'}
                 onClick={() => setSelectedCollectionId('smart-unread')}
-                className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-unread' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-white border border-neutral-100 text-neutral-500 hover:border-neutral-300'}`}
+                className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-unread' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
               >
                 Unread
               </DroppableCollectionButton>
 
               <DroppableCollectionButton
                 id="smart-inprogress"
-                isActive={selectedCollectionId === 'smart-inprogress'}
                 onClick={() => setSelectedCollectionId('smart-inprogress')}
-                className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-inprogress' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-white border border-neutral-100 text-neutral-500 hover:border-neutral-300'}`}
+                className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-inprogress' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
               >
                 In Progress
               </DroppableCollectionButton>
 
               <DroppableCollectionButton
                 id="smart-completed"
-                isActive={selectedCollectionId === 'smart-completed'}
                 onClick={() => setSelectedCollectionId('smart-completed')}
-                className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-completed' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-white border border-neutral-100 text-neutral-500 hover:border-neutral-300'}`}
+                className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-completed' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
               >
                 Completed
               </DroppableCollectionButton>
 
               <DroppableCollectionButton
                 id="smart-recent"
-                isActive={selectedCollectionId === 'smart-recent'}
                 onClick={() => setSelectedCollectionId('smart-recent')}
-                className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-recent' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-white border border-neutral-100 text-neutral-500 hover:border-neutral-300'}`}
+                className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-recent' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
               >
                 Recently Added
               </DroppableCollectionButton>
@@ -459,7 +412,7 @@ export const CollectionsView = ({
           </div>
 
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-neutral-400 block mb-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-comet-muted block mb-3">
               Custom Collections
             </span>
 
@@ -468,9 +421,8 @@ export const CollectionsView = ({
                 <div key={col.id} className="relative group">
                   <DroppableCollectionButton
                     id={`col-${col.id}`}
-                    isActive={selectedCollectionId === col.id}
                     onClick={() => setSelectedCollectionId(col.id)}
-                    className={`px-6 py-3 pr-12 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === col.id ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-white border border-neutral-100 text-neutral-500 hover:border-neutral-300'}`}
+                    className={`px-6 py-3 pr-12 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === col.id ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
                   >
                     {col.name}
 
@@ -493,7 +445,7 @@ export const CollectionsView = ({
               ))}
 
               {collections.length === 0 && (
-                <p className="text-xs text-neutral-400 font-bold italic py-2">
+                <p className="text-xs text-comet-muted font-bold italic py-2">
                   No custom collections created yet.
                 </p>
               )}
@@ -517,9 +469,9 @@ export const CollectionsView = ({
         {/* Collection Grid / List View */}
 
         <section className="space-y-8 pt-4">
-          <div className="flex items-center justify-between border-t border-neutral-100 pt-12">
+          <div className="flex items-center justify-between border-t border-comet-border pt-12">
             <div className="flex items-center gap-6">
-              <h3 className="text-2xl font-black text-neutral-900 tracking-tighter italic">
+              <h3 className="text-2xl font-black text-comet-text tracking-tighter italic">
                 {selectedCollectionId ? currentCollectionData?.name : 'All Comics'}
               </h3>
 
@@ -529,7 +481,7 @@ export const CollectionsView = ({
 
                   setSelectedIds([]);
                 }}
-                className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-neutral-100 text-neutral-400 hover:bg-neutral-200'}`}
+                className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-neutral-100 text-comet-muted hover:bg-neutral-200'}`}
               >
                 <Edit3 size={14} /> {isEditMode ? 'Finish' : 'Edit'}
               </button>
@@ -540,7 +492,7 @@ export const CollectionsView = ({
                 <button
                   onClick={() => onPageChange?.(pagination.page - 1)}
                   disabled={pagination.page <= 1}
-                  className="p-2 hover:bg-white rounded-xl disabled:opacity-20 transition-all"
+                  className="p-2 hover:bg-comet-surface rounded-xl disabled:opacity-20 transition-all"
                 >
                   <ChevronLeft size={16} />
                 </button>
@@ -552,7 +504,7 @@ export const CollectionsView = ({
                 <button
                   onClick={() => onPageChange?.(pagination.page + 1)}
                   disabled={pagination.page >= pagination.totalPages}
-                  className="p-2 hover:bg-white rounded-xl disabled:opacity-20 transition-all"
+                  className="p-2 hover:bg-comet-surface rounded-xl disabled:opacity-20 transition-all"
                 >
                   <ChevronRight size={16} />
                 </button>

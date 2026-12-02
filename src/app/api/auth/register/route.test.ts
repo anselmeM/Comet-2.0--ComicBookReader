@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { POST } from './route';
+import { createInvitationFixture, createUserFixture } from '@/test/api-helpers';
 import { db } from '@/lib/db';
 import { rateLimit } from '@/lib/rate-limit';
 import bcrypt from 'bcryptjs';
@@ -59,11 +60,13 @@ describe('POST /api/auth/register', () => {
 
     vi.mocked(db.invitation.findMany).mockResolvedValue([]);
 
-    vi.mocked(db.user.create).mockResolvedValue({
-      id: 'new-user-id',
-      email: 'test@example.com',
-      name: 'Test User',
-    } as any);
+    vi.mocked(db.user.create).mockResolvedValue(
+      createUserFixture({
+        id: 'new-user-id',
+        email: 'test@example.com',
+        name: 'Test User',
+      }),
+    );
   });
 
   afterEach(() => {
@@ -122,10 +125,9 @@ describe('POST /api/auth/register', () => {
 
   it('should return 409 when email is already registered', async () => {
     process.env.NEXTAUTH_URL = 'http://localhost:3100';
-    vi.mocked(db.user.findUnique).mockResolvedValue({
-      id: 'existing-user',
-      email: 'test@example.com',
-    } as any);
+    vi.mocked(db.user.findUnique).mockResolvedValue(
+      createUserFixture({ id: 'existing-user', email: 'test@example.com' }),
+    );
 
     const req = buildRequest(
       { name: 'Test User', email: 'test@example.com', password: 'StrongP@ssw0rd!' },
@@ -339,9 +341,9 @@ describe('POST /api/auth/register', () => {
     process.env.NEXTAUTH_URL = 'http://localhost:3100';
     vi.mocked(db.user.findUnique).mockResolvedValue(null);
     vi.mocked(db.invitation.findMany).mockResolvedValue([
-      { id: 'inv-1', senderId: 'sender-1', email: 'test@example.com', status: 'PENDING' },
-      { id: 'inv-2', senderId: 'sender-2', email: 'test@example.com', status: 'PENDING' },
-    ] as any);
+      createInvitationFixture({ id: 'inv-1', senderId: 'sender-1' }),
+      createInvitationFixture({ id: 'inv-2', senderId: 'sender-2' }),
+    ]);
 
     const req = buildRequest(
       { name: 'Test User', email: 'test@example.com', password: 'StrongP@ssw0rd!' },

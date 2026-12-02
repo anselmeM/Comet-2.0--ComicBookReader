@@ -50,30 +50,36 @@ function LoginForm() {
   const emailRef = useRef<HTMLInputElement>(null);
 
   // Framer Motion variants
-
+  // Under prefers-reduced-motion the entry animation collapses to a plain fade:
+  // no stagger, no slide, no spring. `isReduced` used to be computed and never
+  // read, so the form animated regardless of the user's setting.
   const containerVariants = {
     hidden: { opacity: 0 },
 
     visible: {
       opacity: 1,
 
-      transition: {
-        staggerChildren: 0.1,
+      transition: isReduced
+        ? { duration: 0 }
+        : {
+            staggerChildren: 0.1,
 
-        delayChildren: 0.1,
-      },
+            delayChildren: 0.1,
+          },
     },
   };
 
   const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
+    hidden: isReduced ? { opacity: 0 } : { y: 20, opacity: 0 },
 
     visible: {
       y: 0,
 
       opacity: 1,
 
-      transition: { type: 'spring' as const, stiffness: 300, damping: 24 },
+      transition: isReduced
+        ? { duration: 0 }
+        : { type: 'spring' as const, stiffness: 300, damping: 24 },
     },
   };
 
@@ -216,7 +222,7 @@ function LoginForm() {
             {email && email.includes('@') ? `Hi, ${email.split('@')[0]}!` : 'Welcome back'}
           </h1>
 
-          <p className="text-neutral-400 text-sm font-medium">
+          <p className="text-comet-muted text-sm font-medium">
             {email && email.includes('@')
               ? 'Great to see you again.'
               : 'Sign in to access your Comet library'}
@@ -226,11 +232,12 @@ function LoginForm() {
         {errorMsg && (
           <motion.div
             variants={itemVariants}
-            className="mb-6 p-4 bg-red-500/10 border-2 border-red-500/30 rounded-xl flex items-start gap-3"
+            role="alert"
+            className="mb-6 p-4 bg-comet-error/10 border-2 border-comet-error/30 rounded-xl flex items-start gap-3"
           >
-            <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-comet-error shrink-0 mt-0.5" aria-hidden="true" />
 
-            <p className="text-sm text-red-200 font-semibold">{errorMsg}</p>
+            <p className="text-sm text-comet-error font-semibold">{errorMsg}</p>
           </motion.div>
         )}
 
@@ -252,6 +259,7 @@ function LoginForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
+                aria-label="Email address"
                 className="block w-full pl-11 pr-4 py-3 bg-neutral-900/50 border-2 border-neutral-850 hover:border-comet-orange/40 focus:border-comet-orange rounded-xl text-white placeholder-neutral-500 transition-all outline-none font-medium focus:ring-2 focus:ring-comet-orange/10"
                 required
                 disabled={loading}
@@ -268,6 +276,7 @@ function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
+                aria-label="Password"
                 className="block w-full pl-11 pr-12 py-3 bg-neutral-900/50 border-2 border-neutral-850 hover:border-comet-orange/40 focus:border-comet-orange rounded-xl text-white placeholder-neutral-500 transition-all outline-none font-medium focus:ring-2 focus:ring-comet-orange/10"
                 required
                 disabled={loading}
@@ -296,7 +305,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-comet-orange hover:bg-comet-orange-hover disabled:bg-comet-orange/50 disabled:cursor-not-allowed text-white font-heading font-black uppercase tracking-wider py-3.5 px-4 border-2 border-neutral-950 rounded-xl transition-all active:scale-[0.98] shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none mt-2 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 bg-comet-orange hover:bg-comet-orange-hover disabled:bg-comet-orange/50 disabled:cursor-not-allowed text-neutral-950 font-heading font-black uppercase tracking-wider py-3.5 px-4 border-2 border-neutral-950 rounded-xl transition-all active:scale-[0.98] shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none mt-2 cursor-pointer"
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
@@ -318,7 +327,7 @@ function LoginForm() {
             </div>
 
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-neutral-950 px-3 text-neutral-500 rounded-full border-2 border-neutral-850">
+              <span className="bg-neutral-950 px-3 text-neutral-400 rounded-full border-2 border-neutral-850">
                 Or continue with
               </span>
             </div>
@@ -407,7 +416,7 @@ function LoginForm() {
         </div>
 
         <motion.div variants={itemVariants} className="mt-8 text-center">
-          <p className="text-neutral-500 text-sm">
+          <p className="text-comet-muted text-sm">
             Don&apos;t have an account?{' '}
             <Link
               href="/register"

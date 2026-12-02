@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { Prisma } from '@prisma/client';
+import { randomUUID } from 'crypto';
 
 import { withAuth } from '@/lib/api-middleware';
 
@@ -138,153 +139,153 @@ export const POST = withAuth(async (req: Request, context, session) => {
 
     const result = await db.$transaction(
       async (tx) => {
-      // 1. Restore User Settings and Streaks
+        // 1. Restore User Settings and Streaks
 
-      if (body.settings || body.streaks) {
-        const userData: Prisma.UserUpdateInput = {};
+        if (body.settings || body.streaks) {
+          const userData: Prisma.UserUpdateInput = {};
 
-        if (body.settings?.defaultReadingMode) {
-          userData.defaultReadingMode = body.settings.defaultReadingMode;
+          if (body.settings?.defaultReadingMode) {
+            userData.defaultReadingMode = body.settings.defaultReadingMode;
+          }
+
+          if (body.settings?.theme) {
+            userData.theme = body.settings.theme;
+          }
+
+          if (body.streaks?.readingStreak !== undefined) {
+            userData.readingStreak = body.streaks.readingStreak;
+          }
+
+          if (body.streaks?.lastReadDate !== undefined) {
+            userData.lastReadDate = body.streaks.lastReadDate
+              ? new Date(body.streaks.lastReadDate)
+              : null;
+          }
+
+          if (Object.keys(userData).length > 0) {
+            await tx.user.update({
+              where: { id: session.user.id },
+
+              data: userData,
+            });
+          }
         }
 
-        if (body.settings?.theme) {
-          userData.theme = body.settings.theme;
-        }
+        // 2. Restore Comic Metadata, Progress, Bookmarks (mapped by filehash)
 
-        if (body.streaks?.readingStreak !== undefined) {
-          userData.readingStreak = body.streaks.readingStreak;
-        }
+        let comicsRestoredCount = 0;
 
-        if (body.streaks?.lastReadDate !== undefined) {
-          userData.lastReadDate = body.streaks.lastReadDate
-            ? new Date(body.streaks.lastReadDate)
-            : null;
-        }
+        if (Array.isArray(body.comicsData)) {
+          for (const item of body.comicsData) {
+            if (!item.filehash) continue;
 
-        if (Object.keys(userData).length > 0) {
-          await tx.user.update({
-            where: { id: session.user.id },
+            // Find the existing comic in the user's library with this filehash
 
-            data: userData,
-          });
-        }
-      }
+            const existingComic = await tx.comic.findUnique({
+              where: {
+                userId_filehash: {
+                  userId: session.user.id,
 
-      // 2. Restore Comic Metadata, Progress, Bookmarks (mapped by filehash)
-
-      let comicsRestoredCount = 0;
-
-      if (Array.isArray(body.comicsData)) {
-        for (const item of body.comicsData) {
-          if (!item.filehash) continue;
-
-          // Find the existing comic in the user's library with this filehash
-
-          const existingComic = await tx.comic.findUnique({
-            where: {
-              userId_filehash: {
-                userId: session.user.id,
-
-                filehash: item.filehash,
-              },
-            },
-          });
-
-          if (existingComic) {
-            comicsRestoredCount++;
-
-            // Update custom metadata
-
-            await tx.comic.update({
-              where: { id: existingComic.id },
-
-              data: {
-                title: item.title ?? undefined,
-
-                series: item.series ?? null,
-
-                issue: item.issue ?? null,
-
-                year: item.year ?? null,
-
-                isFavorite: item.isFavorite ?? false,
-
-                rating: item.rating ?? 0,
-
-                tags: item.tags ?? null,
-
-                metadata: serializeStoredMetadata(item.metadata) ?? Prisma.DbNull,
+                  filehash: item.filehash,
+                },
               },
             });
 
-            // Upsert ReadingProgress
+            if (existingComic) {
+              comicsRestoredCount++;
 
-            if (item.progress) {
-              await tx.readingProgress.upsert({
-                where: {
-                  userId_comicId: {
+              // Update custom metadata
+
+              await tx.comic.update({
+                where: { id: existingComic.id },
+
+                data: {
+                  title: item.title ?? undefined,
+
+                  series: item.series ?? null,
+
+                  issue: item.issue ?? null,
+
+                  year: item.year ?? null,
+
+                  isFavorite: item.isFavorite ?? false,
+
+                  rating: item.rating ?? 0,
+
+                  tags: item.tags ?? null,
+
+                  metadata: serializeStoredMetadata(item.metadata),
+                },
+              });
+
+              // Upsert ReadingProgress
+
+              if (item.progress) {
+                await tx.readingProgress.upsert({
+                  where: {
+                    userId_comicId: {
+                      userId: session.user.id,
+
+                      comicId: existingComic.id,
+                    },
+                  },
+
+                  update: {
+                    lastPage: item.progress.lastPage,
+
+                    totalPages: item.progress.totalPages,
+
+                    zoomLevel: item.progress.zoomLevel ?? 1.0,
+
+                    readStatus: item.progress.readStatus ?? 'UNREAD',
+
+                    totalTimeSpent: item.progress.totalTimeSpent ?? 0,
+
+                    lastReadAt: item.progress.lastReadAt
+                      ? new Date(item.progress.lastReadAt)
+                      : new Date(),
+                  },
+
+                  create: {
                     userId: session.user.id,
 
                     comicId: existingComic.id,
+
+                    lastPage: item.progress.lastPage,
+
+                    totalPages: item.progress.totalPages,
+
+                    zoomLevel: item.progress.zoomLevel ?? 1.0,
+
+                    readStatus: item.progress.readStatus ?? 'UNREAD',
+
+                    totalTimeSpent: item.progress.totalTimeSpent ?? 0,
+
+                    lastReadAt: item.progress.lastReadAt
+                      ? new Date(item.progress.lastReadAt)
+                      : new Date(),
                   },
-                },
+                });
+              }
 
-                update: {
-                  lastPage: item.progress.lastPage,
+              // Keep bookmark imports idempotent on both SQLite and PostgreSQL;
+              // Prisma's skipDuplicates option is not supported by SQLite.
+              if (Array.isArray(item.bookmarks) && item.bookmarks.length > 0) {
+                const updatedAt = new Date();
+                const bookmarkRows = item.bookmarks.map(
+                  (bookmark) =>
+                    Prisma.sql`(${randomUUID()}, ${session.user.id}, ${existingComic.id}, ${bookmark.pageNumber}, ${bookmark.label ?? null}, ${bookmark.note ?? null}, ${updatedAt})`,
+                );
 
-                  totalPages: item.progress.totalPages,
-
-                  zoomLevel: item.progress.zoomLevel ?? 1.0,
-
-                  readStatus: item.progress.readStatus ?? 'UNREAD',
-
-                  totalTimeSpent: item.progress.totalTimeSpent ?? 0,
-
-                  lastReadAt: item.progress.lastReadAt
-                    ? new Date(item.progress.lastReadAt)
-                    : new Date(),
-                },
-
-                create: {
-                  userId: session.user.id,
-
-                  comicId: existingComic.id,
-
-                  lastPage: item.progress.lastPage,
-
-                  totalPages: item.progress.totalPages,
-
-                  zoomLevel: item.progress.zoomLevel ?? 1.0,
-
-                  readStatus: item.progress.readStatus ?? 'UNREAD',
-
-                  totalTimeSpent: item.progress.totalTimeSpent ?? 0,
-
-                  lastReadAt: item.progress.lastReadAt
-                    ? new Date(item.progress.lastReadAt)
-                    : new Date(),
-                },
-              });
-            }
-
-            // One round-trip per comic instead of one per bookmark. Existing
-            // rows are left untouched (skipDuplicates); import restores missing
-            // bookmarks rather than re-writing up to 500 labels per comic.
-            if (Array.isArray(item.bookmarks) && item.bookmarks.length > 0) {
-              await tx.bookmark.createMany({
-                data: item.bookmarks.map((b) => ({
-                  userId: session.user.id,
-                  comicId: existingComic.id,
-                  pageNumber: b.pageNumber,
-                  label: b.label ?? null,
-                  note: b.note ?? null,
-                })),
-                skipDuplicates: true,
-              });
+                await tx.$executeRaw(Prisma.sql`
+                INSERT INTO "Bookmark" ("id", "userId", "comicId", "pageNumber", "label", "note", "updatedAt")
+                VALUES ${Prisma.join(bookmarkRows)}
+                ON CONFLICT ("userId", "comicId", "pageNumber") DO NOTHING
+              `);
+              }
             }
           }
         }
-      }
 
         return { comicsRestoredCount };
       },

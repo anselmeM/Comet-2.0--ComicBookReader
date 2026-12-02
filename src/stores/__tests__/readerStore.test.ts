@@ -17,7 +17,7 @@ describe('readerStore', () => {
   it('opens a comic and sets total pages', () => {
     const { openComic } = useReaderStore.getState();
     openComic('test-id', 10);
-    
+
     const state = useReaderStore.getState();
     expect(state.currentComicId).toBe('test-id');
     expect(state.totalPages).toBe(10);
@@ -26,10 +26,10 @@ describe('readerStore', () => {
   it('navigates forward in single-page mode', () => {
     const { openComic, nextPage } = useReaderStore.getState();
     openComic('test-id', 10);
-    
+
     nextPage();
     expect(useReaderStore.getState().currentPage).toBe(1);
-    
+
     nextPage();
     expect(useReaderStore.getState().currentPage).toBe(2);
   });
@@ -38,15 +38,15 @@ describe('readerStore', () => {
     const { openComic, setMode, nextPage } = useReaderStore.getState();
     openComic('test-id', 10);
     setMode('dual-spread');
-    
+
     // Page 0 (Cover) is single
     nextPage();
     expect(useReaderStore.getState().currentPage).toBe(1);
-    
+
     // Now at Page 1, next jump should be 2 pages to Page 3 (showing 3+4)
     nextPage();
     expect(useReaderStore.getState().currentPage).toBe(3);
-    
+
     nextPage();
     expect(useReaderStore.getState().currentPage).toBe(5);
   });
@@ -90,7 +90,7 @@ describe('readerStore', () => {
   });
 
   it('handles odd total page count in dual-spread mode without getting stuck', () => {
-    const { openComic, setMode, setPage, nextPage, prevPage } = useReaderStore.getState();
+    const { openComic, setMode, nextPage, prevPage } = useReaderStore.getState();
     // Comic with 5 pages (indices 0, 1, 2, 3, 4)
     openComic('test-odd', 5);
     setMode('dual-spread');

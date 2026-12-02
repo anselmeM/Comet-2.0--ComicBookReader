@@ -2,27 +2,26 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Bell, 
-  X, 
-  Check, 
-  Trash2, 
-  ExternalLink, 
-  UserCheck, 
-  MessageCircle, 
-  Heart, 
-  AlertTriangle, 
+import {
+  Bell,
+  X,
+  Check,
+  Trash2,
+  ExternalLink,
+  UserCheck,
+  MessageCircle,
+  Heart,
+  AlertTriangle,
   Sparkles,
   Clock,
-  Circle
+  Circle,
 } from 'lucide-react';
-import { 
-  useNotifications, 
-  useMarkNotificationRead, 
-  useMarkAllNotificationsRead, 
-  useDeleteNotification, 
+import {
+  useNotifications,
+  useMarkNotificationRead,
+  useMarkAllNotificationsRead,
+  useDeleteNotification,
   useClearNotifications,
-  Notification
 } from '@/hooks/useNotifications';
 import Link from 'next/link';
 import { formatTimeAgo } from '@/lib/format';
@@ -41,22 +40,26 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
   const notifications = data?.notifications || [];
   const unreadCount = data?.unreadCount || 0;
 
+  // Status hues are semantic, not brand: they must match the Toast and badge
+  // colours for the same meaning. New/changed events use the accent.
   const getIcon = (type: string) => {
     switch (type) {
       case 'FRIEND_REQUEST_ACCEPTED':
-        return <UserCheck className="text-green-500" size={18} />;
+        return <UserCheck className="text-comet-success" size={18} aria-hidden="true" />;
       case 'NEW_MESSAGE':
-        return <MessageCircle className="text-blue-500" size={18} />;
+        return <MessageCircle className="text-comet-accent" size={18} aria-hidden="true" />;
       case 'CONTENT_LIKE':
-        return <Heart className="text-red-500" size={18} fill="currentColor" />;
+        return (
+          <Heart className="text-comet-error" size={18} fill="currentColor" aria-hidden="true" />
+        );
       case 'CONTENT_COMMENT':
-        return <MessageCircle className="text-purple-500" size={18} />;
+        return <MessageCircle className="text-comet-accent" size={18} aria-hidden="true" />;
       case 'NEW_CONTENT':
-        return <Sparkles className="text-amber-500" size={18} />;
+        return <Sparkles className="text-comet-warning" size={18} aria-hidden="true" />;
       case 'SYSTEM_ALERT':
-        return <AlertTriangle className="text-rose-500" size={18} />;
+        return <AlertTriangle className="text-comet-error" size={18} aria-hidden="true" />;
       default:
-        return <Bell className="text-neutral-400" size={18} />;
+        return <Bell className="text-neutral-600" size={18} aria-hidden="true" />;
     }
   };
 
@@ -93,7 +96,7 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
           <h3 className="text-xl font-black text-neutral-900 tracking-tight flex items-center gap-2">
             Notifications
             {unreadCount > 0 && (
-              <span className="bg-blue-500 text-white text-[10px] px-2 py-0.5 rounded-full font-black">
+              <span className="bg-comet-accent text-white text-[10px] px-2 py-0.5 rounded-full font-black">
                 {unreadCount} NEW
               </span>
             )}
@@ -101,17 +104,17 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
         </div>
         <div className="flex items-center gap-2">
           {notifications.length > 0 && (
-            <button 
+            <button
               onClick={handleMarkAllRead}
-              className="p-2 text-neutral-400 hover:text-blue-500 hover:bg-blue-50 rounded-xl transition-all"
+              className="p-2 text-neutral-600 hover:text-comet-accent hover:bg-comet-accent/10 rounded-xl transition-all"
               title="Mark all as read"
             >
               <Check size={18} />
             </button>
           )}
-          <button 
+          <button
             onClick={onClose}
-            className="p-2 text-neutral-400 hover:text-neutral-900 hover:bg-neutral-50 rounded-xl transition-all"
+            className="p-2 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded-xl transition-all"
           >
             <X size={18} />
           </button>
@@ -122,7 +125,12 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
       <div className="flex-1 overflow-y-auto p-4 space-y-2 min-h-[100px]">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-10">
-            <div className="w-8 h-8 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
+            <div
+              role="status"
+              aria-live="polite"
+              className="w-8 h-8 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"
+              aria-label="Loading notifications"
+            />
           </div>
         ) : notifications.length > 0 ? (
           <AnimatePresence initial={false}>
@@ -135,37 +143,49 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
                 exit={{ opacity: 0, x: 20 }}
                 onClick={() => !notif.isRead && handleMarkRead(notif.id)}
                 className={`group p-4 rounded-2xl border transition-all cursor-pointer relative ${
-                  notif.isRead 
-                    ? 'bg-white border-neutral-50 opacity-60 grayscale-[0.5]' 
+                  notif.isRead
+                    ? 'bg-white border-neutral-50 opacity-60 grayscale-[0.5]'
                     : 'bg-blue-50/30 border-blue-100 hover:bg-blue-50/50'
                 }`}
               >
                 <div className="flex gap-4">
-                  <div className={`shrink-0 w-10 h-10 rounded-xl flex items-center justify-center ${
-                    notif.isRead ? 'bg-neutral-100' : 'bg-white shadow-sm'
-                  }`}>
+                  <div
+                    className={`shrink-0 w-10 h-10 rounded-xl flex items-center justify-center ${
+                      notif.isRead ? 'bg-neutral-100' : 'bg-white shadow-sm'
+                    }`}
+                  >
                     {getIcon(notif.type)}
                   </div>
-                  
+
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className={`text-sm font-bold truncate ${notif.isRead ? 'text-neutral-600' : 'text-neutral-900'}`}>
+                      <h4
+                        className={`text-sm font-bold truncate ${notif.isRead ? 'text-neutral-600' : 'text-neutral-900'}`}
+                      >
                         {notif.title}
                       </h4>
-                      {!notif.isRead && <Circle size={8} fill="currentColor" className="text-blue-500 shrink-0 mt-1.5" />}
+                      {!notif.isRead && (
+                        <Circle
+                          size={8}
+                          fill="currentColor"
+                          className="text-blue-500 shrink-0 mt-1.5"
+                        />
+                      )}
                     </div>
-                    <p className={`text-xs mt-1 leading-relaxed ${notif.isRead ? 'text-neutral-400' : 'text-neutral-600'}`}>
+                    <p
+                      className={`text-xs mt-1 leading-relaxed ${notif.isRead ? 'text-neutral-600' : 'text-neutral-600'}`}
+                    >
                       {notif.message}
                     </p>
-                    
+
                     <div className="flex items-center justify-between mt-3">
-                      <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest flex items-center gap-1">
+                      <span className="text-[10px] font-bold text-neutral-600 uppercase tracking-widest flex items-center gap-1">
                         <Clock size={10} />
                         {formatTimeAgo(notif.createdAt)}
                       </span>
-                      
+
                       {notif.link && (
-                        <Link 
+                        <Link
                           href={notif.link}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -180,9 +200,9 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
                   </div>
                 </div>
 
-                <button 
+                <button
                   onClick={(e) => handleDelete(e, notif.id)}
-                  className="absolute top-2 right-2 p-1.5 text-neutral-300 hover:text-red-500 hover:bg-red-50 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
+                  className="absolute top-2 right-2 p-1.5 touch-target text-neutral-300 hover:text-red-500 hover:bg-red-50 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -193,8 +213,12 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
           <div className="py-20 text-center space-y-4">
             <Bell size={48} className="mx-auto text-neutral-100" />
             <div>
-              <p className="text-neutral-400 font-bold italic tracking-tight uppercase text-xs">All caught up!</p>
-              <p className="text-[10px] text-neutral-300 font-medium mt-1">No new notifications for you.</p>
+              <p className="text-neutral-600 font-bold italic tracking-tight uppercase text-xs">
+                All caught up!
+              </p>
+              <p className="text-[10px] text-neutral-300 font-medium mt-1">
+                No new notifications for you.
+              </p>
             </div>
           </div>
         )}
@@ -203,9 +227,9 @@ export const NotificationDropdown = ({ onClose }: NotificationDropdownProps) => 
       {/* Footer */}
       {notifications.length > 0 && (
         <div className="p-4 bg-neutral-50/50 border-t border-neutral-50 shrink-0">
-          <button 
+          <button
             onClick={handleClearAll}
-            className="w-full py-3 text-[10px] font-black text-neutral-400 uppercase tracking-[0.2em] hover:text-red-500 transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 text-[10px] font-black text-neutral-600 uppercase tracking-[0.2em] hover:text-red-500 transition-all flex items-center justify-center gap-2"
           >
             <Trash2 size={14} /> Clear All Notifications
           </button>

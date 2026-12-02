@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles, Rocket, ArrowRight, Globe, Zap, Shield } from 'lucide-react';
+import { X, Sparkles, ArrowRight, Globe, Zap, Shield } from 'lucide-react';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 interface PremiumModalProps {
   isOpen: boolean;
@@ -13,61 +14,7 @@ interface PremiumModalProps {
 
 export function PremiumModal({ isOpen, onClose, featureName }: PremiumModalProps) {
   const { handleCheckout, isLoading } = useSubscription();
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const lastFocusedRef = useRef<HTMLElement | null>(null);
-
-  // Lock body scroll while the modal is open
-  useEffect(() => {
-    if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isOpen]);
-
-  // Move focus into the dialog on open and restore it to the trigger on close
-  useEffect(() => {
-    if (!isOpen) return;
-    lastFocusedRef.current = document.activeElement as HTMLElement | null;
-    const id = requestAnimationFrame(() => dialogRef.current?.focus());
-    return () => {
-      cancelAnimationFrame(id);
-      lastFocusedRef.current?.focus?.();
-    };
-  }, [isOpen]);
-
-  // Close on Escape and trap focus within the dialog
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-        return;
-      }
-      if (e.key !== 'Tab') return;
-
-      const focusables = dialogRef.current?.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
-      );
-      if (!focusables || focusables.length === 0) return;
-
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
 
   const handleUpgrade = async () => {
     await handleCheckout();

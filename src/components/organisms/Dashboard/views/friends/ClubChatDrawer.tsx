@@ -16,6 +16,8 @@ import { useComicComments } from '@/hooks/useSocialFeatures';
 
 import { useNotification } from '@/components/atoms/Toast';
 
+import { useFocusTrap } from '@/hooks/useFocusTrap';
+
 interface ClubChatDrawerProps {
   comicId: string | null;
 
@@ -30,6 +32,8 @@ export const ClubChatDrawer = ({ comicId, title, onClose }: ClubChatDrawerProps)
   const { data: session } = useSession();
 
   const { triggerNotification } = useNotification();
+
+  const drawerRef = useFocusTrap<HTMLDivElement>(Boolean(comicId), onClose);
 
   const { comments, postComment } = useComicComments(comicId || '');
 
@@ -68,15 +72,23 @@ export const ClubChatDrawer = ({ comicId, title, onClose }: ClubChatDrawerProps)
           />
 
           <motion.div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="club-drawer-title"
+            tabIndex={-1}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-comet-surface z-[110] shadow-2xl border-l border-comet-border flex flex-col h-full"
+            className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-comet-surface z-[110] shadow-2xl border-l border-comet-border flex flex-col h-full outline-none"
           >
             <div className="p-4 sm:p-6 border-b border-comet-border flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-black text-comet-text tracking-tight italic">
+                <h3
+                  id="club-drawer-title"
+                  className="text-lg font-black text-comet-text tracking-tight italic"
+                >
                   Club Discussion
                 </h3>
 

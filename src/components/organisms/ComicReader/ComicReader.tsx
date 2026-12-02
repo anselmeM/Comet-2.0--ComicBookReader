@@ -18,6 +18,8 @@ import { ReaderViewport } from './ReaderViewport';
 
 import { BlobImage } from '@/components/atoms/BlobImage';
 
+import { ShortcutsDialog } from './ShortcutsDialog';
+
 import { AnimatePresence, motion } from 'framer-motion';
 
 import { detectPanels } from '@/lib/guidedView';
@@ -35,6 +37,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useComicParser } from '@/hooks/useComicParser';
 import { UploadCloud, Loader2, ArrowLeft, Bookmark, RotateCcw, X } from 'lucide-react';
+import { getPagesToRender } from './get-pages-to-render';
 
 interface ComicReaderProps {
   comicId: string;
@@ -143,6 +146,9 @@ export function ComicReader({ comicId }: ComicReaderProps) {
   const canvasCacheRef = useRef<Record<number, HTMLCanvasElement>>({});
   // Tracks a vertical-mode tap (down/up with < 8px travel toggles the menu).
   const verticalPointerDownPos = useRef<{ x: number; y: number } | null>(null);
+
+  // `?` opens the in-reader shortcut cheat sheet.
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
 
   // TanStack Virtualizer for vertical (webtoon) mode
   const rowVirtualizer = useVirtualizer({
@@ -467,6 +473,12 @@ export function ComicReader({ comicId }: ComicReaderProps) {
     const handleKeyDown = async (e: KeyboardEvent) => {
       if (document.activeElement?.tagName === 'INPUT') return;
 
+      if (e.key === '?') {
+        e.preventDefault();
+        setIsShortcutsOpen((prev) => !prev);
+        return;
+      }
+
       switch (e.key) {
         case 'ArrowRight':
 
@@ -601,8 +613,16 @@ export function ComicReader({ comicId }: ComicReaderProps) {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-black text-white">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+        <div
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+          className="flex flex-col items-center gap-4"
+        >
+          <div
+            className="w-12 h-12 border-4 border-comet-accent border-t-transparent rounded-full animate-spin"
+            aria-hidden="true"
+          />
 
           <p className="animate-pulse font-medium">Loading Speed of Light Pages...</p>
         </div>
@@ -681,7 +701,7 @@ export function ComicReader({ comicId }: ComicReaderProps) {
 
             {isParsing ? (
               <div className="p-6 bg-black/40 rounded-2xl border border-neutral-800/80 space-y-4">
-                <div className="flex items-center justify-center gap-3 text-blue-400">
+                <div className="flex items-center justify-center gap-3 text-comet-accent">
                   <Loader2 className="animate-spin w-5 h-5" />
 
                   <span className="font-semibold text-sm capitalize">
@@ -693,7 +713,7 @@ export function ComicReader({ comicId }: ComicReaderProps) {
                   <div className="space-y-2">
                     <div className="w-full bg-neutral-800 h-2 rounded-full overflow-hidden">
                       <div
-                        className="bg-blue-500 h-full rounded-full transition-all duration-300"
+                        className="bg-comet-accent h-full rounded-full transition-all duration-300"
                         style={{
                           width: `${Math.round((parseProgress.page / parseProgress.total) * 100)}%`,
                         }}
@@ -715,9 +735,9 @@ export function ComicReader({ comicId }: ComicReaderProps) {
                 onDragOver={handleDragOver}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-neutral-800 hover:border-blue-500/50 bg-black/20 hover:bg-blue-500/5 p-8 rounded-2xl cursor-pointer transition-all duration-300 group flex flex-col items-center gap-3"
+                className="border-2 border-dashed border-neutral-800 hover:border-comet-accent/50 bg-black/20 hover:bg-comet-accent/5 p-8 rounded-2xl cursor-pointer transition-all duration-300 group flex flex-col items-center gap-3"
               >
-                <UploadCloud className="text-neutral-500 group-hover:text-blue-400 transition-colors w-10 h-10" />
+                <UploadCloud className="text-neutral-500 group-hover:text-comet-accent transition-colors w-10 h-10" />
 
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-neutral-300">
@@ -788,47 +808,13 @@ export function ComicReader({ comicId }: ComicReaderProps) {
     }
   };
 
-  // Dual spread / Paged logic
-  const getPagesToRender = () => {
-    if (!comic?.pages || comic.pages.length === 0) return [];
-
-    if (mode === 'single-page' || isGuidedViewEnabled) {
-      const page = comic.pages[currentPage] || comic.pages[0];
-      return [{ page, index: currentPage }];
-    }
-
-    if (isSmallScreen) {
-      const page = comic.pages[currentPage] || comic.pages[0];
-      return [{ page, index: currentPage }];
-    }
-
-    if (currentPage === 0) {
-      return [{ page: comic.pages[0], index: 0 }];
-    }
-
-    const pairIndex = currentPage % 2 === 1 ? currentPage : currentPage - 1;
-    const pages = [];
-
-    if (mode === 'manga-rtl') {
-      if (comic.pages[pairIndex + 1]) {
-        pages.push({ page: comic.pages[pairIndex + 1], index: pairIndex + 1 });
-      }
-      if (comic.pages[pairIndex]) {
-        pages.push({ page: comic.pages[pairIndex], index: pairIndex });
-      }
-    } else {
-      if (comic.pages[pairIndex]) {
-        pages.push({ page: comic.pages[pairIndex], index: pairIndex });
-      }
-      if (comic.pages[pairIndex + 1]) {
-        pages.push({ page: comic.pages[pairIndex + 1], index: pairIndex + 1 });
-      }
-    }
-
-    return pages.length > 0 ? pages : [{ page: comic.pages[0], index: 0 }];
-  };
-
-  const pagesToRender = getPagesToRender();
+  const pagesToRender = getPagesToRender(
+    comic?.pages,
+    mode,
+    isGuidedViewEnabled,
+    isSmallScreen,
+    currentPage,
+  );
 
   if (mode === 'single-vertical') {
     return (
@@ -865,8 +851,8 @@ export function ComicReader({ comicId }: ComicReaderProps) {
             >
               <Bookmark className="text-comet-accent flex-shrink-0" size={16} />
               <span>
-                Resumed at <strong className="text-comet-accent">Page {resumeInfo.page + 1}</strong> of{' '}
-                {resumeInfo.total} ({resumeInfo.percent}%)
+                Resumed at <strong className="text-comet-accent">Page {resumeInfo.page + 1}</strong>{' '}
+                of {resumeInfo.total} ({resumeInfo.percent}%)
               </span>
               <div className="flex items-center gap-1.5 ml-2">
                 <button
@@ -981,8 +967,8 @@ export function ComicReader({ comicId }: ComicReaderProps) {
           >
             <Bookmark className="text-comet-accent flex-shrink-0" size={16} />
             <span>
-              Resumed at <strong className="text-comet-accent">Page {resumeInfo.page + 1}</strong> of{' '}
-              {resumeInfo.total} ({resumeInfo.percent}%)
+              Resumed at <strong className="text-comet-accent">Page {resumeInfo.page + 1}</strong>{' '}
+              of {resumeInfo.total} ({resumeInfo.percent}%)
             </span>
             <div className="flex items-center gap-1.5 ml-2">
               <button
@@ -1032,6 +1018,8 @@ export function ComicReader({ comicId }: ComicReaderProps) {
           </motion.div>
         </AnimatePresence>
       </ReaderViewport>
+
+      <ShortcutsDialog isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
     </div>
   );
 }

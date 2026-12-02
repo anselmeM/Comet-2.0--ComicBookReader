@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { randomBytes } from 'node:crypto';
 
 /**
  * @file Playwright E2E Configuration
@@ -42,6 +43,11 @@ export default defineConfig({
       // Opt-in for the __COMET_TEST_BYPASS auth bypass (see src/lib/test-auth.ts).
       // Set ONLY here — never in deployed environments.
       E2E_TEST_MODE: 'true',
+      // CI injects the real AUTH_SECRET as a secret. Locally it is usually
+      // absent, which makes next-auth throw MissingSecret and every
+      // auth-gated page fail to render. Generate a throwaway per run rather
+      // than committing a literal that secret scanners would flag.
+      AUTH_SECRET: process.env.AUTH_SECRET ?? randomBytes(32).toString('hex'),
     },
   },
 });

@@ -1,7 +1,14 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+// @vitest-environment node
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { POST } from './route';
 import { db } from '@/lib/db';
 import { rateLimit } from '@/lib/rate-limit';
+import { createUserFixture } from '@/test/api-helpers';
+
+const { mockCreateTransport, mockSendMail } = vi.hoisted(() => ({
+  mockCreateTransport: vi.fn(),
+  mockSendMail: vi.fn(),
+}));
 
 vi.mock('@/lib/db', () => ({
   db: {
@@ -14,6 +21,10 @@ vi.mock('@/lib/db', () => ({
 
 vi.mock('@/lib/rate-limit', () => ({
   rateLimit: vi.fn(),
+}));
+
+vi.mock('nodemailer', () => ({
+  createTransport: mockCreateTransport,
 }));
 
 vi.mock('@/lib/logger', () => ({
@@ -36,6 +47,10 @@ describe('POST /api/auth/reset-password', () => {
     });
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   function buildRequest(body: unknown) {
     return new Request('http://localhost:3100/api/auth/reset-password', {
       method: 'POST',
@@ -45,10 +60,9 @@ describe('POST /api/auth/reset-password', () => {
   }
 
   it("should return 200 with generic message when email is valid (don't reveal user existence)", async () => {
-    vi.mocked(db.user.findUnique).mockResolvedValue({
-      id: 'user-1',
-      email: 'user@example.com',
-    } as any);
+    vi.mocked(db.user.findUnique).mockResolvedValue(
+      createUserFixture({ id: 'user-1', email: 'user@example.com' }),
+    );
 
     const req = buildRequest({ email: 'user@example.com' });
     const res = await POST(req);
@@ -113,10 +127,9 @@ describe('POST /api/auth/reset-password', () => {
   });
 
   it('should pass lowercased email through rate limiter', async () => {
-    vi.mocked(db.user.findUnique).mockResolvedValue({
-      id: 'user-1',
-      email: 'test@example.com',
-    } as any);
+    vi.mocked(db.user.findUnique).mockResolvedValue(
+      createUserFixture({ id: 'user-1', email: 'test@example.com' }),
+    );
 
     const req = buildRequest({ email: 'Test@Example.COM' });
     await POST(req);
@@ -125,10 +138,9 @@ describe('POST /api/auth/reset-password', () => {
   });
 
   it('should save hashed reset token to database when user exists', async () => {
-    vi.mocked(db.user.findUnique).mockResolvedValue({
-      id: 'user-1',
-      email: 'test@example.com',
-    } as any);
+    vi.mocked(db.user.findUnique).mockResolvedValue(
+      createUserFixture({ id: 'user-1', email: 'test@example.com' }),
+    );
 
     const req = buildRequest({ email: 'test@example.com' });
     await POST(req);
@@ -142,5 +154,45 @@ describe('POST /api/auth/reset-password', () => {
         }),
       }),
     );
+  });
+
+  it('sends a reset email when SMTP is configured', async () => {
+    vi.stubEnv('SMTP_HOST', 'smtp.example.com');
+    vi.stubEnv('SMTP_USER', 'mailer@example.com');
+    vi.stubEnv('SMTP_PASSWORD', 'test-password');
+    vi.stubEnv('SMTP_PORT', '465');
+    mockCreateTransport.mockReturnValue({ sendMail: mockSendMail });
+    mockSendMail.mockResolvedValueOnce(undefined);
+    vi.mocked(db.user.findUnique).mockResolvedValue(
+      createUserFixture({ id: 'user-1', email: 'user@example.com' }),
+    );
+
+    const response = await POST(buildRequest({ email: 'user@example.com' }));
+
+    expect(response.status).toBe(200);
+    expect(mockCreateTransport).toHaveBeenCalledWith(
+      expect.objectContaining({ host: 'smtp.example.com', port: 465, secure: true }),
+    );
+    expect(mockSendMail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'user@example.com', subject: 'Password Reset - Comet Reader' }),
+    );
+  });
+
+  it('keeps the generic response when SMTP delivery fails', async () => {
+    vi.stubEnv('SMTP_HOST', 'smtp.example.com');
+    vi.stubEnv('SMTP_USER', 'mailer@example.com');
+    vi.stubEnv('SMTP_PASSWORD', 'test-password');
+    mockCreateTransport.mockReturnValue({ sendMail: mockSendMail });
+    mockSendMail.mockRejectedValueOnce(new Error('SMTP unavailable'));
+    vi.mocked(db.user.findUnique).mockResolvedValue(
+      createUserFixture({ id: 'user-1', email: 'user@example.com' }),
+    );
+
+    const response = await POST(buildRequest({ email: 'user@example.com' }));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      message: 'If an account exists, a reset link will be sent',
+    });
   });
 });
