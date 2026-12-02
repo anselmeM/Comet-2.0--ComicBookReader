@@ -14,17 +14,6 @@ import AxeBuilder from '@axe-core/playwright';
  * /library and /settings render instead of 302-ing to /login.
  */
 
-/**
- * Rules that Neurodiversity/WCAG 2.2 "AA" asks for but which this codebase
- * cannot satisfy yet. Each entry must name the tracking item in UI_UX_AUDIT.md
- * — never add a rule here to make a real failure disappear.
- */
-const KNOWN_GAPS: Record<string, string> = {
-  // The dashboard-theme migration left a few decorative semantic-colour labels
-  // (gradient hero captions). Tracked rather than silenced.
-  'color-contrast': 'residual hardcoded palettes tracked in UI_UX_AUDIT',
-};
-
 const IMPACT_FILTER = ['serious', 'critical'];
 
 const MOCK_COMIC = {
@@ -111,20 +100,22 @@ async function analyze(page: Page) {
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
 
-  return results.violations.filter(
-    (violation) => IMPACT_FILTER.includes(violation.impact ?? '') && !KNOWN_GAPS[violation.id],
-  );
+  return results.violations.filter((violation) => IMPACT_FILTER.includes(violation.impact ?? ''));
 }
 
 function describeViolations(violations: Awaited<ReturnType<typeof analyze>>) {
   return violations
-    .map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.length} node(s)`)
+    .map(
+      (v) =>
+        `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((node) => `${node.target.join(', ')}: ${node.failureSummary}`).join('\n')}`,
+    )
 
     .join('\n');
 }
 
 test.describe('Accessibility gates', () => {
-  test.beforeEach(async ({ context }) => {
+  test.beforeEach(async ({ context, page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await context.addCookies([
       { name: '__COMET_TEST_BYPASS', value: '1', domain: 'localhost', path: '/' },
     ]);

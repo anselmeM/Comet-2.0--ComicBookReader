@@ -5,9 +5,15 @@
 > Generated: 2026-12-01 · Scope: `src/app`, `src/components`, `src/app/globals.css`, CI config.
 >
 > **Status:** The scorecard and findings describe the pre-remediation baseline. The
-> remediation notes below record fixes completed on 2026-12-01. The remaining automated
-> gap is residual `color-contrast` from decorative hardcoded palettes, allow-listed in
-> `e2e/a11y.spec.ts`; a manual screen-reader and keyboard pass is still outstanding.
+> remediation notes below record fixes completed on 2026-12-01 and 2026-12-02. Automated
+> axe checks now include contrast without an allow-list; manual assistive-technology
+> testing is still outstanding.
+>
+> **Verification update (2026-12-02):** `npm run test:e2e -- e2e/a11y.spec.ts
+> --project=chromium --workers=1` passed all 5 Chromium accessibility checks after
+> removing the `color-contrast` allow-list. The suite uses reduced motion to avoid scanning
+> transient entry animations. The dev server logged a Prisma connection error because no
+> local database was available; this does not replace the outstanding manual pass.
 
 ---
 
@@ -289,9 +295,8 @@ screen.
 - **Automated gate.** `e2e/a11y.spec.ts` runs axe-core against the landing, login,
   dashboard, settings and reader routes and fails on serious/critical violations. It
   immediately caught a real bug — the settings back-link was icon-only with no accessible
-  name (`link-name`), now fixed. Two tracked gaps (spinner `aria-busy`, residual
-  decorative contrast) are allow-listed by rule id in `KNOWN_GAPS`, each naming its item
-  here; removing an entry requires fixing the finding, not loosening the gate.
+  name (`link-name`), now fixed. The gate now checks all serious/critical findings without
+  an allow-list.
 
 ### P2/P3 remediation notes (2026-12-01)
 
@@ -307,8 +312,20 @@ screen.
 - **Loading states.** Full-page spinners (reader, collection, history, parse, profile,
   notifications, bookmarks) are now `role="status"` live regions with `aria-busy`,
   and the decorative SVGs are hidden from the accessibility tree. That closes
-  `aria-progressbar-name`, so it was removed from `KNOWN_GAPS` — the gate still
-  passes, leaving only the tracked `color-contrast` entry.
+  `aria-progressbar-name`.
+
+### Accessibility verification follow-up (2026-12-02)
+
+- Removed the former `color-contrast` allow-list and corrected the observed failures:
+  active navigation and orange CTA text now use a high-contrast dark foreground, and muted
+  labels on dark surfaces use brighter theme-safe colors.
+- The Chromium axe suite passes 5/5 routes with no serious or critical violations. It
+  requests reduced motion before navigation to avoid scanning transient animation frames.
+- `src/hooks/__tests__/useFocusTrap.test.tsx` verifies backward Tab wrapping from the dialog
+  container, forward wrapping, Escape close, and focus restoration. The hook now wraps
+  Shift+Tab when focus is on the dialog container. This focused automated check does not
+  constitute a full manual keyboard review.
+- Manual keyboard and screen-reader reviews have not been performed.
 
 
 ---
@@ -328,7 +345,5 @@ screen.
 
 ## Remaining work
 
-1. Resolve the residual decorative `color-contrast` violations from hardcoded palettes,
-   then remove the matching `KNOWN_GAPS` entry in `e2e/a11y.spec.ts`.
-2. Perform a manual keyboard and screen-reader pass; automated axe checks do not replace
-   assistive-technology testing.
+1. Perform manual keyboard and screen-reader passes with assistive technology; the automated
+   axe suite and hook-level keyboard test do not replace them.

@@ -222,7 +222,7 @@ function LoginForm() {
             {email && email.includes('@') ? `Hi, ${email.split('@')[0]}!` : 'Welcome back'}
           </h1>
 
-          <p className="text-neutral-400 text-sm font-medium">
+          <p className="text-comet-muted text-sm font-medium">
             {email && email.includes('@')
               ? 'Great to see you again.'
               : 'Sign in to access your Comet library'}
@@ -305,7 +305,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-comet-orange hover:bg-comet-orange-hover disabled:bg-comet-orange/50 disabled:cursor-not-allowed text-white font-heading font-black uppercase tracking-wider py-3.5 px-4 border-2 border-neutral-950 rounded-xl transition-all active:scale-[0.98] shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none mt-2 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 bg-comet-orange hover:bg-comet-orange-hover disabled:bg-comet-orange/50 disabled:cursor-not-allowed text-neutral-950 font-heading font-black uppercase tracking-wider py-3.5 px-4 border-2 border-neutral-950 rounded-xl transition-all active:scale-[0.98] shadow-[3px_3px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none mt-2 cursor-pointer"
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
@@ -327,7 +327,7 @@ function LoginForm() {
             </div>
 
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-neutral-950 px-3 text-neutral-500 rounded-full border-2 border-neutral-850">
+              <span className="bg-neutral-950 px-3 text-neutral-400 rounded-full border-2 border-neutral-850">
                 Or continue with
               </span>
             </div>
@@ -416,7 +416,7 @@ function LoginForm() {
         </div>
 
         <motion.div variants={itemVariants} className="mt-8 text-center">
-          <p className="text-neutral-500 text-sm">
+          <p className="text-comet-muted text-sm">
             Don&apos;t have an account?{' '}
             <Link
               href="/register"

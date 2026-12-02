@@ -140,7 +140,7 @@ export const ImportExportSection = () => {
           <button
             onClick={() => backupInputRef.current?.click()}
             disabled={isImporting}
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-comet-accent hover:bg-comet-accent-hover text-white rounded-xl active:scale-95 transition-all font-medium disabled:opacity-50 cursor-pointer"
+            className="flex items-center justify-center gap-2 px-6 py-3 bg-comet-accent hover:bg-comet-accent-hover text-neutral-950 rounded-xl active:scale-95 transition-all font-medium disabled:opacity-50 cursor-pointer"
           >
             {isImporting ? (
               <Loader2 className="w-5 h-5 animate-spin" />

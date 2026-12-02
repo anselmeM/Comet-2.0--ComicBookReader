@@ -516,7 +516,7 @@ export default function Home() {
                   Sci-Fi
                 </span>
 
-                <span className="text-[8px] font-mono text-neutral-500">Vol. 12</span>
+                <span className="text-[8px] font-mono text-neutral-400">Vol. 12</span>
               </div>
 
               <div className="flex-1 flex flex-col justify-center items-center text-center my-2 bg-gradient-to-br from-orange-500/10 to-transparent rounded-xl border border-white/5 relative overflow-hidden">
@@ -532,7 +532,7 @@ export default function Home() {
                   STAR ROVER
                 </h4>
 
-                <p className="text-[9px] text-neutral-500 font-medium mt-0.5">By Kepler Studios</p>
+                <p className="text-[9px] text-neutral-400 font-medium mt-0.5">By Kepler Studios</p>
               </div>
             </motion.div>
 
@@ -555,7 +555,7 @@ export default function Home() {
                   60 FPS
                 </div>
 
-                <div className="text-[8px] font-mono text-neutral-500 uppercase tracking-wider mt-1">
+                <div className="text-[8px] font-mono text-neutral-400 uppercase tracking-wider mt-1">
                   Worker Parsing
                 </div>
               </div>
@@ -576,13 +576,13 @@ export default function Home() {
                   Manga
                 </span>
 
-                <span className="text-[8px] font-mono text-neutral-500">RTL</span>
+                <span className="text-[8px] font-mono text-neutral-400">RTL</span>
               </div>
 
               <div className="flex-1 flex flex-col justify-center items-center text-center my-2 border border-dashed border-neutral-800 rounded-xl relative">
                 <Layers size={20} className="text-neutral-600 mb-1" />
 
-                <span className="text-[8px] font-mono text-neutral-500 uppercase">
+                <span className="text-[8px] font-mono text-neutral-400 uppercase">
                   Dual Spreads
                 </span>
               </div>
@@ -592,7 +592,7 @@ export default function Home() {
                   OUTLAW CITY
                 </h4>
 
-                <p className="text-[9px] text-neutral-500 font-medium mt-0.5">Page 23 / 210</p>
+                <p className="text-[9px] text-neutral-400 font-medium mt-0.5">Page 23 / 210</p>
               </div>
             </motion.div>
           </div>

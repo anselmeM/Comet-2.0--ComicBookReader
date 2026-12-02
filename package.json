@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "node scripts/prisma-provider-switch.js && npx prisma generate && next dev -p 3100",
     "build": "node scripts/prisma-provider-switch.js && npx prisma generate && node scripts/prisma-migrate.js && next build",
-    "db:push": "node scripts/prisma-provider-switch.js && npx prisma db push --accept-data-loss",
+    "db:push": "node scripts/prisma-provider-switch.js && npx prisma db push",
+    "db:push:force": "node scripts/prisma-provider-switch.js && npx prisma db push --accept-data-loss",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -80,7 +81,7 @@
     "@vitejs/plugin-react": "^5.1.4",
     "@vitest/coverage-v8": "4.1.8",
     "eslint": "^9.39.4",
-    "eslint-config-next": "16.2.1",
+    "eslint-config-next": "16.4.1",
     "husky": "^9.1.7",
     "jsdom": "^29.0.2",
     "lint-staged": "^17.0.7",

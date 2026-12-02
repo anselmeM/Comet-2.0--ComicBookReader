@@ -125,14 +125,14 @@ export function DashboardSidebar({
                 ? 'w-full px-6 py-5 rounded-3xl justify-start text-lg font-bold'
                 : 'w-12 h-12 rounded-2xl justify-center mx-auto',
               activeView === item.id
-                ? 'bg-comet-accent/100 text-white shadow-xl shadow-comet-accent/40'
+                ? 'bg-comet-accent/100 text-neutral-950 shadow-xl shadow-comet-accent/40'
                 : 'text-comet-muted hover:bg-comet-surface-2 hover:text-comet-text',
             )}
           >
             <item.icon
               size={24}
               strokeWidth={2.5}
-              className={cn('shrink-0', activeView === item.id ? 'text-white' : '')}
+              className={cn('shrink-0', activeView === item.id ? 'text-neutral-950' : '')}
             />
 
             <motion.span

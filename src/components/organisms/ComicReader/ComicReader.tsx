@@ -37,6 +37,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useComicParser } from '@/hooks/useComicParser';
 import { UploadCloud, Loader2, ArrowLeft, Bookmark, RotateCcw, X } from 'lucide-react';
+import { getPagesToRender } from './get-pages-to-render';
 
 interface ComicReaderProps {
   comicId: string;
@@ -807,47 +808,13 @@ export function ComicReader({ comicId }: ComicReaderProps) {
     }
   };
 
-  // Dual spread / Paged logic
-  const getPagesToRender = () => {
-    if (!comic?.pages || comic.pages.length === 0) return [];
-
-    if (mode === 'single-page' || isGuidedViewEnabled) {
-      const page = comic.pages[currentPage] || comic.pages[0];
-      return [{ page, index: currentPage }];
-    }
-
-    if (isSmallScreen) {
-      const page = comic.pages[currentPage] || comic.pages[0];
-      return [{ page, index: currentPage }];
-    }
-
-    if (currentPage === 0) {
-      return [{ page: comic.pages[0], index: 0 }];
-    }
-
-    const pairIndex = currentPage % 2 === 1 ? currentPage : currentPage - 1;
-    const pages = [];
-
-    if (mode === 'manga-rtl') {
-      if (comic.pages[pairIndex + 1]) {
-        pages.push({ page: comic.pages[pairIndex + 1], index: pairIndex + 1 });
-      }
-      if (comic.pages[pairIndex]) {
-        pages.push({ page: comic.pages[pairIndex], index: pairIndex });
-      }
-    } else {
-      if (comic.pages[pairIndex]) {
-        pages.push({ page: comic.pages[pairIndex], index: pairIndex });
-      }
-      if (comic.pages[pairIndex + 1]) {
-        pages.push({ page: comic.pages[pairIndex + 1], index: pairIndex + 1 });
-      }
-    }
-
-    return pages.length > 0 ? pages : [{ page: comic.pages[0], index: 0 }];
-  };
-
-  const pagesToRender = getPagesToRender();
+  const pagesToRender = getPagesToRender(
+    comic?.pages,
+    mode,
+    isGuidedViewEnabled,
+    isSmallScreen,
+    currentPage,
+  );
 
   if (mode === 'single-vertical') {
     return (

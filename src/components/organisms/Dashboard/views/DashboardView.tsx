@@ -228,7 +228,7 @@ export const DashboardView = ({
               {featuredComic && (
                 <Link
                   href={`/reader/${featuredComic.id}`}
-                  className="bg-comet-accent/100 hover:bg-comet-accent text-white px-6 md:px-10 py-3 md:py-4 rounded-full font-black text-[10px] md:text-sm uppercase tracking-widest transition-all shadow-xl shadow-comet-accent/30 active:scale-95 w-fit mt-2 md:mt-4 flex items-center gap-2"
+                  className="bg-comet-accent/100 hover:bg-comet-accent text-neutral-950 px-6 md:px-10 py-3 md:py-4 rounded-full font-black text-[10px] md:text-sm uppercase tracking-widest transition-all shadow-xl shadow-comet-accent/30 active:scale-95 w-fit mt-2 md:mt-4 flex items-center gap-2"
                 >
                   Read Now
                 </Link>
@@ -257,7 +257,7 @@ export const DashboardView = ({
           </div>
 
           <div className="space-y-1 md:space-y-2 mt-4 md:mt-0">
-            <span className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+            <span className="text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] text-neutral-300">
               Continue Reading
             </span>
 
@@ -287,7 +287,7 @@ export const DashboardView = ({
                 %
               </span>
 
-              <span className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-widest">
+              <span className="text-[10px] md:text-xs font-bold text-neutral-300 uppercase tracking-widest">
                 Progress
               </span>
             </div>
@@ -399,7 +399,7 @@ export const DashboardView = ({
                   {comic.title}
                 </h4>
 
-                <p className="text-[9px] md:text-[11px] font-bold text-slate-500 uppercase tracking-wider line-clamp-1">
+                <p className="text-[9px] md:text-[11px] font-bold text-comet-muted uppercase tracking-wider line-clamp-1">
                   {comic.author}
                 </p>
               </div>
