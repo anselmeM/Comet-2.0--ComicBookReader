@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 
 import { useSession, signOut } from 'next-auth/react';
 
@@ -12,35 +12,22 @@ import { useSubscription } from '@/hooks/useSubscription';
 
 import { clearRuntimeCaches } from '@/lib/clear-client-caches';
 
-import NextImage from 'next/image';
-
 import {
-  Trash2,
   Smartphone,
-  HardDrive,
   Monitor,
   BookOpen,
-  RefreshCw,
-  User,
-  Camera,
   Loader2,
-  Save,
   File,
   AlignRight,
   ChevronLeft,
   CreditCard,
   Sparkles,
-  Download,
-  Upload,
-  Keyboard,
   LogOut,
 } from 'lucide-react';
 
 import Link from 'next/link';
 
 import { logger } from '@/lib/logger';
-
-import { useSettingsStore } from '@/stores/settingsStore';
 
 import { AchievementsSection } from './AchievementsSection';
 

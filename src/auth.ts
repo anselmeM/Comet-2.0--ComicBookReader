@@ -150,9 +150,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           // and would otherwise never be found.
           const isPostgres = (process.env.DATABASE_URL ?? '').startsWith('postgres');
           const users = await db.user.findMany({
-            where: isPostgres
-              ? { email: { equals: email, mode: 'insensitive' as const } }
-              : { email },
+            where: {
+              email: {
+                equals: email,
+                ...(isPostgres ? { mode: 'insensitive' as const } : {}),
+              },
+            },
           });
 
           if (!users || users.length === 0) {

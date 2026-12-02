@@ -18,7 +18,7 @@ function getStorageLimitBytes(): number {
           return parsed.state.cacheLimitGB * 1024 * 1024 * 1024;
         }
       }
-    } catch (e) {
+    } catch {
       // Ignore
     }
   }

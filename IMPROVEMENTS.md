@@ -1,8 +1,14 @@
 # Comet 2.0 — Comprehensive Codebase Audit & Improvement Roadmap
 
 > **"The Speed of Light Comic Reader."**
-> Master catalog of recommended architectural, ergonomic, performance, and feature improvements for the Comet PWA ecosystem.
-> Generated: 2026-08-21
+> Historical wishlist of architectural, ergonomic, performance, and feature ideas.
+> Created: 2026-08-21 · Reviewed: 2026-12-02
+>
+> This is not an authoritative open-issues list. Verify each item against the current
+> code and issue tracker before planning work. Since this snapshot, the reader shortcut
+> dialog (`1.2`), basic smart collections (`3.2`), and Playwright accessibility checks
+> (`5.1`) have been implemented. Smart collections still lack the proposed publisher /
+> decade filters, and the proposed offline-specific E2E flow is not listed in `e2e/`.
 
 ---
 

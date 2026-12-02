@@ -3,9 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
 model User {
@@ -172,7 +171,7 @@ model Comic {
   isFavorite  Boolean          @default(false)
   rating      Int              @default(0)
   tags        String?
-  metadata    Json?
+  metadata    String?
   addedAt     DateTime         @default(now())
   lastReadAt  DateTime?
 

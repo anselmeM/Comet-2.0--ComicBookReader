@@ -131,7 +131,6 @@ export function DashboardLayout(props: DashboardLayoutProps) {
     onFileSelect,
     onRestoreFromCloud,
     onSyncToCloud,
-    onBulkDelete,
 
     pagination,
 
@@ -172,13 +171,11 @@ export function DashboardLayout(props: DashboardLayoutProps) {
 
   const [showFilters, setShowFilters] = useState(false);
 
-  const [isMoveMenuOpen, setIsMoveMenuOpen] = useState(false);
-
   const [showNotifications, setShowNotifications] = useState(false);
 
   const { toggleFavorite } = useFavorites();
 
-  const { collections, addItem } = useCollections();
+  const { collections } = useCollections();
 
   const { handleCheckout, handlePortal, isLoading: isSubscriptionLoading } = useSubscription();
 

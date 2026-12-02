@@ -22,7 +22,6 @@ import {
   useMarkAllNotificationsRead,
   useDeleteNotification,
   useClearNotifications,
-  Notification,
 } from '@/hooks/useNotifications';
 import Link from 'next/link';
 import { formatTimeAgo } from '@/lib/format';

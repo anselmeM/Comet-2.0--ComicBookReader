@@ -1,8 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { GET, POST } from './route';
-import { validateSession } from '@/lib/auth-utils';
 import { db } from '@/lib/db';
-import { NextResponse } from 'next/server';
 import { Session } from 'next-auth';
 import { auth } from '@/auth';
 import { PaginatedLibraryResponseSchema, ComicDTOSchema } from '@/types/schemas';

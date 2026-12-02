@@ -26,7 +26,6 @@ test.describe('Comet Critical Flows', () => {
   test('responsive layout check', async ({ page, isMobile }) => {
     await page.goto('/');
 
-    const nav = page.locator('nav');
     if (isMobile) {
       // Mobile menu button should be present
       await expect(page.getByRole('button', { name: /menu/i })).toBeVisible();

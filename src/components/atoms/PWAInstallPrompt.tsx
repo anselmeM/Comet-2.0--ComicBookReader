@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 
-import { Download, X, Share } from 'lucide-react';
+import { X, Share } from 'lucide-react';
 
 import { motion, AnimatePresence } from 'framer-motion';
 

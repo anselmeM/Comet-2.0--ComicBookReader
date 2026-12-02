@@ -31,7 +31,6 @@ import {
   Sun,
   Columns,
   File,
-  Maximize,
   AlignRight,
   ZoomIn,
   ZoomOut,
@@ -165,13 +164,9 @@ export function ReaderControls({ type }: ReaderControlsProps) {
 
   const autoplayDelay = useReaderStore((state) => state.autoplayDelay);
 
-  const setAutoplayDelay = useReaderStore((state) => state.setAutoplayDelay);
-
   const isAutoplayActive = useReaderStore((state) => state.isAutoplayActive);
 
   const setAutoplayActive = useReaderStore((state) => state.setAutoplayActive);
-
-  const toggleAutoplay = useReaderStore((state) => state.toggleAutoplay);
 
   const filmstripRef = useRef<HTMLDivElement>(null);
   const { comic: comicPages, loading: comicPagesLoading } = useComicPages(comicId);

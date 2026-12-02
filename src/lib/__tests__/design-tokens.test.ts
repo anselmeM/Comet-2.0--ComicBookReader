@@ -125,4 +125,19 @@ describe('design token contrast (WCAG AA, normal text)', () => {
       );
     }
   });
+
+  it('the app accent matches the marketing brand accent', () => {
+    // These drifted once — the app used violet while marketing used orange, and
+    // the product changed identity at the sign-in boundary. Pin them together.
+    const dark = tokensFor(css, ':root, .theme-dark');
+    expect(dark.accent, 'app --color-accent must equal --color-comet-orange').toBe(
+      dark['comet-orange'],
+    );
+  });
+
+  it('warning is visually distinct from the orange brand accent', () => {
+    // Both are warm; if they converge, a warning badge reads as a CTA.
+    const dark = tokensFor(css, ':root, .theme-dark');
+    expect(dark.warning, 'warning must not equal the brand accent').not.toBe(dark.accent);
+  });
 });

@@ -214,11 +214,6 @@ export function useCloudSync() {
         const headerBuffer = await headerSlice.arrayBuffer();
         const headerView = new Uint8Array(headerBuffer);
 
-        const isZip =
-          headerView[0] === 0x50 &&
-          headerView[1] === 0x4b &&
-          headerView[2] === 0x03 &&
-          headerView[3] === 0x04;
         const isRar =
           headerView[0] === 0x52 &&
           headerView[1] === 0x61 &&

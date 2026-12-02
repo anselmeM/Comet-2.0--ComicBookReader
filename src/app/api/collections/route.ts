@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/api-middleware';
 import { db } from '@/lib/db';
 import { logger } from '@/lib/logger';
-import { z } from 'zod';
-
 import { CollectionSchema } from '@/types/schemas';
 
 /**

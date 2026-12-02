@@ -4,7 +4,6 @@ import { useDroppable } from '@dnd-kit/core';
 
 interface DroppableCollectionButtonProps {
   id: string;
-  isActive: boolean;
   onClick: () => void;
   children: React.ReactNode;
   className?: string;
@@ -13,7 +12,6 @@ interface DroppableCollectionButtonProps {
 /** Collection button that doubles as a drag-and-drop target. */
 export const DroppableCollectionButton = ({
   id,
-  isActive,
   onClick,
   children,
   className = '',

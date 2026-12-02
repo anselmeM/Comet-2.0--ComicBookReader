@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withAuth } from '@/lib/api-middleware';
 import { db } from '@/lib/db';
-import { z } from 'zod';
 import { rateLimit } from '@/lib/rate-limit';
 import { logger } from '@/lib/logger';
 
@@ -13,7 +12,6 @@ import { ProfileUpdateSchema } from '@/types/schemas';
 export const PUT = withAuth(async (req: Request, context, session) => {
   try {
     // Rate limiting (Phase 2)
-    const ip = (req.headers.get('x-forwarded-for') || '127.0.0.1').split(',')[0];
     const limiter = await rateLimit(`profile_${session.user.id}`, 10, 60 * 1000); // 10 updates per minute
 
     if (limiter.isLimited) {

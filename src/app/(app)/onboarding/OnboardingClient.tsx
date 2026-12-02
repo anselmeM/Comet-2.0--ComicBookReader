@@ -1,11 +1,8 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  BookOpen,
-  Zap,
-  Sparkles,
   ArrowRight,
   ArrowLeft,
   UploadCloud,
@@ -29,7 +26,7 @@ type ThemeType = 'dark' | 'light' | 'sepia';
 import { WelcomeStep } from './steps/WelcomeStep';
 
 export default function OnboardingClient() {
-  const { data: session, update } = useSession();
+  const { update } = useSession();
   const router = useRouter();
 
   // Onboarding Step State (1: Welcome, 2: Preferences, 3: Optional Upload)
@@ -375,7 +372,10 @@ export default function OnboardingClient() {
 
               {parseError && (
                 <div className="p-4 bg-comet-error/10 border border-comet-error/20 rounded-2xl flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-comet-error shrink-0 mt-0.5" aria-hidden="true" />
+                  <AlertCircle
+                    className="w-5 h-5 text-comet-error shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
                   <p className="text-xs text-red-200">{parseError}</p>
                 </div>
               )}

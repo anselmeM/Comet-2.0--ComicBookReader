@@ -10,14 +10,12 @@ import { useLibrary, useDeleteComic } from '@/hooks/useLibrary';
 import { useCloudSync } from '@/hooks/useCloudSync';
 import { getAllCachedComicsMetadata } from '@/lib/idb';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { ComicDTO } from '@/types';
 import { useNotification } from '@/components/atoms/Toast';
 import { logger } from '@/lib/logger';
 import { useDebounce } from '@/hooks/useDebounce';
 
 export default function LibraryPage() {
-  const router = useRouter();
   const { parseComic, isParsing, progress } = useComicParser();
   const {
     downloadFromCloud,

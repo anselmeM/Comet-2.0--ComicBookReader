@@ -6,24 +6,18 @@ import dynamic from 'next/dynamic';
 
 import { useSession } from 'next-auth/react';
 
-import { logger } from '@/lib/logger';
-
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 import { useState, useEffect, useRef } from 'react';
 
 import {
   Zap,
-  CloudOff,
-  Shield,
   Rocket,
   ArrowRight,
   Menu,
   X,
   Users,
-  MessageSquare,
   Layers,
-  Check,
   Sparkles as SparklesIcon,
 } from 'lucide-react';
 
@@ -400,7 +394,11 @@ export default function Home() {
 
       {/* ── Hero Section ───────────────────────────────────────────────── */}
 
-      <main id="main-content" tabIndex={-1} className="relative z-10 max-w-7xl mx-auto px-6 pt-16 pb-24 md:px-12 lg:px-24 outline-none">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative z-10 max-w-7xl mx-auto px-6 pt-16 pb-24 md:px-12 lg:px-24 outline-none"
+      >
         <div
           className="flex flex-col lg:flex-row items-center justify-between gap-16"
           ref={heroRef}

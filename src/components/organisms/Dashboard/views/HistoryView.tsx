@@ -212,7 +212,7 @@ export const HistoryView = ({ comics, setActiveView }: HistoryViewProps) => {
         await Promise.all([clearAllHistory.mutateAsync(), clearHistory.mutateAsync()]);
 
         triggerNotification('All reading history and logs cleared', 'success');
-      } catch (err) {
+      } catch {
         triggerNotification('Failed to clear history', 'error');
       }
     }

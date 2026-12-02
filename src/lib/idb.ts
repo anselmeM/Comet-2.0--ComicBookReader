@@ -1,9 +1,9 @@
 /**
  * @file IndexedDB adapter for Comet comic page cache.
- * 
+ *
  * Wraps the `idb` library to provide a typed, singleton-access layer.
  * NEVER open IndexedDB directly — always use this module.
- * 
+ *
  * @module lib/idb
  */
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
@@ -28,14 +28,14 @@ const _dbs: Record<string, IDBPDatabase<CometDB>> = {};
 
 /**
  * Returns the user-scoped IndexedDB connection, opening it on first call.
- * 
+ *
  * @param userId - Optional user ID to scope the cache.
  * @returns The typed IDB database instance.
  */
 export async function getDB(userId?: string): Promise<IDBPDatabase<CometDB>> {
   const dbName = userId ? `${DB_PREFIX}${userId}` : `${DB_PREFIX}anonymous`;
   if (_dbs[dbName]) return _dbs[dbName]!;
-  
+
   const db = await openDB<CometDB>(dbName, DB_VERSION, {
     upgrade(db, oldVersion) {
       if (oldVersion < 1) {
@@ -97,15 +97,18 @@ export async function setCachedComic(comic: CachedComic, userId?: string): Promi
 /**
  * Retrieves a comic from the local cache.
  */
-export async function getCachedComic(comicId: string, userId?: string): Promise<CachedComic | undefined> {
+export async function getCachedComic(
+  comicId: string,
+  userId?: string,
+): Promise<CachedComic | undefined> {
   const db = await getDB(userId);
   const comic = await db.get('comics', comicId);
-  
+
   if (comic) {
     // Background update of lastAccessedAt
     db.put('comics', { ...comic, lastAccessedAt: Date.now() });
   }
-  
+
   return comic;
 }
 
@@ -120,7 +123,11 @@ export async function evictCachedComic(comicId: string, userId?: string): Promis
 /**
  * Pins or unpins a comic in the local cache to protect it from LRU eviction.
  */
-export async function pinCachedComic(comicId: string, isPinned: boolean, userId?: string): Promise<void> {
+export async function pinCachedComic(
+  comicId: string,
+  isPinned: boolean,
+  userId?: string,
+): Promise<void> {
   const db = await getDB(userId);
   const comic = await db.get('comics', comicId);
   if (comic) {
@@ -134,9 +141,12 @@ export async function pinCachedComic(comicId: string, isPinned: boolean, userId?
 export async function getAllCachedComicsMetadata(userId?: string) {
   const db = await getDB(userId);
   const all = await db.getAll('comics');
-  
+
   // Return metadata only to keep memory footprint low
-  return all.map(({ pages, ...meta }) => meta);
+  return all.map(({ pages, ...meta }) => {
+    void pages;
+    return meta;
+  });
 }
 
 /**
@@ -178,5 +188,3 @@ export async function clearAllParsedComics(userId?: string): Promise<void> {
   const db = await getDB(userId);
   await db.clear('comics');
 }
-
-

@@ -3,6 +3,11 @@
 > **"The Speed of Light Comic Reader."**
 > Evidence-based review of interaction design, visual system, and WCAG 2.2 conformance.
 > Generated: 2026-12-01 · Scope: `src/app`, `src/components`, `src/app/globals.css`, CI config.
+>
+> **Status:** The scorecard and findings describe the pre-remediation baseline. The
+> remediation notes below record fixes completed on 2026-12-01. The remaining automated
+> gap is residual `color-contrast` from decorative hardcoded palettes, allow-listed in
+> `e2e/a11y.spec.ts`; a manual screen-reader and keyboard pass is still outstanding.
 
 ---
 
@@ -21,7 +26,7 @@ replace a manual screen-reader / keyboard pass; it establishes the baseline and 
 
 ---
 
-## Scorecard
+## Baseline scorecard (before remediation)
 
 | Area | Grade | Notes |
 |---|---|---|
@@ -321,15 +326,9 @@ screen.
 
 ---
 
-## Suggested first pass (small, high-leverage)
+## Remaining work
 
-1. Bump `--color-text-muted` (dark + sepia) and swap `text-neutral-400` → `text-neutral-600`;
-   add the token-contrast unit test. *(~1 file + 1 test)*
-2. `role="status" aria-live="polite"` on the toast stack + labelled dismiss + pause-on-hover.
-   *(~1 file)*
-3. Extract `PremiumModal`'s trap into a shared `Modal` and migrate the other five overlays.
-   *(~6 files)*
-4. Add skip link + `htmlFor` on the highest-traffic labelled controls.
-5. Wire `@axe-core/playwright` into the dashboard and reader E2E specs.
-
-Items 1–3 remove the majority of user-visible WCAG A/AA failures in this codebase.
+1. Resolve the residual decorative `color-contrast` violations from hardcoded palettes,
+   then remove the matching `KNOWN_GAPS` entry in `e2e/a11y.spec.ts`.
+2. Perform a manual keyboard and screen-reader pass; automated axe checks do not replace
+   assistive-technology testing.

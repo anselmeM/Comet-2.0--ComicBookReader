@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles, Rocket, ArrowRight, Globe, Zap, Shield } from 'lucide-react';
+import { X, Sparkles, ArrowRight, Globe, Zap, Shield } from 'lucide-react';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 

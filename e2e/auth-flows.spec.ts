@@ -14,23 +14,6 @@ function mockUnauthenticatedSession(page: Parameters<typeof test>[0]) {
   });
 }
 
-function mockAuthenticatedSession(page: Parameters<typeof test>[0]) {
-  return page.route('**/api/auth/session', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        user: {
-          id: 'user-e2e-001',
-          name: 'E2E User',
-          email: 'e2e@comet.test',
-        },
-        expires: new Date(Date.now() + 86400000).toISOString(),
-      }),
-    });
-  });
-}
-
 function mockCsrfEndpoint(page: Parameters<typeof test>[0]) {
   return page.route('**/api/auth/csrf', async (route) => {
     await route.fulfill({

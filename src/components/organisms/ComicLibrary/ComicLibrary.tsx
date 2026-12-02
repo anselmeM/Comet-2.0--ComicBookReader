@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { useLibrary, useDeleteComic } from '@/hooks/useLibrary';
+import { useLibrary } from '@/hooks/useLibrary';
 import { useComicParser } from '@/hooks/useComicParser';
 import { useFavorites } from '@/hooks/useFavorites';
 import { DashboardComicCard, ComicCardSkeleton } from '@/components/molecules/DashboardComicCard';
@@ -12,7 +12,6 @@ import { PWAInstallPrompt } from '@/components/atoms/PWAInstallPrompt';
 export function ComicLibrary() {
   const { data: libraryData, isLoading, error: fetchError, refetch } = useLibrary();
   const comics = libraryData?.data ?? [];
-  const { mutate: deleteComic, isPending: isDeleting } = useDeleteComic();
   const { parseComic, isParsing, progress, error: parseError } = useComicParser();
   const { toggleFavorite } = useFavorites();
   const fileInputRef = useRef<HTMLInputElement>(null);

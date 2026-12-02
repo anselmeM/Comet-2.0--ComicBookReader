@@ -52,8 +52,6 @@ export const DirectMessageDrawer = ({
     isLoading: isLoadingDMs,
 
     nextCursor,
-
-    refetch,
   } = useDirectMessages(friendId);
 
   const loadOlder = useLoadOlderMessages(friendId);

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { useLibrary, useDeleteComic } from '../useLibrary';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -68,9 +68,7 @@ describe('useDeleteComic', () => {
   });
 
   it('should call delete API and evict from cache', async () => {
-    let mutationFn: any;
     (useMutation as any).mockImplementation(({ mutationFn: fn, onSuccess }: any) => {
-      mutationFn = fn;
       return {
         mutate: async (id: string) => {
           await fn(id);

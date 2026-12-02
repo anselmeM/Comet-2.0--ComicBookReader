@@ -6,7 +6,6 @@ import { rateLimit } from '@/lib/rate-limit';
 import { createNotification } from '@/lib/notifications';
 import { logger } from '@/lib/logger';
 import { getClientIp } from '@/lib/request-ip';
-import { z } from 'zod';
 import { resetPasswordCompleteSchema } from '@/lib/validations';
 
 export async function POST(req: NextRequest) {

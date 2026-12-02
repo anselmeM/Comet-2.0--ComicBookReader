@@ -36,7 +36,7 @@ A modern, offline-first comic book reader built with Next.js, featuring a beauti
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.9+
 - npm or yarn
 
 ### Installation

@@ -9,7 +9,6 @@ import {
   getCacheTotalSizeBytes,
   clearAllParsedComics,
   closeDB,
-  deleteUserDB,
 } from '../idb';
 
 vi.mock('idb', () => ({
@@ -65,9 +64,12 @@ describe('idb.ts (IndexedDB adapter)', () => {
 
     it('should set cached comic', async () => {
       await setCachedComic(mockComic, 'user-123');
-      expect(mockDb.put).toHaveBeenCalledWith('comics', expect.objectContaining({
-        comicId: 'comic-123',
-      }));
+      expect(mockDb.put).toHaveBeenCalledWith(
+        'comics',
+        expect.objectContaining({
+          comicId: 'comic-123',
+        }),
+      );
     });
 
     it('should get cached comic', async () => {

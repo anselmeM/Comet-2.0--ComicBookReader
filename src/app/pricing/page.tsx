@@ -10,22 +10,7 @@ import { logger } from '@/lib/logger';
 
 import { motion, useReducedMotion } from 'framer-motion';
 
-import {
-  Zap,
-  Rocket,
-  Check,
-  ArrowRight,
-  Shield,
-  Cloud,
-  Sparkles,
-  Globe,
-  Laptop,
-  Smartphone,
-  Loader2,
-  Users,
-  MessageSquare,
-  Target,
-} from 'lucide-react';
+import { Rocket, ArrowRight, Sparkles, Globe, Users, MessageSquare, Target } from 'lucide-react';
 
 import { useSubscription } from '@/hooks/useSubscription';
 
@@ -385,7 +370,11 @@ export default function PricingPage() {
 
       {/* ── Pricing Hero ───────────────────────────────────────────────── */}
 
-      <main id="main-content" tabIndex={-1} className="relative z-10 flex flex-col items-center px-6 pt-20 pb-32 md:px-12 lg:px-24 outline-none">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative z-10 flex flex-col items-center px-6 pt-20 pb-32 md:px-12 lg:px-24 outline-none"
+      >
         <motion.div
           initial="initial"
           animate="animate"

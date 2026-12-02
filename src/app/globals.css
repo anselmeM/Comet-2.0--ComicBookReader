@@ -12,10 +12,16 @@
   /* Secondary text. WCAG AA (>= 4.5:1) against --color-surface-2, the darkest
      surface it sits on: #6b6b8a was only 3.28:1 and failed everywhere. */
   --color-text-muted: #8f8fae; /* Secondary / placeholder text */
-  --color-accent: #3b82f6; /* Comet blue — the single primary accent */
-  --color-accent-hover: #60a5fa; /* Accent on hover */
+  /* The app accent IS the marketing brand accent — same value as
+     --color-comet-orange. They drifted apart once (violet app vs orange
+     marketing) and the two surfaces stopped looking like one product. */
+  --color-accent: #ff5a00; /* Comet orange — the single primary accent */
+  --color-accent-hover: #ff7830; /* Accent on hover */
   --color-success: #4caf82; /* Success / completed */
-  --color-warning: #f5a623; /* Warning */
+  /* Warning is deliberately YELLOW, not amber: the brand accent is orange, and
+     an amber warning was indistinguishable from a primary CTA on a dark
+     screen. #facc15 sits ~35 degrees away from #ff5a00 and reaches 12.9:1. */
+  --color-warning: #facc15;
   --color-error: #e05c5c; /* Destructive / error */
 
   /* Brand palette — dark, theme-independent surfaces (landing/auth).
@@ -42,12 +48,11 @@
   /* Was #71717a — failed AA on --color-surface (4.40) and especially on
      --color-surface-2 (3.81). Now >= 4.69 on the darkest light surface. */
   --color-text-muted: #63636b;
-  /* Sat accents fail on light (#3b82f6 is only 3.68:1 on white), so light and
-     sepia use a deeper blue that clears AA. */
-  --color-accent: #2563eb;
-  --color-accent-hover: #1d4ed8;
-  /* Status hues darkened for AA on a white background (green 3.5 -> 7.1,
-     amber 6.6 -> 7.1, red 4.3 -> 6.5). */
+  /* #ff5a00 is only 3.13:1 on white, so light/sepia use a deeper orange that
+     clears AA as both text and as a filled-button background. */
+  --color-accent: #c2410c;
+  --color-accent-hover: #9a3412;
+  /* Status hues darkened for AA on a white background. */
   --color-success: #166534;
   --color-warning: #92400e;
   --color-error: #b91c1c;
@@ -61,9 +66,9 @@
   --color-text: #433422;
   /* Was #7b6a58 — 4.41:1 on the sepia background, just under AA. */
   --color-text-muted: #6b5a48;
-  /* Deep blue: #3b82f6 only reaches 1.9:1 on the sepia paper colour. */
-  --color-accent: #1e40af;
-  --color-accent-hover: #1d4ed8;
+  /* Deep orange-brown: #ff5a00 only reaches 1.9:1 on the sepia paper. */
+  --color-accent: #9a3412;
+  --color-accent-hover: #7c2d12;
   /* Status hues must stay readable as text on paper, not just on ink. */
   --color-success: #166534;
   --color-warning: #92400e;

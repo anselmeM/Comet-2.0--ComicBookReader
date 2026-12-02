@@ -1,39 +1,14 @@
 'use client';
 
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState } from 'react';
 
 import { getErrorMessage } from '@/lib/errors';
 
-import {
-  ChevronLeft,
-  ChevronRight,
-  Folder,
-  BookOpen,
-  Edit3,
-  Plus,
-  Trash2,
-  X,
-  LayoutGrid,
-  List,
-  Eye,
-  AlignLeft,
-  Columns,
-  BookOpenCheck,
-  Check,
-  AlertCircle,
-  CloudOff,
-  Circle,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, BookOpen, Edit3, Plus, Trash2 } from 'lucide-react';
 
-import { DashboardComic, DashboardComicCard } from '@/components/molecules/DashboardComicCard';
+import type { DashboardComic } from '@/components/molecules/DashboardComicCard';
 
-import {
-  DndContext,
-  closestCenter,
-  SensorDescriptor,
-  SensorOptions,
-  useDroppable,
-} from '@dnd-kit/core';
+import { DndContext, closestCenter, SensorDescriptor, SensorOptions } from '@dnd-kit/core';
 
 import { useCollections } from '@/hooks/useCollections';
 
@@ -48,8 +23,6 @@ import { CollectionsGrid } from './collections/CollectionsGrid';
 import { useStats } from '@/hooks/useStats';
 
 import { useResetProgress, useUpdateProgress } from '@/hooks/useLibrary';
-
-import { motion, AnimatePresence } from 'framer-motion';
 
 import { Flame, Clock, Trophy } from 'lucide-react';
 
@@ -100,8 +73,7 @@ export const CollectionsView = ({
 
   sensors,
 }: CollectionsViewProps) => {
-  const { collections, createCollection, deleteCollection, useCollection, addItem } =
-    useCollections();
+  const { collections, deleteCollection, useCollection, addItem } = useCollections();
 
   const { data: userStats, isLoading: isStatsLoading } = useStats();
 
@@ -130,20 +102,6 @@ export const CollectionsView = ({
   const [showYear, setShowYear] = useState<boolean>(true);
 
   const [showProgress, setShowProgress] = useState<boolean>(true);
-
-  // Resize Listener to calculate columns dynamically for virtual grid
-
-  const [windowWidth, setWindowWidth] = useState(
-    typeof window !== 'undefined' ? window.innerWidth : 1200,
-  );
-
-  useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-
-    window.addEventListener('resize', handleResize);
-
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   // Format time spent
 
@@ -413,7 +371,6 @@ export const CollectionsView = ({
             <div className="flex overflow-x-auto no-scrollbar gap-2 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap md:overflow-visible md:gap-4">
               <DroppableCollectionButton
                 id="all-comics"
-                isActive={selectedCollectionId === null}
                 onClick={() => setSelectedCollectionId(null)}
                 className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${!selectedCollectionId ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
               >
@@ -422,7 +379,6 @@ export const CollectionsView = ({
 
               <DroppableCollectionButton
                 id="smart-unread"
-                isActive={selectedCollectionId === 'smart-unread'}
                 onClick={() => setSelectedCollectionId('smart-unread')}
                 className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-unread' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
               >
@@ -431,7 +387,6 @@ export const CollectionsView = ({
 
               <DroppableCollectionButton
                 id="smart-inprogress"
-                isActive={selectedCollectionId === 'smart-inprogress'}
                 onClick={() => setSelectedCollectionId('smart-inprogress')}
                 className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-inprogress' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
               >
@@ -440,7 +395,6 @@ export const CollectionsView = ({
 
               <DroppableCollectionButton
                 id="smart-completed"
-                isActive={selectedCollectionId === 'smart-completed'}
                 onClick={() => setSelectedCollectionId('smart-completed')}
                 className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-completed' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
               >
@@ -449,7 +403,6 @@ export const CollectionsView = ({
 
               <DroppableCollectionButton
                 id="smart-recent"
-                isActive={selectedCollectionId === 'smart-recent'}
                 onClick={() => setSelectedCollectionId('smart-recent')}
                 className={`px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === 'smart-recent' ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
               >
@@ -468,7 +421,6 @@ export const CollectionsView = ({
                 <div key={col.id} className="relative group">
                   <DroppableCollectionButton
                     id={`col-${col.id}`}
-                    isActive={selectedCollectionId === col.id}
                     onClick={() => setSelectedCollectionId(col.id)}
                     className={`px-6 py-3 pr-12 rounded-xl font-bold text-sm transition-all ${selectedCollectionId === col.id ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface border border-comet-border text-comet-muted hover:border-comet-accent/40'}`}
                   >
