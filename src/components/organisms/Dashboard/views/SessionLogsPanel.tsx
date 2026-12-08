@@ -33,7 +33,7 @@ export function SessionLogsPanel({
 }: SessionLogsPanelProps) {
   return (
     <div className="max-w-4xl mx-auto w-full bg-comet-surface p-4 sm:p-6 lg:p-8 rounded-[2.5rem] border border-comet-border shadow-sm space-y-6">
-      <div className="flex items-center gap-3 border-b border-neutral-50 pb-4">
+      <div className="flex items-center gap-3 border-b border-comet-border pb-4">
         <div className="w-10 h-10 bg-comet-accent/10 rounded-xl flex items-center justify-center text-comet-accent">
           <Clock size={20} />
         </div>
@@ -57,7 +57,7 @@ export function SessionLogsPanel({
               className="bg-comet-surface-2 p-5 rounded-2xl border border-comet-border flex items-center justify-between group hover:bg-comet-surface hover:border-comet-accent/40 transition-all shadow-sm"
             >
               <div className="flex items-center gap-5 min-w-0">
-                <div className="relative w-10 h-14 rounded-lg overflow-hidden shrink-0 shadow bg-neutral-100">
+                <div className="relative w-10 h-14 rounded-lg overflow-hidden shrink-0 shadow bg-comet-surface">
                   {session.comic.coverUrl ? (
                     <Image
                       src={session.comic.coverUrl}
@@ -67,7 +67,7 @@ export function SessionLogsPanel({
                       className="object-cover"
                     />
                   ) : (
-                    <BookOpen size={18} className="text-neutral-300 absolute inset-0 m-auto" />
+                    <BookOpen size={18} className="text-comet-muted absolute inset-0 m-auto" />
                   )}
                 </div>
 
@@ -95,7 +95,7 @@ export function SessionLogsPanel({
               <button
                 onClick={() => onDeleteSession(session.id)}
                 disabled={isDeletePending}
-                className="text-neutral-300 hover:text-red-500 p-2 hover:bg-red-50 rounded-xl transition-all cursor-pointer shrink-0"
+                className="text-comet-muted hover:text-comet-error p-2 hover:bg-comet-error/10 rounded-xl transition-all cursor-pointer shrink-0"
                 title="Delete log"
               >
                 <Trash2 size={16} />
@@ -104,11 +104,11 @@ export function SessionLogsPanel({
           ))
         ) : (
           <div className="text-center py-20 bg-comet-surface-2 rounded-[2rem] border border-dashed border-comet-border">
-            <Clock size={48} className="text-neutral-250 mx-auto mb-4" />
+            <Clock size={48} className="text-comet-muted/40 mx-auto mb-4" />
 
             <h4 className="text-lg font-black text-comet-muted italic">No session logs</h4>
 
-            <p className="text-xs text-neutral-300 font-bold max-w-xs mx-auto mt-2">
+            <p className="text-xs text-comet-muted font-bold max-w-xs mx-auto mt-2">
               When you spend time reading, details of your session will appear here!
             </p>
           </div>

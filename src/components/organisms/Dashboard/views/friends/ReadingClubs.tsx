@@ -68,7 +68,7 @@ export const ReadingClubs = ({ onOpenDiscussion }: ReadingClubsProps) => {
                         className="bg-comet-surface-2 border border-comet-border text-comet-muted px-2.5 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1.5"
                         title={`${r.userName} is on page ${r.lastPage + 1}`}
                       >
-                        <div className="relative w-4 h-4 rounded-full overflow-hidden shrink-0 bg-neutral-200">
+                        <div className="relative w-4 h-4 rounded-full overflow-hidden shrink-0 bg-comet-surface-2">
                           {r.userImage ? (
                             <Image
                               src={r.userImage}
