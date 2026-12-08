@@ -1,0 +1,13 @@
+{
+  // Type-checks files the app tsconfig excludes so production type-checking
+  // stays fast. Currently covers the Playwright e2e suite; unit-test files
+  // still carry a large pre-existing type-error backlog and will be added
+  // here once it is cleared.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "types": ["vitest/globals", "@testing-library/jest-dom"]
+  },
+  "include": ["next-env.d.ts", "e2e/**/*.ts", "playwright.config.ts"],
+  "exclude": ["node_modules"]
+}
