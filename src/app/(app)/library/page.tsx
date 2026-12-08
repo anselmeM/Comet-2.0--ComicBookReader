@@ -170,19 +170,27 @@ export default function LibraryPage() {
   const handleRestoreFromCloud = async (comicId: string, title: string) => {
     try {
       const file = await downloadFromCloud(comicId, title);
-      if (file) {
-        await parseComic(file, { skipServerPOST: true, existingComicId: comicId });
-        // Refresh local availability
-        const cached = await getAllCachedComicsMetadata(session?.user?.id);
-        setLocalComicIds(new Set(cached.map((c) => c.comicId)));
-        triggerNotification('Comic restored from cloud', 'success');
-      }
+      await parseComic(file, {
+        skipServerPOST: true,
+        existingComicId: comicId,
+        // The file just came from the cloud; re-uploading it would be a
+        // pointless full transfer (and can overwrite the stored copy).
+        skipCloudUpload: true,
+      });
+      triggerNotification('Comic restored from cloud', 'success');
     } catch (e) {
       logger.error('Restore failed', {}, e instanceof Error ? e : undefined);
       triggerNotification(
         `Restore failed: ${getErrorMessage(e) || 'Corrupted archive file'}`,
         'error',
       );
+    } finally {
+      // The pages are cached before the metadata/upload steps run, so refresh
+      // availability even when a later step throws (otherwise a successfully
+      // restored comic keeps showing "Missing Locally" until a reload).
+      const cached = await getAllCachedComicsMetadata(session?.user?.id);
+      setLocalComicIds(new Set(cached.map((c) => c.comicId)));
+      await refetch();
     }
   };
 

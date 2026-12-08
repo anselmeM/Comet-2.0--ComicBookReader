@@ -6,6 +6,7 @@ import { useAuthCallback } from './useAuthCallback';
 import { useSession } from 'next-auth/react';
 import { executeParserWorker } from '@/lib/comic-worker-client';
 import { logger } from '@/lib/logger';
+import { getErrorMessage } from '@/lib/errors';
 import { extractCoverUrl } from '@/lib/thumbnail';
 
 export type ComicLoadErrorType = 'metadata' | 'cache' | 'auth' | 'unknown';
@@ -57,6 +58,7 @@ export function useComicPages(comicId: string): UseComicPagesResult {
       const cached = await getCachedComic(comicId, session?.user?.id);
       if (!cached) {
         // Auto background download from cloud if online (all authenticated users)
+        let cloudRestoreError: unknown = null;
         if (navigator.onLine) {
           try {
             // 1. Fetch metadata first to get the title
@@ -111,6 +113,7 @@ export function useComicPages(comicId: string): UseComicPagesResult {
 
             return cachedEntry;
           } catch (cloudErr) {
+            cloudRestoreError = cloudErr;
             logger.error(
               '[AUTO_RESTORE_FAILED] Falling back to manual import',
               {},
@@ -118,7 +121,11 @@ export function useComicPages(comicId: string): UseComicPagesResult {
             );
           }
         }
-        throw new Error('Comic not found in local storage. Please re-import the comic file.');
+        throw new Error(
+          cloudRestoreError
+            ? `Comic is not available offline and the cloud restore failed: ${getErrorMessage(cloudRestoreError)}. Please re-import the comic file.`
+            : 'Comic not found in local storage. Please re-import the comic file.',
+        );
       }
       return cached;
     },

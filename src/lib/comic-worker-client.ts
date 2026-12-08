@@ -47,9 +47,23 @@ export async function executeParserWorker(
         }
       };
 
+      // A worker that fails to load (bad import, missing asset) or crashes
+      // never posts an ERROR message, so without these handlers the promise
+      // stays pending forever and the UI hangs with no recovery path.
+      worker.onerror = (event) => {
+        worker.terminate();
+        reject(new Error(event.message || 'Comic parser worker crashed'));
+      };
+      worker.onmessageerror = () => {
+        worker.terminate();
+        reject(new Error('Comic parser worker response could not be deserialized'));
+      };
+
       const isRar = file.name.toLowerCase().endsWith('.cbr');
       const format = isRar ? 'rar' : 'zip';
-      const wasmBinary = await getWasmBinary();
+      // The WASM extractor is only needed for RAR; skip the fetch for ZIP
+      // so a missing unrar.wasm cannot break CBZ parsing.
+      const wasmBinary = isRar ? await getWasmBinary() : undefined;
       const arrayBuffer = await file.arrayBuffer();
 
       worker.postMessage(
