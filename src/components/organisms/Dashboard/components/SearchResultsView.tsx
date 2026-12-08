@@ -58,7 +58,7 @@ export function SearchResultsView({
 
         <button
           onClick={onClearSearch}
-          className="text-xs font-black uppercase tracking-widest text-neutral-600 hover:text-comet-accent transition-colors flex items-center gap-2"
+          className="text-xs font-black uppercase tracking-widest text-comet-muted hover:text-comet-accent transition-colors flex items-center gap-2"
         >
           <X size={14} /> Clear Search
         </button>
@@ -66,7 +66,7 @@ export function SearchResultsView({
 
       {results.comics.length > 0 && (
         <section className="space-y-6">
-          <h3 className="text-sm font-black uppercase tracking-widest text-neutral-600 border-l-4 border-comet-accent pl-4">
+          <h3 className="text-sm font-black uppercase tracking-widest text-comet-muted border-l-4 border-comet-accent pl-4">
             Comics ({results.comics.length})
           </h3>
 
@@ -88,7 +88,7 @@ export function SearchResultsView({
 
       {results.collections.length > 0 && (
         <section className="space-y-6">
-          <h3 className="text-sm font-black uppercase tracking-widest text-neutral-600 border-l-4 border-comet-accent pl-4">
+          <h3 className="text-sm font-black uppercase tracking-widest text-comet-muted border-l-4 border-comet-accent pl-4">
             Collections ({results.collections.length})
           </h3>
 
@@ -111,14 +111,14 @@ export function SearchResultsView({
                   <div>
                     <h4 className="font-black text-xl tracking-tight">{col.name}</h4>
 
-                    <p className="text-xs text-neutral-600 font-bold uppercase tracking-widest">
+                    <p className="text-xs text-comet-muted font-bold uppercase tracking-widest">
                       {col.items?.length || 0} items
                     </p>
                   </div>
                 </div>
 
                 <ChevronDown
-                  className="-rotate-90 text-neutral-200 group-hover:text-comet-accent transition-colors"
+                  className="-rotate-90 text-comet-muted group-hover:text-comet-accent transition-colors"
                   size={24}
                 />
               </button>
@@ -129,7 +129,7 @@ export function SearchResultsView({
 
       {results.series.length > 0 && (
         <section className="space-y-6">
-          <h3 className="text-sm font-black uppercase tracking-widest text-neutral-600 border-l-4 border-orange-500 pl-4">
+          <h3 className="text-sm font-black uppercase tracking-widest text-comet-muted border-l-4 border-orange-500 pl-4">
             Series ({results.series.length})
           </h3>
 
@@ -138,7 +138,7 @@ export function SearchResultsView({
               <button
                 key={s}
                 onClick={() => onSearchChange(s)}
-                className="bg-orange-50 text-orange-600 px-6 py-3 rounded-xl font-black text-sm hover:bg-orange-100 transition-colors"
+                className="bg-comet-accent/10 text-comet-accent px-6 py-3 rounded-xl font-black text-sm hover:bg-comet-accent/20 transition-colors"
               >
                 {s}
               </button>
@@ -151,13 +151,13 @@ export function SearchResultsView({
         results.collections.length === 0 &&
         results.series.length === 0 && (
           <div className="text-center py-40">
-            <div className="w-24 h-24 bg-neutral-100 rounded-[2rem] flex items-center justify-center mx-auto mb-8 text-neutral-300">
+            <div className="w-24 h-24 bg-comet-surface-2 rounded-[2rem] flex items-center justify-center mx-auto mb-8 text-comet-muted">
               <Search size={48} />
             </div>
 
             <h4 className="text-2xl font-black text-comet-text mb-2">No results found</h4>
 
-            <p className="text-neutral-600 font-bold">Try adjusting your search terms</p>
+            <p className="text-comet-muted font-bold">Try adjusting your search terms</p>
           </div>
         )}
     </motion.div>

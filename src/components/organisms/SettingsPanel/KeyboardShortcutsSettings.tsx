@@ -202,7 +202,7 @@ export const KeyboardShortcutsSettings = () => {
                         ))}
                     </div>
                   </div>
-                  <p className="text-xs text-neutral-450 leading-relaxed">{shortcut.desc}</p>
+                  <p className="text-xs text-comet-muted leading-relaxed">{shortcut.desc}</p>
                 </div>
               );
             })}

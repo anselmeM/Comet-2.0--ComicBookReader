@@ -249,7 +249,7 @@ export function DashboardComicCard({
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         whileHover={{ y: -4 }}
-        className="group relative bg-neutral-900 rounded-xl overflow-hidden border border-neutral-800 shadow-lg hover:border-blue-500/50 transition-all cursor-pointer"
+        className="group relative bg-neutral-900 rounded-xl overflow-hidden border border-neutral-800 shadow-lg hover:border-comet-accent/50 transition-all cursor-pointer"
       >
         <Link href={`/reader/${comic.id}`} className="block">
           <div className="aspect-[2/3] relative bg-neutral-800 overflow-hidden">
@@ -294,7 +294,7 @@ export function DashboardComicCard({
               <button
                 onClick={handleEnrich}
                 disabled={enrichment.isPending}
-                className="hidden md:flex p-2 bg-black/60 backdrop-blur-md rounded-lg text-white hover:text-blue-400 hover:bg-black/80 transition-all"
+                className="hidden md:flex p-2 bg-black/60 backdrop-blur-md rounded-lg text-white hover:text-comet-accent hover:bg-black/80 transition-all"
                 title="Fetch metadata"
               >
                 {enrichment.isPending ? (
@@ -315,7 +315,7 @@ export function DashboardComicCard({
               )}
               <button
                 onClick={handleMetadataClick}
-                className="hidden md:flex p-2 bg-black/60 backdrop-blur-md rounded-lg text-white hover:text-blue-400 hover:bg-black/80 transition-all"
+                className="hidden md:flex p-2 bg-black/60 backdrop-blur-md rounded-lg text-white hover:text-comet-accent hover:bg-black/80 transition-all"
                 title="Edit details"
               >
                 <Edit3 size={16} />
@@ -332,17 +332,17 @@ export function DashboardComicCard({
 
           <div className={paddingClass}>
             <h3
-              className={`${titleSizeClass} text-white font-medium line-clamp-2 group-hover:text-blue-400 transition-colors`}
+              className={`${titleSizeClass} text-white font-medium line-clamp-2 group-hover:text-comet-accent transition-colors`}
             >
               {comic.title}
             </h3>
 
             {(showPageCount || showYear || showProgress) && (
-              <div className="flex justify-between items-center mt-1 text-[10px] font-bold text-neutral-500 uppercase tracking-tighter">
+              <div className="flex justify-between items-center mt-1 text-[10px] font-bold text-comet-muted uppercase tracking-tighter">
                 {showPageCount && <span>{comic.pageCount} pgs</span>}
                 {showYear && comic.year && <span>{comic.year}</span>}
                 {showProgress && progressPercent > 0 && (
-                  <span className="text-blue-500 font-black">
+                  <span className="text-comet-accent font-black">
                     {progressPercent === 100 ? 'Done' : `${progressPercent}%`}
                   </span>
                 )}
@@ -377,7 +377,7 @@ export function DashboardComicCard({
         isDragging ? 'opacity-50 scale-105 z-50' : 'hover:shadow-xl hover:-translate-y-1'
       } ${
         isSelected
-          ? 'border-blue-500 ring-2 ring-blue-500/20'
+          ? 'border-comet-accent ring-2 ring-comet-accent/20'
           : 'border-comet-border hover:border-comet-accent/60'
       }`}
       onClick={handleClick}
@@ -390,9 +390,9 @@ export function DashboardComicCard({
       {isEditMode && (
         <div className="absolute top-2 left-2 z-30">
           {isSelected ? (
-            <CheckCircle2 size={24} className="text-blue-500 fill-white" />
+            <CheckCircle2 size={24} className="text-comet-accent fill-comet-surface" />
           ) : (
-            <Circle size={24} className="text-neutral-200 fill-white" />
+            <Circle size={24} className="text-comet-muted fill-comet-surface" />
           )}
         </div>
       )}
@@ -481,7 +481,7 @@ export function DashboardComicCard({
         </div>
       )}
 
-      <div className="block relative aspect-[2/3] bg-neutral-800 w-full overflow-hidden">
+      <div className="block relative aspect-[2/3] bg-comet-surface-2 w-full overflow-hidden">
         {comic.coverUrl ? (
           <Image
             src={comic.coverUrl}
@@ -492,11 +492,11 @@ export function DashboardComicCard({
             unoptimized
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-neutral-600">
+          <div className="absolute inset-0 flex items-center justify-center text-comet-muted">
             <LayoutGrid size={48} strokeWidth={1} />
           </div>
         )}
-        <div className="absolute bottom-0 left-0 w-full h-1 bg-neutral-900/50">
+        <div className="absolute bottom-0 left-0 w-full h-1 bg-comet-surface-2">
           <div
             className="h-full bg-comet-accent rounded-r-full"
             style={{ width: `${progressPercent}%` }}
@@ -522,16 +522,16 @@ export function DashboardComicCard({
 
         {/* Dynamic Detail Toggles */}
         {(showPageCount || showYear || showProgress) && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[10px] font-bold text-neutral-600 uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[10px] font-bold text-comet-muted uppercase tracking-wider">
             {showPageCount && <span>{comic.pageCount} Pages</span>}
-            {showPageCount && showYear && comic.year && <span className="text-neutral-300">•</span>}
+            {showPageCount && showYear && comic.year && <span className="text-comet-muted">•</span>}
             {showYear && comic.year && <span>{comic.year}</span>}
             {showProgress && progressPercent > 0 && (
               <>
                 {(showPageCount || (showYear && comic.year)) && (
-                  <span className="text-neutral-300">•</span>
+                  <span className="text-comet-muted">•</span>
                 )}
-                <span className="text-blue-500 font-black">
+                <span className="text-comet-accent font-black">
                   {progressPercent === 100 ? 'Read' : `${progressPercent}%`}
                 </span>
               </>
