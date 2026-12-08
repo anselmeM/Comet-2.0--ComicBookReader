@@ -21,7 +21,14 @@ export function useComicParser() {
   const { triggerNotification } = useNotification();
 
   const parseComic = useCallback(
-    async (file: File, options: { skipServerPOST?: boolean; existingComicId?: string } = {}) => {
+    async (
+      file: File,
+      options: {
+        skipServerPOST?: boolean;
+        existingComicId?: string;
+        skipCloudUpload?: boolean;
+      } = {},
+    ) => {
       setIsParsing(true);
       setError(null);
 
