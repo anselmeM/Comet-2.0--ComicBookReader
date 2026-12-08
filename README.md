@@ -136,7 +136,9 @@ NEXT_PUBLIC_AWS_ENDPOINT="https://your-account-id.r2.cloudflarestorage.com"
   first; a local build without a PostgreSQL `DATABASE_URL` rewrites the schema to
   SQLite — re-check `git status` after local builds.
 - Health check: `GET /api/health` (public, pings the database).
-- Local dev mock-S3 server runs on port `3101` when `MOCK_S3=1`.
+- In development, uploads/downloads fall back to a local mock-S3 server on port
+  `3101` (started automatically by `next.config.ts`) when the `AWS_*`/`STORAGE_*`
+  keys are not configured.
 - e2e tests run against a local server with `E2E_TEST_MODE=true` (auth bypass,
   see `src/lib/test-auth.ts`); this is never set in deployed environments.
 
@@ -144,32 +146,37 @@ NEXT_PUBLIC_AWS_ENDPOINT="https://your-account-id.r2.cloudflarestorage.com"
 
 ```
 src/
-├── app/                    # Next.js App Router pages
+├── app/                    # Next.js App Router
 │   ├── (app)/             # Authenticated app routes
-│   │   ├── library/       # Library page
-│   │   ├── reader/        # Comic reader
-│   │   └── settings/      # Settings page
-│   ├── (auth)/            # Authentication routes
-│   │   ├── login/
-│   │   └── register/
-│   └── api/               # API routes
+│   │   ├── library/       # Library / dashboard
+│   │   ├── reader/        # Comic reader ([comicId])
+│   │   ├── settings/      # Settings + achievements
+│   │   └── onboarding/    # First-run flow
+│   ├── (auth)/            # Login / register / password reset
+│   ├── (admin)/           # Admin dashboard
+│   ├── api/               # Route handlers (Vercel serverless functions)
+│   ├── api-docs/          # OpenAPI viewer (swagger-ui)
+│   └── pricing/           # Pricing / billing pages
 ├── components/            # React components
 │   ├── atoms/            # Basic UI components
 │   ├── molecules/        # Composite components
-│   └── organisms/       # Complex components
-├── hooks/               # Custom React hooks
-├── lib/                 # Utility libraries
-├── stores/              # Zustand stores
-├── types/               # TypeScript types
-└── workers/             # Web Workers
+│   └── organisms/        # Complex components (Dashboard, ComicReader, …)
+├── hooks/                # Custom React hooks
+├── lib/                  # Shared utilities (auth, storage, sync, parser, …)
+├── stores/               # Zustand stores
+├── types/                # TypeScript types
+├── workers/              # Web Workers (comic archive parsing)
+└── test/                 # Vitest setup and API test helpers
+prisma/                    # Prisma schema + migrations
+scripts/                   # Prisma provider switch/migrate, mock S3, seeds
+e2e/                       # Playwright end-to-end specs
 ```
 
 ## Supported Formats
 
 - **CBZ** - Comic Book ZIP
-- **CBR** - Comic Book RAR (coming soon)
+- **CBR** - Comic Book RAR (via the bundled `unrar.wasm` extractor)
 - **ZIP** - Standard ZIP archives
-- **Images** - Folders with image files (coming soon)
 
 ## Keyboard Shortcuts
 
@@ -191,10 +198,11 @@ npm start
 ### Quality Gates
 
 ```bash
-npm run lint       # ESLint
-npm run typecheck  # TypeScript
-npm run test       # Vitest unit tests
-npm run test:e2e   # Playwright end-to-end tests
+npm run lint            # ESLint
+npm run typecheck       # TypeScript (app code)
+npm run typecheck:tests # TypeScript (e2e suite)
+npm run test            # Vitest unit tests
+npm run test:e2e        # Playwright end-to-end tests
 ```
 
 ### Database
@@ -212,11 +220,14 @@ the database; it explicitly accepts potentially destructive changes.
 
 The repository ships with GitHub Actions workflows:
 
-- `ci.yml` — lint, typecheck, unit tests, and production build on every push/PR
-- `deploy.yml` — deploy to Vercel on pushes to `master`
+- `ci.yml` — lint, typecheck (app + e2e), unit tests, e2e tests, production build, and a Prisma migration-drift check on every push/PR
+- `prisma-baseline.yml` — Prisma baseline check
 - `db-backup.yml` — scheduled PostgreSQL backups
 - `lighthouse.yml` — performance budgets
 - `security-audit.yml` — weekly dependency/security audit
+
+Deployment is handled by Vercel's Git integration (`vercel.json`): every PR gets
+a preview deployment, and merges to `master` go to production.
 
 ## Contributing
 
