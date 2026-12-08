@@ -59,7 +59,7 @@ export function BlobImage({
 
   return (
     <div
-      className={`relative w-full overflow-hidden ${!objectUrl ? 'animate-pulse bg-neutral-800' : ''} ${className}`}
+      className={`relative w-full overflow-hidden ${!objectUrl ? 'animate-pulse bg-comet-surface-2' : ''} ${className}`}
       style={{
         aspectRatio: `${width}/${height}`,
         ...style,

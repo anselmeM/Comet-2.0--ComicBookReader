@@ -419,10 +419,10 @@ export function DashboardHeader({
                 alt={session?.user?.name || 'User profile'}
                 width={44}
                 height={44}
-                className="rounded-full object-cover border border-slate-200 group-hover:border-comet-accent transition-colors w-9 h-9 md:w-11 md:h-11"
+                className="rounded-full object-cover border border-comet-border group-hover:border-comet-accent transition-colors w-9 h-9 md:w-11 md:h-11"
               />
             ) : (
-              <div className="w-9 h-9 md:w-11 md:h-11 rounded-full bg-gradient-to-br from-comet-accent/80 to-comet-accent-hover flex items-center justify-center text-white font-black text-xs md:text-sm border border-slate-200 group-hover:border-comet-accent transition-colors">
+              <div className="w-9 h-9 md:w-11 md:h-11 rounded-full bg-gradient-to-br from-comet-accent/80 to-comet-accent-hover flex items-center justify-center text-white font-black text-xs md:text-sm border border-comet-border group-hover:border-comet-accent transition-colors">
                 {session?.user?.name ? session.user.name.charAt(0).toUpperCase() : 'M'}
               </div>
             )}

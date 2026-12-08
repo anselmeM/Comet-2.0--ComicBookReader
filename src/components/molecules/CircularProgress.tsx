@@ -42,7 +42,7 @@ export const CircularProgress = ({
           strokeDashoffset={offset}
           strokeLinecap="round"
           fill="transparent"
-          className="text-blue-500 transition-all duration-1000"
+          className="text-comet-accent transition-all duration-1000"
         />
       </svg>
       <span className="absolute text-xl font-black text-white">{clampedValue}%</span>

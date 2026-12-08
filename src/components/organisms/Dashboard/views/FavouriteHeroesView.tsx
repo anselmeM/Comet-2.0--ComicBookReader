@@ -22,7 +22,7 @@ export const FavouriteHeroesView = ({
       <div className="flex items-center gap-6">
         <button
           onClick={() => setActiveView('dashboard')}
-          className="p-4 bg-comet-surface border border-comet-border rounded-2xl hover:bg-comet-surface-2 transition-all text-neutral-600 hover:text-comet-accent shadow-sm"
+          className="p-4 bg-comet-surface border border-comet-border rounded-2xl hover:bg-comet-surface-2 transition-all text-comet-muted hover:text-comet-accent shadow-sm"
         >
           <ChevronLeft size={24} />
         </button>
@@ -32,7 +32,7 @@ export const FavouriteHeroesView = ({
             Favourite Heroes
           </h2>
 
-          <p className="text-sm font-bold text-neutral-600 uppercase tracking-widest mt-1">
+          <p className="text-sm font-bold text-comet-muted uppercase tracking-widest mt-1">
             Discover your top rated characters
           </p>
         </div>
@@ -43,7 +43,7 @@ export const FavouriteHeroesView = ({
       {favouriteHeroes.map((hero) => (
         <div key={hero.id} className="group flex flex-col items-center gap-6 cursor-pointer">
           <div
-            className={`relative w-32 h-32 md:w-40 md:h-40 rounded-full p-2 overflow-hidden transition-all duration-500 group-hover:-translate-y-3 group-hover:scale-105 border-2 border-transparent bg-neutral-100/50 group-hover:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.3)]`}
+            className={`relative w-32 h-32 md:w-40 md:h-40 rounded-full p-2 overflow-hidden transition-all duration-500 group-hover:-translate-y-3 group-hover:scale-105 border-2 border-transparent bg-comet-surface-2 group-hover:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.3)]`}
           >
             {hero.image ? (
               <Image
@@ -65,11 +65,11 @@ export const FavouriteHeroesView = ({
           </div>
 
           <div className="text-center space-y-1">
-            <h4 className="text-lg font-black text-neutral-800 group-hover:text-comet-accent transition-colors tracking-tight">
+            <h4 className="text-lg font-black text-comet-text group-hover:text-comet-accent transition-colors tracking-tight">
               {hero.name}
             </h4>
 
-            <p className="text-[10px] font-black text-neutral-600 uppercase tracking-widest">
+            <p className="text-[10px] font-black text-comet-muted uppercase tracking-widest">
               {hero.count} Comics
             </p>
           </div>
@@ -79,16 +79,16 @@ export const FavouriteHeroesView = ({
       {/* Add Hero Placeholder */}
 
       <div className="flex flex-col items-center gap-6 cursor-pointer group">
-        <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-neutral-50 flex items-center justify-center border-4 border-dashed border-neutral-200 transition-all group-hover:border-comet-accent group-hover:bg-comet-accent/10 group-hover:text-comet-accent">
+        <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-comet-surface flex items-center justify-center border-4 border-dashed border-comet-border transition-all group-hover:border-comet-accent group-hover:bg-comet-accent/10 group-hover:text-comet-accent">
           <Users
             size={48}
             strokeWidth={1.5}
-            className="text-neutral-300 group-hover:text-comet-accent transition-colors"
+            className="text-comet-muted group-hover:text-comet-accent transition-colors"
           />
         </div>
 
         <div className="text-center">
-          <h4 className="text-lg font-black text-neutral-300 group-hover:text-comet-accent transition-colors tracking-tight">
+          <h4 className="text-lg font-black text-comet-muted group-hover:text-comet-accent transition-colors tracking-tight">
             Add Hero
           </h4>
         </div>

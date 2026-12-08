@@ -339,7 +339,7 @@ export const DashboardView = ({
                 )}
               </div>
 
-              <span className="text-[9px] md:text-[10px] font-black text-neutral-600 group-hover:text-comet-accent transition-colors uppercase tracking-widest text-center">
+              <span className="text-[9px] md:text-[10px] font-black text-comet-muted group-hover:text-comet-accent transition-colors uppercase tracking-widest text-center">
                 {hero.name}
               </span>
             </div>
@@ -351,12 +351,12 @@ export const DashboardView = ({
           >
             <div className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-comet-surface-2 flex items-center justify-center border-2 border-dashed border-comet-border transition-all group-hover:border-comet-accent group-hover:bg-comet-accent/10 group-hover:text-comet-accent">
               <Users
-                className="w-6 h-6 md:w-8 md:h-8 text-neutral-300 group-hover:text-comet-accent"
+                className="w-6 h-6 md:w-8 md:h-8 text-comet-muted group-hover:text-comet-accent"
                 strokeWidth={1.5}
               />
             </div>
 
-            <span className="text-[9px] md:text-[10px] font-black text-neutral-300 uppercase tracking-widest group-hover:text-comet-accent transition-colors">
+            <span className="text-[9px] md:text-[10px] font-black text-comet-muted uppercase tracking-widest group-hover:text-comet-accent transition-colors">
               View All
             </span>
           </div>
@@ -423,7 +423,7 @@ export const DashboardView = ({
 
                 setSelectedIds([]);
               }}
-              className={`flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface-2 text-neutral-600 hover:bg-neutral-200'}`}
+              className={`flex items-center gap-1.5 md:gap-2 px-3 md:px-5 py-1.5 md:py-2 rounded-full text-[10px] md:text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface-2 text-comet-muted hover:bg-comet-border'}`}
             >
               <Edit3 className="w-3 h-3 md:w-3.5 md:h-3.5" /> {isEditMode ? 'Finish' : 'Edit'}
             </button>
