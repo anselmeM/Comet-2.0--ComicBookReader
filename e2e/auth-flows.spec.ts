@@ -1,8 +1,8 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 const CSRF_TOKEN = 'mock-csrf-token-value';
 
-function mockUnauthenticatedSession(page: Parameters<typeof test>[0]) {
+function mockUnauthenticatedSession(page: Page) {
   return page.route('**/api/auth/session', async (route) => {
     await route.fulfill({
       status: 200,
@@ -14,7 +14,7 @@ function mockUnauthenticatedSession(page: Parameters<typeof test>[0]) {
   });
 }
 
-function mockCsrfEndpoint(page: Parameters<typeof test>[0]) {
+function mockCsrfEndpoint(page: Page) {
   return page.route('**/api/auth/csrf', async (route) => {
     await route.fulfill({
       status: 200,
@@ -24,7 +24,7 @@ function mockCsrfEndpoint(page: Parameters<typeof test>[0]) {
   });
 }
 
-function mockProvidersEndpoint(page: Parameters<typeof test>[0]) {
+function mockProvidersEndpoint(page: Page) {
   return page.route('**/api/auth/providers', async (route) => {
     await route.fulfill({
       status: 200,
@@ -39,7 +39,7 @@ function mockProvidersEndpoint(page: Parameters<typeof test>[0]) {
   });
 }
 
-function mockCredentialsCallback(page: Parameters<typeof test>[0], opts: { success: boolean }) {
+function mockCredentialsCallback(page: Page, opts: { success: boolean }) {
   return page.route(/\/api\/auth\/callback\/credentials/, async (route) => {
     // Regex (not a glob): signIn POSTs to .../credentials?csrfToken=... and
     // the query string breaks `**/api/auth/callback/credentials` matching.
@@ -59,10 +59,7 @@ function mockCredentialsCallback(page: Parameters<typeof test>[0], opts: { succe
   });
 }
 
-function mockRegisterEndpoint(
-  page: Parameters<typeof test>[0],
-  opts: { success: boolean; message?: string },
-) {
+function mockRegisterEndpoint(page: Page, opts: { success: boolean; message?: string }) {
   return page.route('**/api/auth/register', async (route) => {
     if (opts.success) {
       await route.fulfill({
@@ -83,7 +80,7 @@ function mockRegisterEndpoint(
   });
 }
 
-async function setupAuthMocks(page: Parameters<typeof test>[0]) {
+async function setupAuthMocks(page: Page) {
   await mockUnauthenticatedSession(page);
   await mockCsrfEndpoint(page);
   await mockProvidersEndpoint(page);

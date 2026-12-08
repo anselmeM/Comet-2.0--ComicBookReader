@@ -40,7 +40,7 @@ export const CollectionsToolbar = ({
             className={`p-2 rounded-lg transition-all ${
               viewMode === 'grid'
                 ? 'bg-comet-accent/100 text-white shadow-md'
-                : 'text-neutral-600 hover:text-neutral-700'
+                : 'text-comet-muted hover:text-comet-text'
             }`}
             title="Grid View"
           >
@@ -52,7 +52,7 @@ export const CollectionsToolbar = ({
             className={`p-2 rounded-lg transition-all ${
               viewMode === 'list'
                 ? 'bg-comet-accent/100 text-white shadow-md'
-                : 'text-neutral-600 hover:text-neutral-700'
+                : 'text-comet-muted hover:text-comet-text'
             }`}
             title="List View"
           >
@@ -66,8 +66,8 @@ export const CollectionsToolbar = ({
               onClick={() => onDensityChange('compact')}
               className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
                 density === 'compact'
-                  ? 'bg-neutral-800 text-white shadow-sm'
-                  : 'text-neutral-600 hover:text-neutral-700'
+                  ? 'bg-comet-accent text-white shadow-sm'
+                  : 'text-comet-muted hover:text-comet-text'
               }`}
             >
               Compact
@@ -77,8 +77,8 @@ export const CollectionsToolbar = ({
               onClick={() => onDensityChange('default')}
               className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
                 density === 'default'
-                  ? 'bg-neutral-800 text-white shadow-sm'
-                  : 'text-neutral-600 hover:text-neutral-700'
+                  ? 'bg-comet-accent text-white shadow-sm'
+                  : 'text-comet-muted hover:text-comet-text'
               }`}
             >
               Default
@@ -88,8 +88,8 @@ export const CollectionsToolbar = ({
               onClick={() => onDensityChange('large')}
               className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
                 density === 'large'
-                  ? 'bg-neutral-800 text-white shadow-sm'
-                  : 'text-neutral-600 hover:text-neutral-700'
+                  ? 'bg-comet-accent text-white shadow-sm'
+                  : 'text-comet-muted hover:text-comet-text'
               }`}
             >
               Large
@@ -98,35 +98,35 @@ export const CollectionsToolbar = ({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-neutral-500 uppercase tracking-widest">
-        <span className="text-[10px] text-neutral-600 font-black">Show Details:</span>
+      <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-comet-muted uppercase tracking-widest">
+        <span className="text-[10px] text-comet-muted font-black">Show Details:</span>
 
-        <label className="flex items-center gap-2 cursor-pointer hover:text-neutral-700 select-none">
+        <label className="flex items-center gap-2 cursor-pointer hover:text-comet-text select-none">
           <input
             type="checkbox"
             checked={showPageCount}
             onChange={(e) => onShowPageCountChange(e.target.checked)}
-            className="rounded border-neutral-300 text-comet-accent focus:ring-comet-accent cursor-pointer w-4 h-4"
+            className="rounded border-comet-border text-comet-accent focus:ring-comet-accent cursor-pointer w-4 h-4"
           />
           <span>Pages</span>
         </label>
 
-        <label className="flex items-center gap-2 cursor-pointer hover:text-neutral-700 select-none">
+        <label className="flex items-center gap-2 cursor-pointer hover:text-comet-text select-none">
           <input
             type="checkbox"
             checked={showYear}
             onChange={(e) => onShowYearChange(e.target.checked)}
-            className="rounded border-neutral-300 text-comet-accent focus:ring-comet-accent cursor-pointer w-4 h-4"
+            className="rounded border-comet-border text-comet-accent focus:ring-comet-accent cursor-pointer w-4 h-4"
           />
           <span>Year</span>
         </label>
 
-        <label className="flex items-center gap-2 cursor-pointer hover:text-neutral-700 select-none">
+        <label className="flex items-center gap-2 cursor-pointer hover:text-comet-text select-none">
           <input
             type="checkbox"
             checked={showProgress}
             onChange={(e) => onShowProgressChange(e.target.checked)}
-            className="rounded border-neutral-300 text-comet-accent focus:ring-comet-accent cursor-pointer w-4 h-4"
+            className="rounded border-comet-border text-comet-accent focus:ring-comet-accent cursor-pointer w-4 h-4"
           />
           <span>Progress %</span>
         </label>

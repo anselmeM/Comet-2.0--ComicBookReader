@@ -437,7 +437,7 @@ export const CollectionsView = ({
 
                       handleDeleteCollection(col.id, col.name);
                     }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-neutral-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-comet-muted hover:text-comet-error opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -481,14 +481,14 @@ export const CollectionsView = ({
 
                   setSelectedIds([]);
                 }}
-                className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-neutral-100 text-comet-muted hover:bg-neutral-200'}`}
+                className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${isEditMode ? 'bg-comet-accent/100 text-white shadow-lg shadow-comet-accent/20' : 'bg-comet-surface-2 text-comet-muted hover:bg-comet-border'}`}
               >
                 <Edit3 size={14} /> {isEditMode ? 'Finish' : 'Edit'}
               </button>
             </div>
 
             {!selectedCollectionId && pagination && pagination.totalPages > 1 && (
-              <div className="flex items-center gap-1 bg-neutral-100 rounded-full p-1 border border-neutral-200 shadow-sm">
+              <div className="flex items-center gap-1 bg-comet-surface-2 rounded-full p-1 border border-comet-border shadow-sm">
                 <button
                   onClick={() => onPageChange?.(pagination.page - 1)}
                   disabled={pagination.page <= 1}
@@ -497,7 +497,7 @@ export const CollectionsView = ({
                   <ChevronLeft size={16} />
                 </button>
 
-                <span className="text-xs font-black px-3 text-neutral-800">
+                <span className="text-xs font-black px-3 text-comet-text">
                   {pagination.page} / {pagination.totalPages}
                 </span>
 

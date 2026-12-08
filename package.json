@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "perf": "lhci autorun",
     "typecheck": "tsc --noEmit",
+    "typecheck:tests": "tsc -p tsconfig.test.json --noEmit",
     "test:ci": "vitest run",
     "test:coverage": "vitest run --coverage --pool=threads",
     "prepare": "husky"

@@ -16,6 +16,8 @@ export interface PipelineDeps {
   userPlan?: string;
   skipServerPOST?: boolean;
   existingComicId?: string;
+  /** Skip the cloud upload (e.g. when the file was just downloaded from the cloud). */
+  skipCloudUpload?: boolean;
   onProgress: (progress: ParseProgress) => void;
   onBadgeEarned?: (badge: { name: string }) => void;
   uploadToCloud?: (comicId: string, file: File) => Promise<void>;
@@ -215,12 +217,13 @@ export async function runComicPipeline(file: File, deps: PipelineDeps): Promise<
   if (deps.existingComicId) {
     await syncComicMetadataToServer(
       serverComicId,
-      { coverUrl, pageCount: pages.length, sizeBytes: file.size },
+      { coverUrl, pageCount: pages.length, sizeBytes },
       { handleAuthError: deps.handleAuthError },
     );
   }
 
   if (
+    !deps.skipCloudUpload &&
     deps.userPlan === 'PREMIUM' &&
     deps.uploadToCloud &&
     (deps.existingComicId || !deps.skipServerPOST)

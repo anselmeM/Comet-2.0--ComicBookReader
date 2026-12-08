@@ -181,9 +181,10 @@ export function useCloudSync() {
 
   /**
    * Downloads a comic from the cloud.
-   * Returns a File object that can be passed to the parser.
+   * Returns a File object that can be passed to the parser; throws on failure
+   * so callers can report the actual cause.
    */
-  const downloadFromCloud = async (comicId: string, title: string): Promise<File | null> => {
+  const downloadFromCloud = async (comicId: string, title: string): Promise<File> => {
     try {
       setIsSyncing(true);
 
@@ -231,8 +232,7 @@ export function useCloudSync() {
       return new File([blob], finalTitle, { type: blob.type });
     } catch (error) {
       logger.error('[CLOUD_DOWNLOAD_ERROR]', {}, error instanceof Error ? error : undefined);
-      triggerNotification(`Download failed: ${getErrorMessage(error)}`, 'error');
-      return null;
+      throw error;
     } finally {
       setIsSyncing(false);
     }

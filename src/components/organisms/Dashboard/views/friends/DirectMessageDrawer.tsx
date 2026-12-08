@@ -192,7 +192,7 @@ export const DirectMessageDrawer = ({
                         key={msg.id}
                         className={`flex gap-3 max-w-[85%] ${isSelf ? 'ml-auto flex-row-reverse' : ''}`}
                       >
-                        <div className="relative w-8 h-8 rounded-lg overflow-hidden shrink-0 bg-neutral-200">
+                        <div className="relative w-8 h-8 rounded-lg overflow-hidden shrink-0 bg-comet-surface-2">
                           {msg.sender.image ? (
                             <Image
                               src={msg.sender.image}

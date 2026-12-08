@@ -43,7 +43,7 @@ export const CreateCollectionModal = ({ open, onClose }: CreateCollectionModalPr
             aria-labelledby="create-collection-title"
             className="w-full max-w-md bg-comet-surface text-comet-text rounded-[2.5rem] shadow-2xl overflow-hidden"
           >
-            <div className="p-8 border-b border-neutral-50 flex items-center justify-between">
+            <div className="p-8 border-b border-comet-border flex items-center justify-between">
               <h3
                 id="create-collection-title"
                 className="text-2xl font-black text-comet-text tracking-tighter italic"
@@ -64,7 +64,7 @@ export const CreateCollectionModal = ({ open, onClose }: CreateCollectionModalPr
               <div className="space-y-2">
                 <label
                   htmlFor="collection-name"
-                  className="text-[10px] font-black uppercase tracking-widest text-neutral-600 ml-1"
+                  className="text-[10px] font-black uppercase tracking-widest text-comet-muted ml-1"
                 >
                   Collection Name
                 </label>
