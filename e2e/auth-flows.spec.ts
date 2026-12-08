@@ -174,7 +174,16 @@ test.describe('Auth Flows', () => {
 
       await page.getByPlaceholder('What should we call you?').fill('New User');
       await page.getByPlaceholder('name@example.com').fill('new@comet.test');
-      await page.getByPlaceholder('Create a password').fill('ValidPass123!@#');
+
+      // Gate on hydration before clicking: the password checklist is client
+      // state, so it only appears once React has attached handlers. Filling
+      // before hydration can be reset and the submit click falls through to a
+      // native form submission (CI's slow dev server made this flaky).
+      await expect(async () => {
+        await page.getByPlaceholder('Create a password').fill('ValidPass123!@#');
+        await expect(page.getByText('Password must contain:')).toBeVisible({ timeout: 2000 });
+      }).toPass({ timeout: 30000 });
+
       await page.getByPlaceholder('Confirm your password').fill('ValidPass123!@#');
       await page.getByRole('button', { name: /Create account/i }).click();
 
