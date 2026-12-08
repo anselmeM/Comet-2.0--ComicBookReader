@@ -12,6 +12,27 @@ function ensureMockDir() {
   }
 }
 
+// Multipart uploads arrive one part per PUT. Keep each part in its own file
+// (`<object>.part<N>`) instead of overwriting the object, and serve their
+// concatenation on GET. This mirrors real S3 closely enough for local dev.
+function getPartFiles(filePath) {
+  const dir = path.dirname(filePath);
+  const prefix = path.basename(filePath) + '.part';
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((name) => name.startsWith(prefix))
+    .map((name) => ({ number: Number(name.slice(prefix.length)), path: path.join(dir, name) }))
+    .filter((part) => Number.isInteger(part.number) && part.number > 0)
+    .sort((a, b) => a.number - b.number);
+}
+
+function clearParts(filePath) {
+  for (const part of getPartFiles(filePath)) {
+    fs.unlinkSync(part.path);
+  }
+}
+
 const server = http.createServer((req, res) => {
   // CORS Headers
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -51,7 +72,9 @@ const server = http.createServer((req, res) => {
     }
 
     if (req.method === 'GET') {
-      if (!fs.existsSync(resolvedPath)) {
+      const parts = getPartFiles(resolvedPath);
+
+      if (parts.length === 0 && !fs.existsSync(resolvedPath)) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'File not found in mock storage' }));
         return;
@@ -61,6 +84,13 @@ const server = http.createServer((req, res) => {
         'Content-Type': 'application/octet-stream',
         'Content-Disposition': `attachment; filename="${path.basename(key)}"`,
       });
+
+      if (parts.length > 0) {
+        // Serve the assembled object (the parts of a multipart upload).
+        res.end(Buffer.concat(parts.map((part) => fs.readFileSync(part.path))));
+        return;
+      }
+
       const readStream = fs.createReadStream(resolvedPath);
 
       readStream.on('error', (err) => {
@@ -73,7 +103,29 @@ const server = http.createServer((req, res) => {
 
       readStream.pipe(res);
     } else if (req.method === 'PUT') {
-      const writeStream = fs.createWriteStream(resolvedPath);
+      const partNumber = Number(parsedUrl.query.part);
+      const isPart = Number.isInteger(partNumber) && partNumber > 0;
+
+      if (parsedUrl.query.part !== undefined && !isPart) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Invalid part number' }));
+        return;
+      }
+
+      const targetPath = isPart ? `${resolvedPath}.part${partNumber}` : resolvedPath;
+
+      if (isPart) {
+        // A new multipart upload starts at part 1 and supersedes whatever was
+        // stored for this key before.
+        if (partNumber === 1) {
+          if (fs.existsSync(resolvedPath)) fs.unlinkSync(resolvedPath);
+          clearParts(resolvedPath);
+        }
+      } else {
+        clearParts(resolvedPath);
+      }
+
+      const writeStream = fs.createWriteStream(targetPath);
 
       writeStream.on('error', (err) => {
         console.error('[Mock S3 Server Write Stream Error]', err);
@@ -106,6 +158,7 @@ const server = http.createServer((req, res) => {
       if (fs.existsSync(resolvedPath)) {
         fs.unlinkSync(resolvedPath);
       }
+      clearParts(resolvedPath);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true }));
     } else {

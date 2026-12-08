@@ -26,14 +26,14 @@ export default defineConfig({
         'src/app/**/page.tsx',
         'src/workers/**',
       ],
-      // Ratchet floors set just below current coverage (≈23% stmts / 24% lines)
+      // Ratchet floors set just below current coverage (≈29% stmts / 29% lines)
       // so this fails on regression without blocking unrelated work. Raise
       // these as coverage improves — never lower them.
       thresholds: {
-        statements: 22,
-        branches: 16,
-        functions: 15,
-        lines: 23,
+        statements: 28,
+        branches: 21,
+        functions: 19,
+        lines: 28,
       },
     },
   },
