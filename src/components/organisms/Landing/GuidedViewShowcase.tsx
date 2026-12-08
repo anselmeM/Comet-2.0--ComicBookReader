@@ -105,7 +105,7 @@ export const GuidedViewShowcase = () => {
                 className={`px-4 py-1.5 rounded-lg text-[10px] font-heading font-black uppercase tracking-wider transition-all ${
                   demoMode === 'guided'
                     ? 'bg-comet-orange text-neutral-950 shadow-md'
-                    : 'text-neutral-500 hover:text-white'
+                    : 'text-comet-muted hover:text-white'
                 }`}
               >
                 Guided View
@@ -121,7 +121,7 @@ export const GuidedViewShowcase = () => {
                 className={`px-4 py-1.5 rounded-lg text-[10px] font-heading font-black uppercase tracking-wider transition-all ${
                   demoMode === 'spread'
                     ? 'bg-comet-orange text-neutral-950 shadow-md'
-                    : 'text-neutral-500 hover:text-white'
+                    : 'text-comet-muted hover:text-white'
                 }`}
               >
                 Dual Spread
@@ -254,7 +254,7 @@ export const GuidedViewShowcase = () => {
           <div className="flex items-center justify-between z-10 border-t border-white/5 pt-4">
             {demoMode === 'guided' ? (
               <>
-                <span className="text-[9px] font-mono font-bold text-neutral-500 uppercase tracking-wider">
+                <span className="text-[9px] font-mono font-bold text-comet-muted uppercase tracking-wider">
                   {DEMO_PANELS[activePanelIndex].label}
                 </span>
 
@@ -281,7 +281,7 @@ export const GuidedViewShowcase = () => {
               </>
             ) : (
               <>
-                <span className="text-[9px] font-mono font-bold text-neutral-500 uppercase tracking-wider">
+                <span className="text-[9px] font-mono font-bold text-comet-muted uppercase tracking-wider">
                   Spread {dualSpreadPage}
                 </span>
 
