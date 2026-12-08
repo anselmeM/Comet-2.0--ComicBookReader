@@ -50,7 +50,9 @@ function renderListSyncBadge(syncStatus?: string) {
 
   if (syncStatus === 'SYNCED') {
     return (
-      <div className={`${badgeBase} bg-comet-success/10 text-comet-success border border-comet-success/20`}>
+      <div
+        className={`${badgeBase} bg-comet-success/10 text-comet-success border border-comet-success/20`}
+      >
         <Check size={9} strokeWidth={3} />
 
         <span>Synced</span>
@@ -71,7 +73,7 @@ function renderListSyncBadge(syncStatus?: string) {
   }
 
   return (
-    <div className={`${badgeBase} bg-neutral-500/10 text-neutral-500 border border-neutral-200`}>
+    <div className={`${badgeBase} bg-comet-surface-2 text-comet-muted border border-comet-border`}>
       <span>Local</span>
     </div>
   );
@@ -184,7 +186,7 @@ export const CollectionsGrid = ({
           aria-hidden="true"
         />
 
-        <p className="text-sm font-black text-neutral-300 uppercase tracking-widest">
+        <p className="text-sm font-black text-comet-muted uppercase tracking-widest">
           Loading Collection...
         </p>
       </div>
@@ -194,13 +196,13 @@ export const CollectionsGrid = ({
   if (comics.length === 0) {
     return (
       <div className="col-span-full py-40 text-center bg-comet-surface/50 rounded-[3rem] border-2 border-dashed border-comet-border">
-        <BookOpen size={64} className="mx-auto mb-4 text-neutral-200" />
+        <BookOpen size={64} className="mx-auto mb-4 text-comet-muted/40" />
 
-        <h4 className="text-xl font-black text-neutral-600 uppercase tracking-tighter italic">
+        <h4 className="text-xl font-black text-comet-muted uppercase tracking-tighter italic">
           This collection is empty
         </h4>
 
-        <p className="text-neutral-600 mt-2">
+        <p className="text-comet-muted mt-2">
           Add comics to this collection using the bulk action menu.
         </p>
       </div>
@@ -286,7 +288,7 @@ export const CollectionsGrid = ({
       className="overflow-y-auto pr-2 h-[65vh] border border-comet-border rounded-[2rem] bg-comet-surface shadow-inner scrollbar-thin relative"
     >
       <div className="min-w-[800px] w-full">
-        <div className="sticky top-0 bg-neutral-900 text-white flex items-center px-6 py-4 font-bold text-xs uppercase tracking-widest z-30 select-none">
+        <div className="sticky top-0 bg-comet-surface-2 text-comet-text border-b border-comet-border flex items-center px-6 py-4 font-bold text-xs uppercase tracking-widest z-30 select-none">
           <div className="w-[8%]">Select</div>
 
           <div className="w-[37%]">Title</div>
@@ -347,15 +349,15 @@ export const CollectionsGrid = ({
                     className="focus:outline-none"
                   >
                     {isSelected ? (
-                      <CheckCircle2 size={20} className="text-comet-accent fill-white" />
+                      <CheckCircle2 size={20} className="text-comet-accent fill-comet-surface" />
                     ) : (
-                      <Circle size={20} className="text-neutral-200 fill-white" />
+                      <Circle size={20} className="text-comet-muted fill-comet-surface" />
                     )}
                   </button>
                 </div>
 
                 <div className="w-[37%] flex items-center gap-3">
-                  <div className="relative w-8 h-12 rounded-md overflow-hidden bg-neutral-100 shrink-0 border border-neutral-250">
+                  <div className="relative w-8 h-12 rounded-md overflow-hidden bg-comet-surface-2 shrink-0 border border-comet-border">
                     {comic.coverUrl ? (
                       <Image
                         src={comic.coverUrl}
@@ -366,7 +368,7 @@ export const CollectionsGrid = ({
                         unoptimized
                       />
                     ) : (
-                      <BookOpen size={16} className="text-neutral-600 absolute inset-0 m-auto" />
+                      <BookOpen size={16} className="text-comet-muted absolute inset-0 m-auto" />
                     )}
                   </div>
 
@@ -386,15 +388,15 @@ export const CollectionsGrid = ({
                   </div>
                 </div>
 
-                <div className="w-[20%] text-sm font-semibold text-neutral-600 truncate">
+                <div className="w-[20%] text-sm font-semibold text-comet-muted truncate">
                   {comic.author || 'Unknown'}
                 </div>
 
-                <div className="w-[10%] text-center text-sm font-semibold text-neutral-500">
+                <div className="w-[10%] text-center text-sm font-semibold text-comet-muted">
                   {showPageCount ? comic.pageCount : '-'}
                 </div>
 
-                <div className="w-[10%] text-center text-sm font-semibold text-neutral-500">
+                <div className="w-[10%] text-center text-sm font-semibold text-comet-muted">
                   {showYear && comic.year ? comic.year : '-'}
                 </div>
 

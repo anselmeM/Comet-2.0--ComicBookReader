@@ -155,7 +155,7 @@ export function DashboardSidebar({
 
       <div
         className={cn(
-          'space-y-4 mt-auto border-t border-neutral-50 pt-10 pb-10',
+          'space-y-4 mt-auto border-t border-comet-border pt-10 pb-10',
           isOpen ? 'px-6' : 'px-4',
         )}
       >

@@ -1,13 +1,11 @@
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { execFileSync: defaultExecFileSync } = require('child_process');
 
 // Guards against committing the SQLite-flavored schema.prisma that
 // scripts/prisma-provider-switch.js writes for local development.
 // Production deploys build with a PostgreSQL DATABASE_URL and a SQLite
 // schema committed to the repo would break them.
-
-const schemaPath = path.join(__dirname, '../prisma/schema.prisma');
 
 function readFileSafe(p) {
   try {
@@ -17,13 +15,16 @@ function readFileSafe(p) {
   }
 }
 
-function gitShow(rev, relPath) {
+function gitShow(rev, relPath, cwd, execFileSync = defaultExecFileSync) {
   try {
     // execFileSync runs git directly with an argv array and no shell, so the
     // revision/path are passed as literal arguments and never parsed as shell
     // syntax (no command substitution, globbing or word splitting).
-    return execFileSync('git', ['show', `${rev}:${relPath}`], {
-      cwd: path.join(__dirname, '..'),
+    const spec = rev.startsWith(':')
+      ? `${rev}${relPath === 'prisma/schema.prisma' ? '' : `:${relPath}`}`
+      : `${rev}:${relPath}`;
+    return execFileSync('git', ['show', spec], {
+      cwd,
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'ignore'],
       shell: false,
@@ -43,41 +44,83 @@ function normalize(schema) {
     .trim();
 }
 
-const current = readFileSafe(schemaPath);
-if (!current) {
-  console.log('✅ prisma/schema.prisma not found, skipping guard.');
-  process.exit(0);
-}
-
-const isSqlite = /provider\s*=\s*"sqlite"/.test(current);
-
-if (!isSqlite) {
-  console.log('✅ prisma/schema.prisma is PostgreSQL-flavored (safe to commit).');
-  process.exit(0);
-}
-
-// The file is SQLite-flavored. If it matches the committed schema apart from
-// the provider flip, it was auto-generated for local dev — restore it.
-const committed = gitShow('HEAD', 'prisma/schema.prisma');
-if (committed !== null && normalize(current) === normalize(committed)) {
+function restoreFile(schemaPath, content) {
   // core.autocrlf is typically true on Windows: git stores LF but checks out
   // CRLF. Write CRLF so the restored file matches the working-tree convention.
-  const restored = committed.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n');
+  const restored = content.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n');
   fs.writeFileSync(schemaPath, restored);
-  console.log(
-    '✅ Restored prisma/schema.prisma to the committed PostgreSQL version ' +
-      '(the dev script had flipped it to SQLite).',
-  );
-  process.exit(0);
+  return restored;
 }
 
-console.error(
-  [
-    '❌ prisma/schema.prisma is SQLite-flavored AND differs from the committed version.',
-    '   The dev script flips this file for local development; committing it would break',
-    '   production deploys. Resolve before committing:',
-    '',
-    '   git checkout -- prisma/schema.prisma',
-  ].join('\n'),
-);
-process.exit(1);
+function guardPrismaSchema({
+  cwd = path.join(__dirname, '..'),
+  schemaPath = path.join(cwd, 'prisma/schema.prisma'),
+  execFileSync = defaultExecFileSync,
+  log = console.log,
+  error = console.error,
+} = {}) {
+  const current = readFileSafe(schemaPath);
+  if (!current) {
+    log('✅ prisma/schema.prisma not found, skipping guard.');
+    return 0;
+  }
+
+  const staged = gitShow(':prisma/schema.prisma', 'prisma/schema.prisma', cwd, execFileSync);
+  const committed = gitShow('HEAD', 'prisma/schema.prisma', cwd, execFileSync);
+  const inspected = staged ?? committed;
+
+  if (inspected && /provider\s*=\s*"sqlite"/.test(inspected)) {
+    if (committed !== null && normalize(inspected) === normalize(committed)) {
+      restoreFile(schemaPath, committed);
+      execFileSync('git', ['add', '--', 'prisma/schema.prisma'], {
+        cwd,
+        stdio: 'ignore',
+        shell: false,
+      });
+      log(
+        '✅ Restored staged and working prisma/schema.prisma to the committed PostgreSQL version ' +
+          '(the dev script had flipped it to SQLite).',
+      );
+      return 0;
+    }
+
+    error(
+      [
+        '❌ The staged prisma/schema.prisma is SQLite-flavored AND differs from the committed version.',
+        '   The dev script flips this file for local development; committing it would break',
+        '   production deploys. Resolve before committing:',
+        '',
+        '   git restore --staged prisma/schema.prisma',
+        '   git restore prisma/schema.prisma',
+      ].join('\n'),
+    );
+    return 1;
+  }
+
+  if (/provider\s*=\s*"sqlite"/.test(current)) {
+    if (inspected && normalize(current) === normalize(inspected)) {
+      restoreFile(schemaPath, inspected);
+      log('✅ Restored prisma/schema.prisma to the staged PostgreSQL version.');
+      return 0;
+    }
+
+    error(
+      [
+        '❌ prisma/schema.prisma is SQLite-flavored in the working tree.',
+        '   It must not remain SQLite-flavored before committing.',
+        '',
+        '   git restore prisma/schema.prisma',
+      ].join('\n'),
+    );
+    return 1;
+  }
+
+  log('✅ prisma/schema.prisma is PostgreSQL-flavored (safe to commit).');
+  return 0;
+}
+
+module.exports = { normalize, guardPrismaSchema };
+
+if (require.main === module) {
+  process.exitCode = guardPrismaSchema();
+}
