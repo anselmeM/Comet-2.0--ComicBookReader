@@ -157,6 +157,53 @@ describe('useCloudSync', { timeout: 15_000 }, () => {
         }),
       );
     });
+
+    it('retries a failing part, then aborts and marks the comic as ERROR', async () => {
+      vi.useFakeTimers();
+      try {
+        fetchMock
+          .mockResolvedValueOnce(
+            okJson({ uploadId: 'up-1', partUrls: ['https://put/1'], partSize: 10 }),
+          )
+          .mockResolvedValue({ ok: false, status: 500 });
+
+        const { result } = renderHook(() => useCloudSync());
+        const file = new File([new Uint8Array([1])], 'comic.cbz');
+
+        await act(async () => {
+          let settled = false;
+          const upload = result.current
+            .uploadToCloud('comic-1', file)
+            .finally(() => (settled = true));
+
+          // Advance in bounded steps so each retry's backoff timer is scheduled
+          // before the next advance fires it (40s covers the 1+2+4+8s backoff).
+          for (let i = 0; i < 40 && !settled; i++) {
+            await vi.advanceTimersByTimeAsync(1000);
+          }
+
+          // Never await an unsettled promise under fake timers: that would also
+          // freeze Vitest's own timeout and hang the whole suite.
+          expect(settled).toBe(true);
+          await upload;
+        });
+
+        expect(fetchMock).toHaveBeenCalledWith(
+          '/api/storage/multipart/abort',
+          expect.objectContaining({ method: 'POST' }),
+        );
+        expect(notify).toHaveBeenCalledWith(expect.stringContaining('Cloud sync failed'), 'error');
+        expect(fetchMock).toHaveBeenLastCalledWith(
+          '/api/storage/upload',
+          expect.objectContaining({
+            method: 'PATCH',
+            body: JSON.stringify({ comicId: 'comic-1', status: 'ERROR' }),
+          }),
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   describe('syncLocalComicToCloud', () => {
