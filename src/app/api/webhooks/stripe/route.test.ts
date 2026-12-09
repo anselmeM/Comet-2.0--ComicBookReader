@@ -1,7 +1,9 @@
+import { asRoute } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { POST } from './route';
+import * as routeModule from './route';
+const { POST } = asRoute(routeModule);
 import { stripe } from '@/lib/stripe';
-import { db } from '@/lib/db';
 import { headers } from 'next/headers';
 
 vi.mock('@/lib/db', () => ({

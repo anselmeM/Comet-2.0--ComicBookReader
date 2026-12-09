@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeSession, getRequest, jsonRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, getRequest, jsonRequest } from '@/test/api-helpers';
 
 vi.mock('@/lib/api-middleware', () => ({ withAuth: (fn: unknown) => fn }));
 
@@ -19,7 +19,8 @@ vi.mock('@/lib/logger', () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
 }));
 
-import { GET, POST } from './route';
+import * as routeModule from './route';
+const { GET, POST } = asRoute(routeModule);
 
 describe('GET /api/user/backup', () => {
   beforeEach(() => {

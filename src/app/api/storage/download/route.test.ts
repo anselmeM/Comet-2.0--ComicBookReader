@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeSession, getRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, getRequest } from '@/test/api-helpers';
 
 const { mockDb, storage, presigner, authUtils, logger } = vi.hoisted(() => ({
   mockDb: {} as any,
@@ -25,7 +25,8 @@ vi.mock('@/lib/logger', () => ({ logger }));
 vi.mock('@aws-sdk/s3-request-presigner', () => presigner);
 vi.mock('@aws-sdk/client-s3', () => ({ GetObjectCommand: class GetObjectCommand {} }));
 
-import { GET } from './route';
+import * as routeModule from './route';
+const { GET } = asRoute(routeModule);
 
 function callGet(url: string) {
   return GET(getRequest(url));

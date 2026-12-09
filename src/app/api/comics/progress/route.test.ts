@@ -1,6 +1,8 @@
+import { asRoute } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { DELETE } from './route';
-import { db } from '@/lib/db';
+import * as routeModule from './route';
+const { DELETE } = asRoute(routeModule);
 import { auth } from '@/auth';
 import { Session } from 'next-auth';
 import { invalidateCache } from '@/lib/cache';
@@ -30,12 +32,12 @@ type CometSession = Session & {
 };
 
 describe('Reading Progress Bulk API Route', () => {
-  const mockSession: CometSession = {
+  const mockSession = {
     user: {
       id: 'user-123',
     },
     expires: new Date().toISOString(),
-  };
+  } as unknown as CometSession;
 
   beforeEach(() => {
     vi.clearAllMocks();

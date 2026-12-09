@@ -2,8 +2,8 @@
  * Route tests: POST /api/feed/react — toggle reaction with visibility rules.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { db } from '@/lib/db';
-import { fakeSession, jsonRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, jsonRequest } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 
 vi.mock('@/lib/db', () => ({
   db: {
@@ -18,7 +18,7 @@ vi.mock('@/lib/auth-utils', () => ({
   validateSession: (...args: unknown[]) => auth.validateSession(...args),
 }));
 
-const { POST } = await import('./route');
+const { POST } = asRoute(await import('./route'));
 
 const VALID_BODY = { activityId: 'act-1', reactionType: 'FIRE' };
 

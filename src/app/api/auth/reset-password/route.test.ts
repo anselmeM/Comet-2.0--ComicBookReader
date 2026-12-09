@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { POST } from './route';
-import { db } from '@/lib/db';
+import * as routeModule from './route';
+const { POST } = asRoute(routeModule);
 import { rateLimit } from '@/lib/rate-limit';
-import { createUserFixture } from '@/test/api-helpers';
+import { asRoute, createUserFixture } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 
 const { mockCreateTransport, mockSendMail } = vi.hoisted(() => ({
   mockCreateTransport: vi.fn(),
@@ -43,7 +44,7 @@ describe('POST /api/auth/reset-password', () => {
       isLimited: false,
       remaining: 2,
       reset: Date.now() + 3600000,
-      headers: {},
+      headers: { 'X-RateLimit-Limit': '5', 'X-RateLimit-Remaining': '4', 'X-RateLimit-Reset': '0' },
     });
   });
 
@@ -115,7 +116,7 @@ describe('POST /api/auth/reset-password', () => {
       isLimited: true,
       remaining: 0,
       reset: Date.now() + 3600000,
-      headers: { 'X-RateLimit-Limit': '3', 'X-RateLimit-Remaining': '0' },
+      headers: { 'X-RateLimit-Limit': '3', 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '0' },
     });
 
     const req = buildRequest({ email: 'user@example.com' });

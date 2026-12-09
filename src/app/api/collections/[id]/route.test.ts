@@ -2,8 +2,8 @@
  * Route tests: PATCH/DELETE /api/collections/[id] — rename + delete.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { db } from '@/lib/db';
-import { fakeSession, jsonRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, jsonRequest } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 
 vi.mock('@/lib/api-middleware', () => ({ withAuth: (fn: unknown) => fn }));
 vi.mock('@/lib/db', () => ({
@@ -12,7 +12,7 @@ vi.mock('@/lib/db', () => ({
   },
 }));
 
-const { PATCH, DELETE } = await import('./route');
+const { PATCH, DELETE } = asRoute(await import('./route'));
 const params = Promise.resolve({ id: 'col-1' });
 
 describe('PATCH /api/collections/[id]', () => {

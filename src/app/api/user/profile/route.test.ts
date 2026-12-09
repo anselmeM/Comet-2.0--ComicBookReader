@@ -2,8 +2,8 @@
  * Route tests: PUT /api/user/profile — validation + rate limit + update.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { db } from '@/lib/db';
-import { fakeSession, jsonRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, jsonRequest } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 
 vi.mock('@/lib/api-middleware', () => ({ withAuth: (fn: unknown) => fn }));
 vi.mock('@/lib/db', () => ({
@@ -17,7 +17,7 @@ vi.mock('@/lib/rate-limit', () => ({
   rateLimit: (...args: unknown[]) => mockRateLimit(...args),
 }));
 
-const { PUT } = await import('./route');
+const { PUT } = asRoute(await import('./route'));
 
 describe('PUT /api/user/profile', () => {
   beforeEach(() => {

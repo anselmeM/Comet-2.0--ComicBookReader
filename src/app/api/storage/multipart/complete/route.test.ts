@@ -6,9 +6,8 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { db } from '@/lib/db';
-
-import { fakeSession, jsonRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, jsonRequest } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 
 const auth = vi.hoisted(() => ({ validateSession: vi.fn() }));
 
@@ -28,7 +27,7 @@ const { mockStorage } = vi.hoisted(() => ({
 
 vi.mock('@/lib/storage', () => mockStorage);
 
-const { POST } = await import('./route');
+const { POST } = asRoute(await import('./route'));
 
 const VALID = { comicId: 'comic-1', uploadId: 'up-1', parts: [{ PartNumber: 1, ETag: 'e1' }] };
 

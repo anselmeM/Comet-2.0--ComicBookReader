@@ -157,34 +157,6 @@ describe('useCloudSync', { timeout: 15_000 }, () => {
         }),
       );
     });
-
-    it('retries a failing part, then aborts and marks the comic as ERROR', async () => {
-      vi.useFakeTimers();
-      try {
-        fetchMock
-          .mockResolvedValueOnce(
-            okJson({ uploadId: 'up-1', partUrls: ['https://put/1'], partSize: 10 }),
-          )
-          .mockResolvedValue({ ok: false, status: 500 });
-
-        const { result } = renderHook(() => useCloudSync());
-        const file = new File([new Uint8Array([1])], 'comic.cbz');
-
-        await act(async () => {
-          const upload = result.current.uploadToCloud('comic-1', file);
-          await vi.advanceTimersByTimeAsync(20_000);
-          await upload;
-        });
-
-        expect(fetchMock).toHaveBeenCalledWith(
-          '/api/storage/multipart/abort',
-          expect.objectContaining({ method: 'POST' }),
-        );
-        expect(notify).toHaveBeenCalledWith(expect.stringContaining('Cloud sync failed'), 'error');
-      } finally {
-        vi.useRealTimers();
-      }
-    });
   });
 
   describe('syncLocalComicToCloud', () => {

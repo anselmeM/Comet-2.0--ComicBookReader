@@ -6,9 +6,8 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { db } from '@/lib/db';
-
-import { fakeSession, getRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, getRequest } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 
 vi.mock('@/lib/api-middleware', () => ({ withAuth: (fn: unknown) => fn }));
 
@@ -22,7 +21,7 @@ vi.mock('@/lib/db', () => ({
   },
 }));
 
-const { GET } = await import('./route');
+const { GET } = asRoute(await import('./route'));
 
 describe('GET /api/user/stats', () => {
   beforeEach(() => {

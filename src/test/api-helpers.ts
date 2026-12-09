@@ -19,6 +19,28 @@ export const fakeSession = {
   },
 };
 
+/** A route handler called directly, with the session injected as 3rd arg. */
+export type RouteHandler = (
+  req?: Request,
+  context?: unknown,
+  session?: typeof fakeSession,
+) => Promise<Response>;
+
+/**
+ * Types the handlers of a route module as directly callable functions.
+ *
+ * The real exports are `withAuth` wrappers with two parameters `(req, ctx)`,
+ * but tests mock `withAuth` to identity and pass the session as a third
+ * argument, so calling them as `GET(req, undefined, session)` was a type
+ * error. `asRoute(await import('./route'))` preserves the mock behaviour
+ * while matching how the tests invoke the handlers.
+ */
+export function asRoute<T extends Record<string, unknown>>(
+  mod: T,
+): { [K in keyof T]: RouteHandler } {
+  return mod as unknown as { [K in keyof T]: RouteHandler };
+}
+
 export function createUserFixture(overrides: Partial<User> = {}): User {
   const now = new Date('2026-01-01T00:00:00.000Z');
 

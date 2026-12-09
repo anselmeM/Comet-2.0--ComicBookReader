@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { POST } from './route';
-import { db } from '@/lib/db';
+import * as routeModule from './route';
+const { POST } = asRoute(routeModule);
 import { rateLimit } from '@/lib/rate-limit';
-import { createUserFixture } from '@/test/api-helpers';
+import { asRoute, createUserFixture } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 import { createNotification } from '@/lib/notifications';
 import bcrypt from 'bcryptjs';
 
@@ -47,7 +48,7 @@ describe('POST /api/auth/reset-password-complete', () => {
       isLimited: false,
       remaining: 4,
       reset: Date.now() + 3600000,
-      headers: {},
+      headers: { 'X-RateLimit-Limit': '5', 'X-RateLimit-Remaining': '4', 'X-RateLimit-Reset': '0' },
     });
   });
 
@@ -219,7 +220,7 @@ describe('POST /api/auth/reset-password-complete', () => {
       isLimited: true,
       remaining: 0,
       reset: Date.now() + 3600000,
-      headers: { 'X-RateLimit-Limit': '5', 'X-RateLimit-Remaining': '0' },
+      headers: { 'X-RateLimit-Limit': '5', 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '0' },
     });
 
     const req = buildRequest({

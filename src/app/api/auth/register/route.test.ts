@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { POST } from './route';
-import { createInvitationFixture, createUserFixture } from '@/test/api-helpers';
-import { db } from '@/lib/db';
+import * as routeModule from './route';
+const { POST } = asRoute(routeModule);
+import { asRoute, createInvitationFixture, createUserFixture } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 import { rateLimit } from '@/lib/rate-limit';
 import bcrypt from 'bcryptjs';
 
@@ -55,7 +56,7 @@ describe('POST /api/auth/register', () => {
       isLimited: false,
       remaining: 4,
       reset: Date.now() + 3600000,
-      headers: {},
+      headers: { 'X-RateLimit-Limit': '5', 'X-RateLimit-Remaining': '4', 'X-RateLimit-Reset': '0' },
     });
 
     vi.mocked(db.invitation.findMany).mockResolvedValue([]);
@@ -70,6 +71,7 @@ describe('POST /api/auth/register', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     process.env = { ...originalEnv };
   });
 
@@ -229,7 +231,7 @@ describe('POST /api/auth/register', () => {
 
   it('should return 403 when origin does not match allowed origins', async () => {
     process.env.NEXTAUTH_URL = 'https://myapp.com';
-    process.env.NODE_ENV = 'production';
+    vi.stubEnv('NODE_ENV', 'production');
 
     const req = buildRequest(
       { name: 'Test', email: 'test@example.com', password: 'StrongP@ssw0rd!' },
@@ -244,7 +246,7 @@ describe('POST /api/auth/register', () => {
 
   it('should return 403 when referer origin does not match allowed origins', async () => {
     process.env.NEXTAUTH_URL = 'https://myapp.com';
-    process.env.NODE_ENV = 'production';
+    vi.stubEnv('NODE_ENV', 'production');
 
     const req = new Request('http://localhost:3100/api/auth/register', {
       method: 'POST',
@@ -269,7 +271,7 @@ describe('POST /api/auth/register', () => {
       isLimited: true,
       remaining: 0,
       reset: Date.now() + 3600000,
-      headers: { 'X-RateLimit-Limit': '5', 'X-RateLimit-Remaining': '0' },
+      headers: { 'X-RateLimit-Limit': '5', 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '0' },
     });
 
     const req = buildRequest(

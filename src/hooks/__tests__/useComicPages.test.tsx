@@ -33,7 +33,6 @@ const okJson = (body: unknown) => ({ ok: true, json: async () => body });
 describe('useComicPages', { timeout: 15_000 }, () => {
   let fetchMock: ReturnType<typeof vi.fn>;
   let queryClient: QueryClient;
-  let originalOnLine: PropertyDescriptor | undefined;
 
   function wrapper({ children }: { children: React.ReactNode }) {
     return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
@@ -63,13 +62,10 @@ describe('useComicPages', { timeout: 15_000 }, () => {
     vi.stubGlobal('fetch', fetchMock);
     executeParserWorker.mockResolvedValue(PAGES);
     extractCoverUrl.mockResolvedValue('data:image/jpeg;base64,cover');
-    originalOnLine = Object.getOwnPropertyDescriptor(window.navigator, 'onLine');
   });
 
   afterEach(() => {
-    if (originalOnLine) {
-      Object.defineProperty(window.navigator, 'onLine', originalOnLine);
-    }
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -128,7 +124,7 @@ describe('useComicPages', { timeout: 15_000 }, () => {
 
   it('reports the offline error without attempting a download', async () => {
     getCachedComic.mockResolvedValueOnce(undefined);
-    Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => false });
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     const { result } = renderHook(() => useComicPages('comic-1'), { wrapper });
 
