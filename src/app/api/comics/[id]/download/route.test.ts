@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeSession, getRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, getRequest } from '@/test/api-helpers';
 
 vi.mock('@/lib/api-middleware', () => ({ withAuth: (fn: unknown) => fn }));
 
@@ -18,7 +18,8 @@ vi.mock('@/lib/db', async () => {
 vi.mock('@/lib/storage', () => storage);
 vi.mock('@/lib/logger', () => ({ logger }));
 
-import { GET } from './route';
+import * as routeModule from './route';
+const { GET } = asRoute(routeModule);
 
 function callGet(comicId: string) {
   return GET(

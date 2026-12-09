@@ -2,8 +2,8 @@
  * Route tests: GET /api/users/[id]/profile — public profile visibility.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { db } from '@/lib/db';
-import { fakeSession, getRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, getRequest } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 
 vi.mock('@/lib/db', () => ({
   db: {
@@ -20,7 +20,7 @@ vi.mock('@/lib/auth-utils', () => ({
   validateSession: (...args: unknown[]) => auth.validateSession(...args),
 }));
 
-const { GET } = await import('./route');
+const { GET } = asRoute(await import('./route'));
 
 describe('GET /api/users/[id]/profile', () => {
   beforeEach(() => {

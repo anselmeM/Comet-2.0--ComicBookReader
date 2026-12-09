@@ -6,9 +6,8 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { db } from '@/lib/db';
-
-import { fakeSession, getRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, getRequest } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 
 vi.mock('@/lib/api-middleware', () => ({ withAuth: (fn: unknown) => fn }));
 
@@ -22,7 +21,7 @@ vi.mock('@/lib/db', () => ({
   },
 }));
 
-const { GET } = await import('./route');
+const { GET } = asRoute(await import('./route'));
 
 describe('GET /api/user/stats', () => {
   beforeEach(() => {
@@ -38,7 +37,11 @@ describe('GET /api/user/stats', () => {
 
     db.readingProgress.count.mockResolvedValue(3);
 
-    db.$transaction.mockImplementation(async (arr: Promise<unknown>[]) => Promise.all(arr));
+    // $transaction is overloaded (interactive callback / array); the mock is
+    // shared, so loosen this one call to the array form used by the route.
+    (db.$transaction as unknown as ReturnType<typeof vi.fn>).mockImplementation(
+      async (arr: Promise<unknown>[]) => Promise.all(arr),
+    );
   });
 
   it('returns the aggregated stats', async () => {

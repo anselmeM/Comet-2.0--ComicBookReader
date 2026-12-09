@@ -9,7 +9,7 @@ const ZIP_HEADER = new Uint8Array([0x50, 0x4b, 0x03, 0x04]);
 const RAR_HEADER = new Uint8Array([0x52, 0x61, 0x72, 0x21]);
 
 function comicFile(bytes: Uint8Array, name = 'comic.cbz') {
-  return new File([bytes], name);
+  return new File([bytes as BlobPart], name);
 }
 
 describe('validateComicArchive', () => {

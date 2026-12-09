@@ -6,9 +6,8 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { db } from '@/lib/db';
-
-import { fakeSession, getRequest, jsonRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, getRequest, jsonRequest } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 
 vi.mock('@/lib/db', () => ({
   db: {
@@ -36,7 +35,7 @@ vi.mock('@/lib/auth-utils', () => ({
   validateSession: (...args: unknown[]) => auth.validateSession(...args),
 }));
 
-const { GET, POST } = await import('./route');
+const { GET, POST } = asRoute(await import('./route'));
 
 function msg(overrides: Partial<{ id: string; createdAt: Date }> = {}) {
   return {

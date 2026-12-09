@@ -1,3 +1,4 @@
+import { asRoute } from '@/test/api-helpers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { mockDb, mockLogger } = vi.hoisted(() => ({
@@ -8,7 +9,8 @@ const { mockDb, mockLogger } = vi.hoisted(() => ({
 vi.mock('@/lib/db', () => ({ db: mockDb }));
 vi.mock('@/lib/logger', () => ({ logger: mockLogger }));
 
-import { GET } from './route';
+import * as routeModule from './route';
+const { GET } = asRoute(routeModule);
 
 describe('GET /api/health', () => {
   beforeEach(() => {

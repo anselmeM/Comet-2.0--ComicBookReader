@@ -2,8 +2,8 @@
  * Route tests: GET/POST /api/collections — list + create with dup guard.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { db } from '@/lib/db';
-import { fakeSession, getRequest, jsonRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, getRequest, jsonRequest } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 
 vi.mock('@/lib/api-middleware', () => ({ withAuth: (fn: unknown) => fn }));
 vi.mock('@/lib/db', () => ({
@@ -12,7 +12,7 @@ vi.mock('@/lib/db', () => ({
   },
 }));
 
-const { GET, POST } = await import('./route');
+const { GET, POST } = asRoute(await import('./route'));
 
 describe('GET /api/collections', () => {
   beforeEach(() => {

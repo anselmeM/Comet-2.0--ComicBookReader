@@ -1,6 +1,8 @@
+import { asRoute } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { GET, POST } from './route';
-import { db } from '@/lib/db';
+import * as routeModule from './route';
+const { GET, POST } = asRoute(routeModule);
 import { Session } from 'next-auth';
 import { auth } from '@/auth';
 import { PaginatedLibraryResponseSchema, ComicDTOSchema } from '@/types/schemas';

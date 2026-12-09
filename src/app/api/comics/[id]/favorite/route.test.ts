@@ -1,6 +1,8 @@
+import { asRoute } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { POST, DELETE } from './route';
-import { db } from '@/lib/db';
+import * as routeModule from './route';
+const { POST, DELETE } = asRoute(routeModule);
 import { auth } from '@/auth';
 import { Session } from 'next-auth';
 import { ComicDTOSchema } from '@/types/schemas';

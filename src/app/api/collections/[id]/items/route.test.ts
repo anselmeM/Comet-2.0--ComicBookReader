@@ -1,8 +1,9 @@
+import { asRoute } from '@/test/api-helpers';
+import { dbMock as db } from '@/test/db-mock';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-import { POST, DELETE } from './route';
-
-import { db } from '@/lib/db';
+import * as routeModule from './route';
+const { POST, DELETE } = asRoute(routeModule);
 
 import { auth } from '@/auth';
 
@@ -35,7 +36,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 describe('Collection Items API Route', () => {
-  const mockSession: CometSession = {
+  const mockSession = {
     user: {
       id: 'user-123',
 
@@ -45,7 +46,7 @@ describe('Collection Items API Route', () => {
     },
 
     expires: new Date().toISOString(),
-  };
+  } as unknown as CometSession;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -53,7 +54,7 @@ describe('Collection Items API Route', () => {
 
   describe('POST', () => {
     it('should return 401 if unauthorized', async () => {
-      vi.mocked(auth).mockResolvedValue(null);
+      vi.mocked(auth as any).mockResolvedValue(null);
 
       const req = new Request('http://localhost:3100/api/collections/col-123/items', {
         method: 'POST',
@@ -69,7 +70,7 @@ describe('Collection Items API Route', () => {
     });
 
     it('should return 404 if collection does not belong to user', async () => {
-      vi.mocked(auth).mockResolvedValue(mockSession);
+      vi.mocked(auth as any).mockResolvedValue(mockSession);
 
       vi.mocked(db.collection.findUnique).mockResolvedValue(null);
 
@@ -91,7 +92,7 @@ describe('Collection Items API Route', () => {
     });
 
     it('should return 404 if comic does not belong to user', async () => {
-      vi.mocked(auth).mockResolvedValue(mockSession);
+      vi.mocked(auth as any).mockResolvedValue(mockSession);
 
       vi.mocked(db.collection.findUnique).mockResolvedValue({
         id: 'col-123',
@@ -119,7 +120,7 @@ describe('Collection Items API Route', () => {
     });
 
     it('should add item to collection if both belong to user', async () => {
-      vi.mocked(auth).mockResolvedValue(mockSession);
+      vi.mocked(auth as any).mockResolvedValue(mockSession);
 
       vi.mocked(db.collection.findUnique).mockResolvedValue({
         id: 'col-123',
@@ -151,7 +152,7 @@ describe('Collection Items API Route', () => {
     });
 
     it('should return 400 when comicId is missing', async () => {
-      vi.mocked(auth).mockResolvedValue(mockSession);
+      vi.mocked(auth as any).mockResolvedValue(mockSession);
 
       const req = new Request('http://localhost:3100/api/collections/col-123/items', {
         method: 'POST',
@@ -167,7 +168,7 @@ describe('Collection Items API Route', () => {
     });
 
     it('should remove a comic from the collection', async () => {
-      vi.mocked(auth).mockResolvedValue(mockSession);
+      vi.mocked(auth as any).mockResolvedValue(mockSession);
 
       vi.mocked(db.collectionItem.delete).mockResolvedValue({ id: 'ci-1' } as any);
 

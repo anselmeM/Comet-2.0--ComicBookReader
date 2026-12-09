@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeSession, getRequest } from '@/test/api-helpers';
+import { asRoute, fakeSession, getRequest } from '@/test/api-helpers';
 
 const { mockDb, authUtils, logger } = vi.hoisted(() => ({
   mockDb: {} as any,
@@ -16,10 +16,13 @@ vi.mock('@/lib/db', async () => {
 vi.mock('@/lib/auth-utils', () => authUtils);
 vi.mock('@/lib/logger', () => ({ logger }));
 
-import { GET } from './route';
+import * as routeModule from './route';
+const { GET } = asRoute(routeModule);
 
 function callGet(q?: string) {
-  const url = q ? `http://test/api/users/search?q=${encodeURIComponent(q)}` : 'http://test/api/users/search';
+  const url = q
+    ? `http://test/api/users/search?q=${encodeURIComponent(q)}`
+    : 'http://test/api/users/search';
   return GET(getRequest(url));
 }
 
@@ -61,9 +64,7 @@ describe('GET /api/users/search', () => {
       { id: 'u-received', name: 'Received' },
       { id: 'u-none', name: 'None' },
     ]);
-    mockDb.friendship.findMany.mockResolvedValue([
-      { userId: 'user-1', friendId: 'u-friend' },
-    ]);
+    mockDb.friendship.findMany.mockResolvedValue([{ userId: 'user-1', friendId: 'u-friend' }]);
     mockDb.friendRequest.findMany.mockResolvedValue([
       { id: 'req-1', senderId: 'user-1', receiverId: 'u-sent' },
       { id: 'req-2', senderId: 'u-received', receiverId: 'user-1' },
